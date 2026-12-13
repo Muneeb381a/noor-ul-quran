@@ -22,3 +22,5 @@ export function stripBismillah(text, surahNum) {
   const first = words[0].replace(/[^\u0621-\u064A]/g, '');
   return first === 'بسم' && words.length > 4 ? words.slice(4).join(' ') : text;
 }
+
+export const toArabicDigits = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);

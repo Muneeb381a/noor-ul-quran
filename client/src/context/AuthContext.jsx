@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import api from '../services/api';
@@ -6,7 +7,7 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('nq_token')));
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -16,8 +17,6 @@ export function AuthProvider({ children }) {
         .then(r => setUser(r.data))
         .catch(() => {}) // a 401 is handled in services/api.js; anything else keeps the token
         .finally(() => setLoading(false));
-    } else {
-      setLoading(false);
     }
   }, []);
 
