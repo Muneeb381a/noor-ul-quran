@@ -3,7 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      // Apply saved theme and language before first paint
+      (function () {
+        var d = document.documentElement;
+        d.dataset.theme = localStorage.getItem("nq_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        if (localStorage.getItem("nq_lang") === "ur") { d.lang = "ur"; d.dir = "rtl"; }
+      })();
+    </script>
     <title>NoorulQuran — Learn · Read · Memorize</title>
     <meta name="description" content="A complete Quranic learning platform — Qaida, Tajweed, Duas, Quran Reader, and Hifz Tracking." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

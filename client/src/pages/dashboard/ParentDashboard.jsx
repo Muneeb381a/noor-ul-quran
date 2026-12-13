@@ -1,192 +1,65 @@
 import { useState } from 'react';
-import { useAuth } from '../../context/AuthContext';
-import { useQuery } from '@tanstack/react-query';
-import { getChildren, getChildLogs, linkChild as linkChildByCode } from '../../services/linkService';
-import { formatDate } from '../../utils/dateHelpers';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-
-function getInitials(name = '') {
-  return name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
-}
-
-const LOG_TYPE_META = {
-  sabaq:  { label: 'Sabaq',  icon: '📖', color: '#14532D', bg: '#E8F5E9' },
-  sabaqi: { label: 'Sabaqi', icon: '🔄', color: '#1565C0', bg: '#E3F2FD' },
-  manzil: { label: 'Manzil', icon: '⭐', color: '#6A1B9A', bg: '#F3E5F5' },
-  dhor:   { label: 'Dhor',   icon: '🎯', color: '#E65100', bg: '#FFF3E0' },
-};
-
-function StreakBadge({ streak }) {
-  if (!streak) return null;
-  const fire = streak >= 30 ? '🔥🔥' : streak >= 7 ? '🔥' : '🌱';
-  return (
-    <span style={{ fontSize: '0.68rem', padding: '0.2rem 0.6rem', borderRadius: 99, background: streak >= 7 ? '#FFF3E0' : '#F0F0F0', color: streak >= 7 ? '#E65100' : '#888', fontWeight: 700 }}>
-      {fire} {streak} day streak
-    </span>
-  );
-}
+import { useAuth } from '../../context/AuthContext';
+import { getChildren, getChildLogs, linkChild } from '../../services/linkService';
+import LogList from '../../components/hifz/LogList';
+import { Hero, Card, Chips, Stat, Empty } from '../../components/ui';
 
 export default function ParentDashboard() {
   const { user } = useAuth();
-  const [linkCode, setLinkCode] = useState('');
-  const [selectedChild, setSelectedChild] = useState(null);
-  const [linking, setLinking] = useState(false);
+  const { t } = useTranslation();
+  const [code, setCode] = useState('');
+  const [selectedId, setSelectedId] = useState(null);
 
-  const { data: children = [], isLoading, refetch } = useQuery({
-    queryKey: ['parent-children'],
-    queryFn: getChildren,
-  });
-  const active = children.find(c => c.id === selectedChild?.id) || children[0];
-
-  const { data: childLogs = [] } = useQuery({
+  const { data: children = [], isLoading, refetch } = useQuery({ queryKey: ['children'], queryFn: getChildren });
+  const active = children.find((c) => c.id === selectedId) || children[0];
+  const { data: logs = [] } = useQuery({
     queryKey: ['child-logs', active?.id],
     queryFn: () => getChildLogs(active.id),
-    enabled: !!active,
+    enabled: Boolean(active),
   });
 
-  const linkChild = async () => {
-    if (!linkCode.trim()) return;
-    setLinking(true);
-    try {
-      await linkChildByCode(linkCode.trim());
-      toast.success('Child linked successfully!');
-      setLinkCode('');
-      refetch();
-    } catch {
-      toast.error('Invalid code');
-    } finally {
-      setLinking(false);
-    }
-  };
+  const link = useMutation({
+    mutationFn: linkChild,
+    onSuccess: () => { toast.success(t('Child linked successfully!')); setCode(''); refetch(); },
+    onError: () => toast.error(t('Invalid code')),
+  });
 
   return (
-    <div style={{ minHeight: '100vh', background: '#FFFBEB' }}>
+    <>
+      <Hero eyebrow={t('Parent')} title={t('Welcome, {{name}}', { name: user?.name?.split(' ')[0] || '' })} />
+      <div className="wrap narrow section stack">
+        <Card title={t('Link your child')}>
+          <form className="row" onSubmit={(e) => { e.preventDefault(); if (code.trim()) link.mutate(code.trim()); }}>
+            <input className="input code grow" aria-label={t("Child's code")} placeholder={t("Child's code")}
+              value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
+            <button type="submit" className="btn primary" disabled={link.isPending}>{t('Link')}</button>
+          </form>
+          <p className="small muted">{t('Your child can find the code on their dashboard.')}</p>
+        </Card>
 
-      {/* Header */}
-      <div style={{ background: 'linear-gradient(150deg,#052e16,#14532D,#14532D)', padding: '3rem 1.5rem 2.5rem', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', inset: 0, opacity: 0.04, backgroundImage: 'repeating-linear-gradient(60deg,rgba(245,158,11,1) 0,rgba(245,158,11,1) 1px,transparent 0,transparent 50%),repeating-linear-gradient(-60deg,rgba(245,158,11,1) 0,rgba(245,158,11,1) 1px,transparent 0,transparent 50%)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
-        <div style={{ maxWidth: 900, margin: '0 auto', position: 'relative' }}>
-          <p style={{ color: 'rgba(245,158,11,0.7)', fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', marginBottom: '0.5rem' }}>👨‍👩‍👦 لوحة الوالدين</p>
-          <h1 style={{ fontFamily: '"Playfair Display",serif', fontSize: 'clamp(1.4rem,3vw,2rem)', color: '#fff', margin: '0 0 0.3rem' }}>
-            Welcome, {user?.name?.split(' ')[0] || 'Parent'}
-          </h1>
-          <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: '0.84rem', margin: 0 }}>Monitor your child's Quran memorization journey</p>
-        </div>
-      </div>
+        {isLoading && <div className="skeleton" />}
+        {!isLoading && children.length === 0 && <Empty icon="user" title={t('No children linked yet')} />}
 
-      <div style={{ maxWidth: 900, margin: '0 auto', padding: '2rem 1.5rem' }}>
+        {children.length > 1 && (
+          <Chips value={active.id} onChange={setSelectedId} items={children.map((c) => ({ id: c.id, label: c.name }))} />
+        )}
 
-        {/* Link child panel */}
-        <div style={{ background: '#fff', borderRadius: 18, border: '1px solid rgba(245,158,11,0.2)', boxShadow: '0 2px 12px rgba(20,83,45,0.07)', padding: '1.25rem 1.4rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '1.3rem' }}>🔗</span>
-          <div style={{ flex: 1, minWidth: 200 }}>
-            <p style={{ margin: '0 0 0.15rem', fontWeight: 700, fontSize: '0.85rem', color: '#14532D' }}>Link a Child Account</p>
-            <p style={{ margin: 0, fontSize: '0.72rem', color: '#888' }}>Enter the code shown on your child's dashboard</p>
-          </div>
-          <div style={{ display: 'flex', gap: '0.5rem', flexShrink: 0 }}>
-            <input value={linkCode} onChange={e => setLinkCode(e.target.value.toUpperCase())} placeholder="INVITE CODE"
-              onKeyDown={e => e.key === 'Enter' && linkChild()}
-              style={{ padding: '0.5rem 0.85rem', borderRadius: 8, border: '1.5px solid rgba(20,83,45,0.2)', fontFamily: 'monospace', fontSize: '0.9rem', fontWeight: 700, letterSpacing: '0.12em', color: '#14532D', background: '#F6F9F7', outline: 'none', width: 140 }} />
-            <button onClick={linkChild} disabled={linking || !linkCode.trim()} style={{ padding: '0.5rem 1.1rem', background: 'linear-gradient(135deg,#14532D,#2E7D32)', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer', opacity: linking ? 0.6 : 1 }}>
-              {linking ? '...' : 'Link'}
-            </button>
-          </div>
-        </div>
-
-        {isLoading ? (
-          <div style={{ textAlign: 'center', padding: '3rem', color: '#aaa' }}>Loading children...</div>
-        ) : children.length === 0 ? (
-          <div style={{ background: '#fff', borderRadius: 20, border: '1px solid rgba(0,0,0,0.07)', padding: '4rem 2rem', textAlign: 'center', boxShadow: '0 2px 12px rgba(20,83,45,0.07)' }}>
-            <p style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>👦</p>
-            <p style={{ fontWeight: 700, fontSize: '0.95rem', color: '#555', marginBottom: '0.5rem' }}>No children linked yet</p>
-            <p style={{ color: '#aaa', fontSize: '0.82rem' }}>Ask your child to open their dashboard, choose "Show my parent code", and enter it above</p>
-          </div>
-        ) : (
+        {active && (
           <>
-            {/* Child selector tabs */}
-            {children.length > 1 && (
-              <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', overflowX: 'auto' }}>
-                {children.map(c => (
-                  <button key={c.id} onClick={() => setSelectedChild(c)} style={{
-                    padding: '0.5rem 1rem', borderRadius: 99, border: '1px solid',
-                    borderColor: (selectedChild?.id || children[0]?.id) === c.id ? '#14532D' : 'rgba(0,0,0,0.12)',
-                    background: (selectedChild?.id || children[0]?.id) === c.id ? '#14532D' : '#fff',
-                    color: (selectedChild?.id || children[0]?.id) === c.id ? '#fff' : '#555',
-                    fontWeight: 600, fontSize: '0.8rem', cursor: 'pointer', whiteSpace: 'nowrap',
-                    display: 'flex', alignItems: 'center', gap: '0.4rem', transition: 'all 0.18s',
-                  }}>
-                    <div style={{ width: 24, height: 24, borderRadius: '50%', background: (selectedChild?.id || children[0]?.id) === c.id ? '#E7E5E4' : '#14532D15', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.6rem', fontWeight: 800 }}>{getInitials(c.name)}</div>
-                    {c.name}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Active child card */}
-            {active && (
-              <>
-                {/* Child overview */}
-                <div style={{ background: 'linear-gradient(135deg,#14532D,#14532D)', borderRadius: 20, padding: '1.75rem', marginBottom: '1.25rem', border: '1px solid rgba(245,158,11,0.2)', position: 'relative', overflow: 'hidden' }}>
-                  <svg width="120" height="120" viewBox="0 0 120 120" style={{ position: 'absolute', right: -20, top: -20, opacity: 0.06 }}>
-                    <polygon points="60,5 70,40 105,40 78,62 88,98 60,78 32,98 42,62 15,40 50,40" fill="#F59E0B" />
-                  </svg>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.25rem' }}>
-                    <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'linear-gradient(135deg,#F59E0B,#A07830)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem', fontWeight: 800, color: '#050E08', flexShrink: 0 }}>{getInitials(active.name)}</div>
-                    <div>
-                      <p style={{ margin: 0, fontFamily: '"Playfair Display",serif', fontSize: '1.1rem', color: '#fff', fontWeight: 700 }}>{active.name}</p>
-                      <p style={{ margin: '0.15rem 0 0', fontSize: '0.72rem', color: '#A8A29E' }}>{active.email}</p>
-                    </div>
-                    <div style={{ marginLeft: 'auto' }}><StreakBadge streak={active.current_streak} /></div>
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '0.75rem' }}>
-                    {[
-                      { icon: '🔥', val: active.current_streak || 0, label: 'Streak' },
-                      { icon: '📋', val: active.total_logs || 0, label: 'Sessions' },
-                      { icon: '⭐', val: active.longest_streak || 0, label: 'Best' },
-                      { icon: '📖', val: active.surahs_done || 0, label: 'Surahs' },
-                    ].map((s, i) => (
-                      <div key={i} style={{ textAlign: 'center', padding: '0.75rem', background: 'rgba(255,255,255,0.07)', borderRadius: 12, border: '1px solid rgba(255,255,255,0.12)' }}>
-                        <p style={{ margin: '0 0 0.2rem', fontSize: '1rem' }}>{s.icon}</p>
-                        <p style={{ margin: 0, fontFamily: '"Playfair Display",serif', fontSize: '1.1rem', color: '#F59E0B', fontWeight: 800 }}>{s.val}</p>
-                        <p style={{ margin: '0.1rem 0 0', fontSize: '0.62rem', color: '#A8A29E', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{s.label}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Recent logs of child */}
-                <div style={{ background: '#fff', borderRadius: 18, border: '1px solid rgba(0,0,0,0.07)', boxShadow: '0 2px 12px rgba(20,83,45,0.07)', overflow: 'hidden' }}>
-                  <div style={{ padding: '0.9rem 1.3rem', borderBottom: '1px solid rgba(0,0,0,0.05)', background: 'linear-gradient(to right,rgba(20,83,45,0.03),transparent)' }}>
-                    <h3 style={{ margin: 0, fontSize: '0.88rem', fontWeight: 700, color: '#14532D' }}>Recent Sessions — {active.name}</h3>
-                  </div>
-                  {childLogs.length === 0 ? (
-                    <div style={{ padding: '2.5rem', textAlign: 'center', color: '#aaa', fontSize: '0.85rem' }}>No sessions logged yet</div>
-                  ) : childLogs.slice(0, 10).map((log, i) => {
-                    const meta = LOG_TYPE_META[log.log_type] || LOG_TYPE_META.sabaq;
-                    return (
-                      <div key={log.id} style={{
-                        display: 'flex', alignItems: 'center', gap: '0.9rem',
-                        padding: '0.8rem 1.3rem',
-                        borderBottom: i < Math.min(childLogs.length, 10) - 1 ? '1px solid rgba(0,0,0,0.04)' : 'none',
-                      }}>
-                        <div style={{ width: 34, height: 34, borderRadius: 9, background: meta.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.95rem', flexShrink: 0 }}>{meta.icon}</div>
-                        <div style={{ flex: 1 }}>
-                          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: meta.color }}>{meta.label}</span>
-                          <span style={{ fontSize: '0.72rem', color: '#888', marginLeft: '0.5rem' }}>Surah {log.surah_start}:{log.ayah_start} → {log.surah_end}:{log.ayah_end}</span>
-                          {log.quality && <span style={{ marginLeft: '0.5rem', fontSize: '0.65rem', color: '#F59E0B' }}>{'★'.repeat(log.quality)}</span>}
-                        </div>
-                        <span style={{ fontSize: '0.7rem', color: '#bbb', flexShrink: 0 }}>
-                          {formatDate(log.log_date, { day: 'numeric', month: 'short' })}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </>
-            )}
+            <h2 className="section-title">{active.name}</h2>
+            <div className="stats">
+              <Stat icon="flame" value={active.current_streak || 0} label={t('Day Streak')} />
+              <Stat icon="list" value={active.total_logs || 0} label={t('Sessions')} />
+              <Stat icon="star" value={active.longest_streak || 0} label={t('Best Streak')} />
+              <Stat icon="check" value={active.surahs_done || 0} label={t('Surahs memorized')} />
+            </div>
+            <Card title={t('Recent sessions')}><LogList logs={logs.slice(0, 10)} /></Card>
           </>
         )}
       </div>
-    </div>
+    </>
   );
 }

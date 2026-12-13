@@ -1,76 +1,100 @@
-import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Routes, Route, Navigate, Outlet, Link, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from './context/AuthContext';
 import Navbar from './components/layout/Navbar';
+import BottomNav from './components/layout/BottomNav';
 import Footer from './components/layout/Footer';
-
+import { Empty } from './components/ui';
 import Home from './pages/Home';
-import Login from './pages/Login';
-import Register from './pages/Register';
 
-import LearnHome from './pages/learn/LearnHome';
-import QaidaPage from './pages/learn/QaidaPage';
-import TajweedPage from './pages/learn/TajweedPage';
-import DuasPage from './pages/learn/DuasPage';
-import NamazPage from './pages/learn/NamazPage';
-import JanazaPage from './pages/learn/JanazaPage';
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const LearnHome = lazy(() => import('./pages/learn/LearnHome'));
+const QaidaPage = lazy(() => import('./pages/learn/QaidaPage'));
+const TajweedPage = lazy(() => import('./pages/learn/TajweedPage'));
+const DuasPage = lazy(() => import('./pages/learn/DuasPage'));
+const NamazPage = lazy(() => import('./pages/learn/NamazPage'));
+const JanazaPage = lazy(() => import('./pages/learn/JanazaPage'));
+const QuranHome = lazy(() => import('./pages/quran/QuranHome'));
+const SurahPage = lazy(() => import('./pages/quran/SurahPage'));
+const HifzHome = lazy(() => import('./pages/hifz/HifzHome'));
+const NewLog = lazy(() => import('./pages/hifz/NewLog'));
+const MistakesPage = lazy(() => import('./pages/hifz/MistakesPage'));
+const StudentDashboard = lazy(() => import('./pages/dashboard/StudentDashboard'));
+const TeacherDashboard = lazy(() => import('./pages/dashboard/TeacherDashboard'));
+const ParentDashboard = lazy(() => import('./pages/dashboard/ParentDashboard'));
 
-import QuranHome from './pages/quran/QuranHome';
-import SurahPage from './pages/quran/SurahPage';
-
-import HifzHome from './pages/hifz/HifzHome';
-import NewLog from './pages/hifz/NewLog';
-import MistakesPage from './pages/hifz/MistakesPage';
-
-import StudentDashboard from './pages/dashboard/StudentDashboard';
-import TeacherDashboard from './pages/dashboard/TeacherDashboard';
-import ParentDashboard from './pages/dashboard/ParentDashboard';
+function PageLoader() {
+  return (
+    <div className="wrap section stack">
+      <div className="skeleton" /><div className="skeleton" /><div className="skeleton" />
+    </div>
+  );
+}
 
 function PrivateRoute({ role }) {
   const { user, loading } = useAuth();
-  if (loading) return null;
+  if (loading) return <PageLoader />;
   if (!user) return <Navigate to="/login" replace />;
   if (role && user.role !== role) return <Navigate to="/" replace />;
   return <Outlet />;
 }
 
-export default function App() {
+function NotFound() {
+  const { t } = useTranslation();
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+    <Empty title={t('Page not found')}>
+      <Link to="/" className="btn primary">{t('Go home')}</Link>
+    </Empty>
+  );
+}
+
+export default function App() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+
+  return (
+    <div className="app">
       <Navbar />
-      <div style={{ flex: 1 }}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+      <main>
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
 
-          <Route path="/learn" element={<LearnHome />} />
-          <Route path="/learn/qaida" element={<QaidaPage />} />
-          <Route path="/learn/tajweed" element={<TajweedPage />} />
-          <Route path="/learn/duas" element={<DuasPage />} />
-          <Route path="/learn/namaz" element={<NamazPage />} />
-          <Route path="/learn/janaza" element={<JanazaPage />} />
+            <Route path="/learn" element={<LearnHome />} />
+            <Route path="/learn/qaida" element={<QaidaPage />} />
+            <Route path="/learn/tajweed" element={<TajweedPage />} />
+            <Route path="/learn/duas" element={<DuasPage />} />
+            <Route path="/learn/namaz" element={<NamazPage />} />
+            <Route path="/learn/janaza" element={<JanazaPage />} />
 
-          <Route path="/quran" element={<QuranHome />} />
-          <Route path="/quran/:surahNum" element={<SurahPage />} />
+            <Route path="/quran" element={<QuranHome />} />
+            <Route path="/quran/:surahNum" element={<SurahPage />} />
 
-          <Route element={<PrivateRoute />}>
-            <Route path="/hifz" element={<HifzHome />} />
-            <Route path="/hifz/new-log" element={<NewLog />} />
-            <Route path="/hifz/mistakes" element={<MistakesPage />} />
-          </Route>
+            <Route element={<PrivateRoute />}>
+              <Route path="/hifz" element={<HifzHome />} />
+              <Route path="/hifz/new-log" element={<NewLog />} />
+              <Route path="/hifz/mistakes" element={<MistakesPage />} />
+            </Route>
+            <Route element={<PrivateRoute role="student" />}>
+              <Route path="/dashboard" element={<StudentDashboard />} />
+            </Route>
+            <Route element={<PrivateRoute role="teacher" />}>
+              <Route path="/teacher" element={<TeacherDashboard />} />
+            </Route>
+            <Route element={<PrivateRoute role="parent" />}>
+              <Route path="/parent" element={<ParentDashboard />} />
+            </Route>
 
-          <Route element={<PrivateRoute role="student" />}>
-            <Route path="/dashboard" element={<StudentDashboard />} />
-          </Route>
-          <Route element={<PrivateRoute role="teacher" />}>
-            <Route path="/teacher" element={<TeacherDashboard />} />
-          </Route>
-          <Route element={<PrivateRoute role="parent" />}>
-            <Route path="/parent" element={<ParentDashboard />} />
-          </Route>
-        </Routes>
-      </div>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </main>
       <Footer />
+      <BottomNav />
     </div>
   );
 }
