@@ -1,7 +1,9 @@
-﻿import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useStreak } from '../../hooks/useStreak';
 import { useQuery } from '@tanstack/react-query';
-import { getLogs } from '../../services/hifzService';
+import { getLogs, getLogCount } from '../../services/hifzService';
+import { formatDate, parseDate, today } from '../../utils/dateHelpers';
+import SurahProgressEditor from '../../components/hifz/SurahProgressEditor';
 
 const LOG_TYPE_META = {
   sabaq:   { label: 'Sabaq',   color: '#22C55E', icon: '📖' },
@@ -12,25 +14,19 @@ const LOG_TYPE_META = {
 
 const QUALITY_STARS = (q) => '★'.repeat(q || 0) + '☆'.repeat(5 - (q || 0));
 
-function formatDate(d) {
-  if (!d) return '';
-  const date = new Date(d);
-  return date.toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' });
-}
-
 function WeekChart({ logs }) {
   const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const today = new Date().getDay();
+  const weekday = new Date().getDay();
   const counts = Array(7).fill(0);
   (logs || []).forEach(log => {
-    const d = new Date(log.log_date);
-    const diff = Math.round((new Date() - d) / 86400000);
+    const d = parseDate(log.log_date);
+    const diff = Math.round((parseDate(today()) - d) / 86400000);
     if (diff >= 0 && diff < 7) {
-      const idx = (today - diff + 7) % 7;
+      const idx = (weekday - diff + 7) % 7;
       counts[idx]++;
     }
   });
-  const reordered = [...Array(7)].map((_, i) => ({ day: days[(today - 6 + i + 7) % 7], count: counts[(today - 6 + i + 7) % 7], isToday: i === 6 }));
+  const reordered = [...Array(7)].map((_, i) => ({ day: days[(weekday - 6 + i + 7) % 7], count: counts[(weekday - 6 + i + 7) % 7], isToday: i === 6 }));
   const max = Math.max(...reordered.map(r => r.count), 1);
 
   return (
@@ -53,14 +49,11 @@ function WeekChart({ logs }) {
 
 export default function HifzHome() {
   const { data: streak } = useStreak();
-  const { data: logs, isLoading } = useQuery({ queryKey: ['hifz-logs'], queryFn: getLogs });
+  // The latest 100 sessions feed the charts; the total comes from the server
+  const { data: logs, isLoading } = useQuery({ queryKey: ['hifz-logs'], queryFn: () => getLogs(100) });
+  const { data: totalSessions = 0 } = useQuery({ queryKey: ['hifz-log-count'], queryFn: getLogCount });
 
-  const totalSessions = logs?.length || 0;
-  const todayCount = (logs || []).filter(l => {
-    const d = new Date(l.log_date);
-    const t = new Date();
-    return d.toDateString() === t.toDateString();
-  }).length;
+  const todayCount = (logs || []).filter(l => l.log_date === today()).length;
 
   return (
     <div style={{ minHeight: '100vh', background: '#FFFBEB' }}>
@@ -140,7 +133,7 @@ export default function HifzHome() {
             <p style={{ margin: '0 0 0.85rem', fontSize: '0.8rem', fontWeight: 700, color: '#A8A29E', textTransform: 'uppercase', letterSpacing: '0.1em' }}>📈 Session Types</p>
             {Object.entries(LOG_TYPE_META).map(([type, meta]) => {
               const count = (logs || []).filter(l => l.log_type === type).length;
-              const pct = totalSessions ? Math.round((count / totalSessions) * 100) : 0;
+              const pct = logs?.length ? Math.round((count / logs.length) * 100) : 0;
               return (
                 <div key={type} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.55rem' }}>
                   <span style={{ fontSize: '0.8rem', width: 16 }}>{meta.icon}</span>
@@ -154,6 +147,8 @@ export default function HifzHome() {
             })}
           </div>
         </div>
+
+        <SurahProgressEditor />
 
         {/* Recent Logs */}
         <div style={{ background: '#ffffff', borderRadius: 20, border: '1px solid rgba(28,25,23,0.09)', overflow: 'hidden' }}>
@@ -193,9 +188,10 @@ export default function HifzHome() {
                           Surah {log.surah_start}:{log.ayah_start} → {log.surah_end}:{log.ayah_end}
                         </span>
                       </div>
-                      {log.quality_rating && (
-                        <span style={{ fontSize: '0.65rem', color: '#F59E0B', letterSpacing: '0.05em' }}>{QUALITY_STARS(log.quality_rating)}</span>
+                      {log.quality && (
+                        <span style={{ fontSize: '0.65rem', color: '#F59E0B', letterSpacing: '0.05em' }}>{QUALITY_STARS(log.quality)}</span>
                       )}
+                      {log.notes && <p style={{ margin: 0, fontSize: '0.72rem', color: '#78716C' }}>{log.notes}</p>}
                     </div>
                     <span style={{ fontSize: '0.7rem', color: '#A8A29E', whiteSpace: 'nowrap', flexShrink: 0 }}>{formatDate(log.log_date)}</span>
                   </div>

@@ -1,9 +1,14 @@
-﻿import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useStreak } from '../../hooks/useStreak';
 import { useQuery } from '@tanstack/react-query';
-import { getLogs, getProgress } from '../../services/hifzService';
+import { getLogs, getLogCount, getProgress } from '../../services/hifzService';
+import { parseDate, toDateString } from '../../utils/dateHelpers';
+import { SURAH_NAMES } from '../../data/surahs';
+import Connections from '../../components/dashboard/Connections';
+import duas from '../../data/duas.json';
+import lessons from '../../data/qaida-lessons.json';
 import letters from '../../data/arabic-letters.json';
 import tajweedRules from '../../data/tajweed-rules.json';
 
@@ -105,9 +110,9 @@ function StatPill({ icon, label, value, sub, color, bg }) {
 const ACTIONS = [
   { to: '/hifz/new-log',  icon: '📝', label: 'Log Session', sub: 'Sabaq · Sabaqi · Manzil', from: '#14532D', via: '#15803D' },
   { to: '/quran',         icon: '📖', label: 'Read Quran',  sub: '114 Surahs',              from: '#0D47A1', via: '#1565C0' },
-  { to: '/learn/qaida',   icon: '✏️', label: 'Qaida',       sub: '10 Lessons',              from: '#1B5E20', via: '#2E7D32' },
-  { to: '/learn/tajweed', icon: '🎨', label: 'Tajweed',     sub: '13 Rules',                from: '#880E4F', via: '#AD1457' },
-  { to: '/learn/duas',    icon: '🤲', label: 'Duas',        sub: '200+ Prayers',            from: '#4A148C', via: '#6A1B9A' },
+  { to: '/learn/qaida',   icon: '✏️', label: 'Qaida',       sub: `${lessons.length} Lessons`,              from: '#1B5E20', via: '#2E7D32' },
+  { to: '/learn/tajweed', icon: '🎨', label: 'Tajweed',     sub: `${tajweedRules.length} Rules`,                from: '#880E4F', via: '#AD1457' },
+  { to: '/learn/duas',    icon: '🤲', label: 'Duas',        sub: `${duas.length} Duas`,            from: '#4A148C', via: '#6A1B9A' },
   { to: '/hifz/mistakes', icon: '⚠️', label: 'Mistakes',   sub: 'Review & Fix',            from: '#BF360C', via: '#E64A19' },
 ];
 
@@ -210,8 +215,8 @@ function DailyTip() {
 function WeeklyChart({ logs = [] }) {
   const days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() - (6 - i));
-    const ds = d.toISOString().split('T')[0];
-    const count = logs.filter(l => l.logged_at?.startsWith(ds)).length;
+    const ds = toDateString(d);
+    const count = logs.filter(l => l.log_date === ds).length;
     return { label: d.toLocaleDateString('en', { weekday: 'short' }), ds, count, isToday: i === 6 };
   });
   const max = Math.max(...days.map(d => d.count), 1);
@@ -252,29 +257,30 @@ function WeeklyChart({ logs = [] }) {
 
 /* ── Qaida tracker ───────────────────────────────────────────────────────── */
 function QaidaTracker() {
-  const [prog, setProg] = useState({});
-  useEffect(() => { try { setProg(JSON.parse(localStorage.getItem('qaida_progress') || '{}')); } catch {} }, []);
+  const [prog] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('nq_qaida_progress')) || {}; } catch { return {}; }
+  });
 
-  const NAMES = ['Alphabet','Forms','Connected','Groups','Harakat','Tanween','Sukoon','Shaddah','Madd','Words'];
-  const done = NAMES.filter((_, i) => prog[`lesson_${i + 1}_complete`]).length;
-  const pct = Math.round((done / NAMES.length) * 100);
+  const done = lessons.filter(l => prog[l.id]).length;
+  const pct = Math.round((done / lessons.length) * 100);
+  const next = lessons.findIndex(l => !prog[l.id]);
 
   return (
     <Card>
       <CardHead icon="✏️" title="Qaida Progress" link="Continue" linkTo="/learn/qaida" accent="#2E7D32" />
       <div style={{ padding: '1.1rem 1.4rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-          <span style={{ fontSize: '0.78rem', color: '#777' }}>{done}/{NAMES.length} lessons</span>
+          <span style={{ fontSize: '0.78rem', color: '#777' }}>{done}/{lessons.length} lessons</span>
           <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#2E7D32' }}>{pct}%</span>
         </div>
         <div style={{ height: 6, background: '#F0EDE6', borderRadius: 99, overflow: 'hidden', marginBottom: '0.9rem' }}>
           <div style={{ height: '100%', width: `${pct}%`, background: 'linear-gradient(90deg, #14532D, #22C55E)', borderRadius: 99, transition: 'width 0.7s ease' }} />
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: '0.4rem' }}>
-          {NAMES.map((n, i) => {
-            const ok = prog[`lesson_${i + 1}_complete`];
+          {lessons.map((l, i) => {
+            const ok = prog[l.id];
             return (
-              <div key={i} title={`Lesson ${i+1}: ${n}`} style={{
+              <div key={l.id} title={`Lesson ${i+1}: ${l.title}`} style={{
                 height: 34, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: '0.7rem', fontWeight: 700, cursor: 'default',
                 background: ok ? 'linear-gradient(135deg, #14532D, #15803D)' : '#F5F0E8',
@@ -287,7 +293,7 @@ function QaidaTracker() {
           })}
         </div>
         <p style={{ fontSize: '0.71rem', color: '#bbb', marginTop: '0.65rem' }}>
-          {done === 0 ? '✨ Start your first lesson today!' : done === NAMES.length ? '🎉 All lessons complete!' : `Next: L${done + 1} — ${NAMES[done]}`}
+          {done === 0 ? '✨ Start your first lesson today!' : next === -1 ? '🎉 All lessons complete!' : `Next: L${next + 1} — ${lessons[next].title}`}
         </p>
       </div>
     </Card>
@@ -346,7 +352,7 @@ function TajweedTracker() {
 /* ── Hifz Surah Map ──────────────────────────────────────────────────────── */
 function SurahMap({ progress = [] }) {
   const map = useMemo(() => { const m = {}; progress.forEach(p => m[p.surah_num] = p); return m; }, [progress]);
-  const complete = progress.filter(p => p.status === 'complete').length;
+  const complete = progress.filter(p => p.status === 'memorized').length;
 
   return (
     <Card>
@@ -358,7 +364,7 @@ function SurahMap({ progress = [] }) {
             <span style={{ fontSize: '0.78rem', color: '#aaa' }}> / 114 surahs</span>
           </div>
           <div style={{ display: 'flex', gap: '0.6rem', fontSize: '0.68rem', color: '#aaa' }}>
-            {[['#14532D','Done'], ['#F57C00','Progress'], ['#EEE','Pending']].map(([c,l]) => (
+            {[['#14532D','Done'], ['#F57C00','Progress'], ['#0277BD','Revise'], ['#EEE','Pending']].map(([c,l]) => (
               <span key={l} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                 <span style={{ width: 8, height: 8, borderRadius: 2, background: c, display: 'inline-block' }} />{l}
               </span>
@@ -371,15 +377,15 @@ function SurahMap({ progress = [] }) {
             return (
               <div key={i} title={`Surah ${i+1}`} style={{
                 aspectRatio: '1', borderRadius: 3,
-                background: p?.status === 'complete' ? 'linear-gradient(135deg,#14532D,#15803D)' : p?.status === 'in_progress' ? '#F57C00' : '#F0EDE6',
-                border: p?.status === 'complete' ? '1px solid rgba(82,183,136,0.3)' : p?.status === 'in_progress' ? '1px solid #E65100' : '1px solid #E8E2D8',
+                background: { memorized: '#14532D', in_progress: '#F57C00', needs_revision: '#0277BD' }[p?.status] || '#F0EDE6',
+                border: p && p.status !== 'not_started' ? '1px solid transparent' : '1px solid #E8E2D8',
                 cursor: 'default',
               }} />
             );
           })}
         </div>
         <p style={{ fontSize: '0.7rem', color: '#ccc', marginTop: '0.6rem' }}>
-          {complete === 0 ? 'Log your first Hifz session to start tracking.' : `${114 - complete} surahs left — keep going! 💪`}
+          {complete === 0 ? 'Mark a surah as memorized on the Hifz page.' : `${114 - complete} surahs left — keep going! 💪`}
         </p>
       </div>
     </Card>
@@ -415,8 +421,8 @@ function QuickSurahs() {
 
 /* ── Recent Logs ─────────────────────────────────────────────────────────── */
 function RecentLogs({ logs = [] }) {
-  const TYPE_COLOR = { sabaq: '#14532D', sabaqi: '#0277BD', manzil: '#6A1B9A' };
-  const TYPE_LABEL = { sabaq: 'Sabaq', sabaqi: 'Sabaqi', manzil: 'Manzil' };
+  const TYPE_COLOR = { sabaq: '#14532D', sabaqi: '#0277BD', manzil: '#6A1B9A', dhor: '#E65100' };
+  const TYPE_LABEL = { sabaq: 'Sabaq', sabaqi: 'Sabaqi', manzil: 'Manzil', dhor: 'Dhor' };
 
   return (
     <Card>
@@ -434,11 +440,11 @@ function RecentLogs({ logs = [] }) {
               <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', padding: '0.65rem 0.9rem', background: '#FAFAF7', borderRadius: 10, border: '1px solid #F0EDE6' }}>
                 <div style={{ width: 8, height: 8, borderRadius: '50%', background: TYPE_COLOR[log.log_type] || '#aaa', flexShrink: 0 }} />
                 <span style={{ fontSize: '0.73rem', fontWeight: 700, color: TYPE_COLOR[log.log_type], background: `${TYPE_COLOR[log.log_type]}12`, borderRadius: 99, padding: '0.12rem 0.55rem', flexShrink: 0 }}>{TYPE_LABEL[log.log_type]}</span>
-                <span style={{ fontSize: '0.83rem', color: '#444', flex: 1 }}>Surah {log.surah_num}{log.ayah_from ? ` · ${log.ayah_from}–${log.ayah_to}` : ''}</span>
-                {log.quality_rating && (
-                  <span style={{ fontSize: '0.65rem', color: '#F57C00', letterSpacing: 1 }}>{'★'.repeat(log.quality_rating)}{'☆'.repeat(5 - log.quality_rating)}</span>
+                <span style={{ fontSize: '0.83rem', color: '#444', flex: 1 }}>{SURAH_NAMES[log.surah_start - 1]} {log.ayah_start} → {log.surah_end !== log.surah_start ? `${SURAH_NAMES[log.surah_end - 1]} ` : ''}{log.ayah_end}</span>
+                {log.quality && (
+                  <span style={{ fontSize: '0.65rem', color: '#F57C00', letterSpacing: 1 }}>{'★'.repeat(log.quality)}{'☆'.repeat(5 - log.quality)}</span>
                 )}
-                <span style={{ fontSize: '0.7rem', color: '#ccc', flexShrink: 0 }}>{new Date(log.logged_at).toLocaleDateString('en', { month:'short', day:'numeric' })}</span>
+                <span style={{ fontSize: '0.7rem', color: '#ccc', flexShrink: 0 }}>{parseDate(log.log_date).toLocaleDateString('en', { month:'short', day:'numeric' })}</span>
               </div>
             ))}
           </div>
@@ -454,13 +460,14 @@ function RecentLogs({ logs = [] }) {
 export default function StudentDashboard() {
   const { user } = useAuth();
   const { data: streak } = useStreak();
-  const { data: logsData } = useQuery({ queryKey: ['hifz-logs'], queryFn: () => getLogs(1), retry: false });
+  const { data: logsData } = useQuery({ queryKey: ['hifz-logs'], queryFn: () => getLogs(100), retry: false });
+  const { data: totalSessions = 0 } = useQuery({ queryKey: ['hifz-log-count'], queryFn: getLogCount, retry: false });
   const { data: progressData } = useQuery({ queryKey: ['hifz-progress'], queryFn: getProgress, retry: false });
 
   const [ar, en] = greeting();
-  const logs = logsData?.logs?.slice(0, 6) || [];
+  const logs = logsData?.slice(0, 6) || [];
   const progress = progressData || [];
-  const completedSurahs = progress.filter(p => p.status === 'complete').length;
+  const completedSurahs = progress.filter(p => p.status === 'memorized').length;
 
   return (
     <div style={{ minHeight: '100vh', background: '#FFFBEB' }}>
@@ -507,9 +514,9 @@ export default function StudentDashboard() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(175px,1fr))', gap: '0.85rem' }}>
           <StatPill icon="🔥" label="Day Streak" value={streak?.current_streak || 0} sub={`Best: ${streak?.longest_streak || 0}`} color="#E65100" />
           <StatPill icon="📖" label="Surahs Done" value={completedSurahs} sub="of 114" color="#14532D" />
-          <StatPill icon="📝" label="Sessions" value={logsData?.total || 0} sub="total logged" color="#0277BD" />
+          <StatPill icon="📝" label="Sessions" value={totalSessions} sub="total logged" color="#0277BD" />
           <StatPill icon="✏️" label="Letters" value="28" sub="Arabic alphabet" color="#2E7D32" />
-          <StatPill icon="🎨" label="Tajweed" value="13" sub="rules to master" color="#AD1457" />
+          <StatPill icon="🎨" label="Tajweed" value={tajweedRules.length} sub="rules to master" color="#AD1457" />
         </div>
       </div>
 
@@ -533,7 +540,7 @@ export default function StudentDashboard() {
         {/* Row 2: Letter of Day | Weekly chart */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem' }}>
           <LetterOfDay />
-          <WeeklyChart logs={logsData?.logs || []} />
+          <WeeklyChart logs={logsData || []} />
         </div>
 
         {/* Row 3: Qaida | Tajweed */}
@@ -550,6 +557,8 @@ export default function StudentDashboard() {
 
         {/* Row 5: Recent Logs */}
         <RecentLogs logs={logs} />
+
+        <Connections />
 
         {/* Hadith banner */}
         <div style={{

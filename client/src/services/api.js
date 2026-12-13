@@ -12,7 +12,8 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401) {
+    const isSignIn = ['/auth/login', '/auth/register'].includes(err.config?.url);
+    if (err.response?.status === 401 && !isSignIn) {
       localStorage.removeItem('nq_token');
       window.location.href = '/login';
     }

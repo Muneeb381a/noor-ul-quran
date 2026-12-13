@@ -99,3 +99,7 @@ CREATE TABLE IF NOT EXISTS qaida_progress (
   completed_at TIMESTAMP,
   UNIQUE(user_id, lesson_num)
 );
+
+-- Additions for existing databases (safe to run repeatedly)
+ALTER TABLE users     ADD COLUMN IF NOT EXISTS invite_code VARCHAR(20) UNIQUE;
+ALTER TABLE hifz_logs ADD COLUMN IF NOT EXISTS notes TEXT;

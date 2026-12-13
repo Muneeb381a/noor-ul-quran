@@ -1,8 +1,8 @@
-﻿import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useSurah } from '../../hooks/useQuran';
 import { useAudio } from '../../hooks/useAudio';
-import { useLang } from '../../context/LanguageContext';
+import { stripBismillah } from '../../utils/quranHelpers';
 
 const STORAGE_KEY = (num) => `quran_progress_${num}`;
 
@@ -42,51 +42,47 @@ function ReaderSkeleton() {
 // ── Main Component ────────────────────────────────────────────────────────
 export default function SurahPage() {
   const { surahNum } = useParams();
-  const num = Number(surahNum);
-  const { lang } = useLang();
+  // A new surah gets a fresh reader: no leftover audio, banner or position
+  return <SurahReader key={surahNum} num={Number(surahNum)} />;
+}
+
+const savedAyah = (num) => Number(localStorage.getItem(STORAGE_KEY(num))) || 0;
+
+function SurahReader({ num }) {
   const { arabic, transEn, transUr } = useSurah(num);
-  const { play, pause, playing, currentAyah } = useAudio();
+  const { play, playAll, stop, playingAll, currentAyah } = useAudio();
 
   const [showTrans, setShowTrans] = useState(true);
   const [fontSize, setFontSize] = useState(30);
-  const [playingAll, setPlayingAll] = useState(false);
-  const playAllRef = useRef(false);
 
   // ── Resume reading ───────────────────────────────────────────────────────
   const ayahRefs = useRef({});               // { ayahNumber: DOMElement }
-  const lastVisibleRef = useRef(null);       // continuously updated, no re-render
-  const [resumeAyah, setResumeAyah] = useState(null);   // saved ayah to offer resume
+  const [resumeAyah] = useState(() => savedAyah(num));
+  const lastVisibleRef = useRef(resumeAyah); // furthest ayah read, never lowered by scrolling
   const [resumeDismissed, setResumeDismissed] = useState(false);
   const [resumeFlash, setResumeFlash] = useState(null);  // ayah number briefly highlighted
+  const loaded = Boolean(arabic.data);
 
-  // On mount: read saved position (only if > ayah 1)
+  // IntersectionObserver: persist the furthest ayah once the text is on screen
   useEffect(() => {
-    const saved = parseInt(localStorage.getItem(STORAGE_KEY(num)) || '0', 10);
-    if (saved > 1) setResumeAyah(saved);
-  }, [num]);
-
-  // IntersectionObserver: track last visible ayah & persist it
-  useEffect(() => {
+    if (!loaded) return;
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            const ayahN = Number(entry.target.dataset.ayah);
-            if (ayahN && (!lastVisibleRef.current || ayahN > lastVisibleRef.current)) {
-              lastVisibleRef.current = ayahN;
-              localStorage.setItem(STORAGE_KEY(num), ayahN);
-            }
+          const ayahN = Number(entry.target.dataset.ayah);
+          if (entry.isIntersecting && ayahN > lastVisibleRef.current) {
+            lastVisibleRef.current = ayahN;
+            localStorage.setItem(STORAGE_KEY(num), ayahN);
           }
         });
       },
       { threshold: 0.4 }
     );
-    const refs = ayahRefs.current;
-    Object.values(refs).forEach(el => el && obs.observe(el));
+    Object.values(ayahRefs.current).forEach(el => el && obs.observe(el));
     return () => obs.disconnect();
-  }, [num, ayahRefs.current]);  // eslint-disable-line
+  }, [num, loaded]);
 
-  const scrollToAyah = useCallback((ayahInSurah) => {
+  const scrollToAyah = (ayahInSurah) => {
     const el = ayahRefs.current[ayahInSurah];
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -94,7 +90,7 @@ export default function SurahPage() {
       setTimeout(() => setResumeFlash(null), 2000);
     }
     setResumeDismissed(true);
-  }, []);
+  };
 
   const surah = arabic.data;
   const ayahs = surah?.ayahs || [];
@@ -104,24 +100,7 @@ export default function SurahPage() {
   // Al-Fatiha (1) and At-Tawbah (9) don't show separate Bismillah
   const showBismillah = num !== 1 && num !== 9;
 
-  const handlePlayAll = () => {
-    if (playingAll) { pause(); setPlayingAll(false); playAllRef.current = false; return; }
-    if (!ayahs.length) return;
-    setPlayingAll(true);
-    playAllRef.current = true;
-    let i = 0;
-    const playNext = () => {
-      if (!playAllRef.current || i >= ayahs.length) { setPlayingAll(false); playAllRef.current = false; return; }
-      const a = ayahs[i++];
-      const audio = new Audio(`https://cdn.islamic.network/quran/audio/128/ar.alafasy/${a.numberInQuran}.mp3`);
-      audio.play();
-      audio.onended = playNext;
-      audio.onerror = playNext;
-    };
-    playNext();
-  };
-
-  useEffect(() => () => { playAllRef.current = false; }, []);
+  const handlePlayAll = () => (playingAll ? stop() : playAll(ayahs.map(a => a.number)));
 
   if (arabic.isLoading) return <ReaderSkeleton />;
   if (arabic.isError) return (
@@ -237,7 +216,7 @@ export default function SurahPage() {
       </div>
 
       {/* ── Resume Banner ── */}
-      {resumeAyah && !resumeDismissed && (
+      {resumeAyah > 1 && !resumeDismissed && (
         <div style={{
           background: 'linear-gradient(90deg, #14532D, #14532D)',
           borderBottom: '1px solid rgba(245,158,11,0.2)',
@@ -318,7 +297,7 @@ export default function SurahPage() {
           )}
 
           {ayahs.map((ayah, i) => {
-            const isPlaying = playing && currentAyah === ayah.numberInQuran;
+            const isPlaying = currentAyah === ayah.number;
             const isFlashing = resumeFlash === ayah.numberInSurah;
             return (
               <div
@@ -333,7 +312,7 @@ export default function SurahPage() {
                   transition: 'all 0.3s',
                   cursor: 'pointer',
                 }}
-                onClick={() => play(ayah.numberInQuran)}
+                onClick={() => play(ayah.number)}
               >
                 {/* Arabic text + ayah marker */}
                 <p style={{
@@ -346,7 +325,7 @@ export default function SurahPage() {
                   wordSpacing: '4px',
                   marginBottom: showTrans && (enAyahs[i]?.text || urAyahs[i]?.text) ? '1rem' : 0,
                 }}>
-                  {ayah.text}
+                  {ayah.numberInSurah === 1 ? stripBismillah(ayah.text, num) : ayah.text}
                   {' '}
                   <AyahMarker n={ayah.numberInSurah} />
                 </p>

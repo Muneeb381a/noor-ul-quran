@@ -1,7 +1,8 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useQuery } from '@tanstack/react-query';
-import api from '../../services/api';
+import { getChildren, getChildLogs, linkChild as linkChildByCode } from '../../services/linkService';
+import { formatDate } from '../../utils/dateHelpers';
 import toast from 'react-hot-toast';
 
 function getInitials(name = '') {
@@ -33,31 +34,30 @@ export default function ParentDashboard() {
 
   const { data: children = [], isLoading, refetch } = useQuery({
     queryKey: ['parent-children'],
-    queryFn: () => api.get('/user/children').then(r => r.data),
+    queryFn: getChildren,
   });
+  const active = children.find(c => c.id === selectedChild?.id) || children[0];
 
   const { data: childLogs = [] } = useQuery({
-    queryKey: ['child-logs', selectedChild?.id],
-    queryFn: () => api.get(`/user/children/${selectedChild.id}/logs`).then(r => r.data),
-    enabled: !!selectedChild,
+    queryKey: ['child-logs', active?.id],
+    queryFn: () => getChildLogs(active.id),
+    enabled: !!active,
   });
 
   const linkChild = async () => {
     if (!linkCode.trim()) return;
     setLinking(true);
     try {
-      await api.post('/user/children/link', { code: linkCode.trim() });
+      await linkChildByCode(linkCode.trim());
       toast.success('Child linked successfully!');
       setLinkCode('');
       refetch();
     } catch {
-      toast.error('Invalid code or child already linked');
+      toast.error('Invalid code');
     } finally {
       setLinking(false);
     }
   };
-
-  const active = children.find(c => c.id === selectedChild?.id) || children[0];
 
   return (
     <div style={{ minHeight: '100vh', background: '#FFFBEB' }}>
@@ -81,7 +81,7 @@ export default function ParentDashboard() {
           <span style={{ fontSize: '1.3rem' }}>🔗</span>
           <div style={{ flex: 1, minWidth: 200 }}>
             <p style={{ margin: '0 0 0.15rem', fontWeight: 700, fontSize: '0.85rem', color: '#14532D' }}>Link a Child Account</p>
-            <p style={{ margin: 0, fontSize: '0.72rem', color: '#888' }}>Enter the invite code from your child's teacher</p>
+            <p style={{ margin: 0, fontSize: '0.72rem', color: '#888' }}>Enter the code shown on your child's dashboard</p>
           </div>
           <div style={{ display: 'flex', gap: '0.5rem', flexShrink: 0 }}>
             <input value={linkCode} onChange={e => setLinkCode(e.target.value.toUpperCase())} placeholder="INVITE CODE"
@@ -99,7 +99,7 @@ export default function ParentDashboard() {
           <div style={{ background: '#fff', borderRadius: 20, border: '1px solid rgba(0,0,0,0.07)', padding: '4rem 2rem', textAlign: 'center', boxShadow: '0 2px 12px rgba(20,83,45,0.07)' }}>
             <p style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>👦</p>
             <p style={{ fontWeight: 700, fontSize: '0.95rem', color: '#555', marginBottom: '0.5rem' }}>No children linked yet</p>
-            <p style={{ color: '#aaa', fontSize: '0.82rem' }}>Ask your child's teacher for an invite code and enter it above</p>
+            <p style={{ color: '#aaa', fontSize: '0.82rem' }}>Ask your child to open their dashboard, choose "Show my parent code", and enter it above</p>
           </div>
         ) : (
           <>
@@ -173,10 +173,10 @@ export default function ParentDashboard() {
                         <div style={{ flex: 1 }}>
                           <span style={{ fontSize: '0.78rem', fontWeight: 700, color: meta.color }}>{meta.label}</span>
                           <span style={{ fontSize: '0.72rem', color: '#888', marginLeft: '0.5rem' }}>Surah {log.surah_start}:{log.ayah_start} → {log.surah_end}:{log.ayah_end}</span>
-                          {log.quality_rating && <span style={{ marginLeft: '0.5rem', fontSize: '0.65rem', color: '#F59E0B' }}>{'★'.repeat(log.quality_rating)}</span>}
+                          {log.quality && <span style={{ marginLeft: '0.5rem', fontSize: '0.65rem', color: '#F59E0B' }}>{'★'.repeat(log.quality)}</span>}
                         </div>
                         <span style={{ fontSize: '0.7rem', color: '#bbb', flexShrink: 0 }}>
-                          {new Date(log.log_date).toLocaleDateString('en-PK', { day: 'numeric', month: 'short' })}
+                          {formatDate(log.log_date, { day: 'numeric', month: 'short' })}
                         </span>
                       </div>
                     );

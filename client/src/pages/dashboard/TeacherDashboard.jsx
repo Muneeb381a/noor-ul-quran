@@ -1,7 +1,8 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import api from '../../services/api';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { getInviteCode, getStudents } from '../../services/linkService';
+import { parseDate, today, daysAgo, formatDate } from '../../utils/dateHelpers';
 import toast from 'react-hot-toast';
 
 function getInitials(name = '') {
@@ -22,21 +23,20 @@ function StatCard({ icon, value, label, color = '#14532D' }) {
 
 export default function TeacherDashboard() {
   const { user } = useAuth();
-  const qc = useQueryClient();
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [inviteCode, setInviteCode] = useState('');
 
   /* Fetch teacher's students */
   const { data: students = [], isLoading } = useQuery({
     queryKey: ['teacher-students'],
-    queryFn: () => api.get('/user/students').then(r => r.data),
+    queryFn: getStudents,
   });
 
   /* Generate invite code */
   const genInvite = useMutation({
-    mutationFn: () => api.post('/auth/invite').then(r => r.data),
-    onSuccess: (data) => {
-      setInviteCode(data.code || data.invite_code || '------');
+    mutationFn: getInviteCode,
+    onSuccess: (code) => {
+      setInviteCode(code);
       setShowInviteModal(true);
     },
     onError: () => toast.error('Could not generate invite code'),
@@ -47,8 +47,9 @@ export default function TeacherDashboard() {
     toast.success('Code copied!');
   };
 
-  const activeStudents = students.filter(s => s.last_log_date);
-  const totalSessions = students.reduce((sum, s) => sum + (s.total_logs || 0), 0);
+  const activeStudents = students.filter(s => s.last_log_date === today());
+  const totalSessions = students.reduce((sum, s) => sum + s.total_logs, 0);
+  const isActive = (s) => Boolean(s.last_log_date) && parseDate(s.last_log_date) >= parseDate(daysAgo(1));
 
   return (
     <div style={{ minHeight: '100vh', background: '#FFFBEB' }}>
@@ -135,14 +136,14 @@ export default function TeacherDashboard() {
                   </span>
                   <span style={{ fontSize: '0.85rem', color: '#555', fontWeight: 600 }}>{s.total_logs || 0}</span>
                   <span style={{ fontSize: '0.75rem', color: '#aaa' }}>
-                    {s.last_log_date ? new Date(s.last_log_date).toLocaleDateString('en-PK', { day: 'numeric', month: 'short' }) : 'Never'}
+                    {formatDate(s.last_log_date, { day: 'numeric', month: 'short' }) || 'Never'}
                   </span>
                   <span style={{
                     fontSize: '0.65rem', padding: '0.2rem 0.55rem', borderRadius: 99, fontWeight: 700,
-                    background: s.last_log_date && new Date() - new Date(s.last_log_date) < 86400000 * 2 ? '#E8F5E9' : '#FFF3E0',
-                    color: s.last_log_date && new Date() - new Date(s.last_log_date) < 86400000 * 2 ? '#2E7D32' : '#E65100',
+                    background: isActive(s) ? '#E8F5E9' : '#FFF3E0',
+                    color: isActive(s) ? '#2E7D32' : '#E65100',
                   }}>
-                    {s.last_log_date && new Date() - new Date(s.last_log_date) < 86400000 * 2 ? 'Active' : 'Inactive'}
+                    {isActive(s) ? 'Active' : 'Inactive'}
                   </span>
                 </div>
               ))}
@@ -158,7 +159,7 @@ export default function TeacherDashboard() {
           <div style={{ background: '#fff', borderRadius: 24, padding: '2rem', width: '100%', maxWidth: 420, boxShadow: '0 24px 64px rgba(0,0,0,0.25)', textAlign: 'center', animation: 'scaleIn 0.25s ease' }}>
             <p style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>🔑</p>
             <h3 style={{ fontFamily: '"Playfair Display",serif', color: '#14532D', margin: '0 0 0.4rem' }}>Invite Code Generated</h3>
-            <p style={{ color: '#888', fontSize: '0.82rem', marginBottom: '1.5rem' }}>Share this code with your student. It expires in 24 hours.</p>
+            <p style={{ color: '#888', fontSize: '0.82rem', marginBottom: '1.5rem' }}>Students enter this on their dashboard, under Teacher &amp; Family.</p>
             <div style={{ background: '#F6F9F7', borderRadius: 14, padding: '1rem 1.5rem', border: '2px dashed rgba(20,83,45,0.25)', marginBottom: '1.25rem' }}>
               <p style={{ fontFamily: 'monospace', fontSize: '1.8rem', fontWeight: 800, color: '#14532D', margin: 0, letterSpacing: '0.15em' }}>{inviteCode}</p>
             </div>

@@ -1,14 +1,15 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { useLang } from '../../context/LanguageContext';
 
-const NAV_LINKS = (user, dashPath) => [
-  { to: '/quran',   label: 'Quran'     },
-  { to: '/learn',   label: 'Learn'     },
+const NAV_LINKS = (user, dashPath, t) => [
+  { to: '/quran',   label: t('nav.quran') },
+  { to: '/learn',   label: t('nav.learn') },
   ...(user ? [
-    { to: '/hifz',    label: 'Hifz'      },
-    { to: dashPath,   label: 'Dashboard' },
+    { to: '/hifz',    label: t('nav.hifz') },
+    { to: dashPath,   label: t('nav.dashboard') },
   ] : []),
 ];
 
@@ -17,6 +18,7 @@ function getInitial(name = '') { return name.charAt(0).toUpperCase(); }
 export default function Navbar() {
   const { user, logout }     = useAuth();
   const { lang, toggleLang } = useLang();
+  const { t }                = useTranslation();
   const navigate             = useNavigate();
   const location             = useLocation();
   const [scrolled, setScrolled]     = useState(false);
@@ -49,7 +51,7 @@ export default function Navbar() {
 
   const isActive = p => location.pathname === p || location.pathname.startsWith(p + '/');
   const dashPath = user?.role === 'teacher' ? '/teacher' : user?.role === 'parent' ? '/parent' : '/dashboard';
-  const links    = NAV_LINKS(user, dashPath);
+  const links    = NAV_LINKS(user, dashPath, t);
 
   return (
     <nav ref={navRef} style={{
@@ -160,9 +162,9 @@ export default function Navbar() {
                     </div>
                   </div>
                   {[
-                    { to: dashPath, label: 'Dashboard' },
-                    { to: '/hifz',  label: 'My Hifz'   },
-                    { to: '/quran', label: 'Read Quran' },
+                    { to: dashPath, label: t('nav.dashboard') },
+                    { to: '/hifz',  label: t('nav.myHifz') },
+                    { to: '/quran', label: t('nav.readQuran') },
                   ].map(item => (
                     <Link key={item.to} to={item.to} style={{
                       display: 'block', padding: '0.62rem 1rem',
@@ -182,7 +184,7 @@ export default function Navbar() {
                   }}
                   onMouseEnter={e => { e.currentTarget.style.background = 'rgba(220,50,50,0.07)'; e.currentTarget.style.color = '#f87171'; }}
                   onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'rgba(240,80,80,0.75)'; }}
-                  >Sign Out</button>
+                  >{t('nav.logout')}</button>
                 </div>
               )}
             </div>
@@ -196,7 +198,7 @@ export default function Navbar() {
               }}
               onMouseEnter={e => { e.currentTarget.style.color = '#fff'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.28)'; }}
               onMouseLeave={e => { e.currentTarget.style.color = 'rgba(255,255,255,0.6)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'; }}
-              >Sign in</Link>
+              >{t('nav.login')}</Link>
 
               <Link to="/register" style={{
                 padding: '0.38rem 1.1rem',
@@ -208,7 +210,7 @@ export default function Navbar() {
               }}
               onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 4px 20px rgba(245,158,11,0.5)'; }}
               onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 1px 12px rgba(245,158,11,0.35)'; }}
-              >Get Started</Link>
+              >{t('nav.getStarted')}</Link>
             </div>
           )}
 
@@ -250,13 +252,13 @@ export default function Navbar() {
           </div>
           {!user && (
             <div style={{ display: 'flex', gap: '0.5rem' }}>
-              <Link to="/login" style={{ flex: 1, textAlign: 'center', padding: '0.62rem', border: '1px solid rgba(255,255,255,0.14)', borderRadius: 8, color: 'rgba(255,255,255,0.75)', textDecoration: 'none', fontSize: '0.875rem' }}>Sign in</Link>
-              <Link to="/register" style={{ flex: 1, textAlign: 'center', padding: '0.62rem', background: 'linear-gradient(135deg,#F59E0B,#D97706)', borderRadius: 8, color: '#0B1D11', textDecoration: 'none', fontSize: '0.875rem', fontWeight: 700 }}>Get Started</Link>
+              <Link to="/login" style={{ flex: 1, textAlign: 'center', padding: '0.62rem', border: '1px solid rgba(255,255,255,0.14)', borderRadius: 8, color: 'rgba(255,255,255,0.75)', textDecoration: 'none', fontSize: '0.875rem' }}>{t('nav.login')}</Link>
+              <Link to="/register" style={{ flex: 1, textAlign: 'center', padding: '0.62rem', background: 'linear-gradient(135deg,#F59E0B,#D97706)', borderRadius: 8, color: '#0B1D11', textDecoration: 'none', fontSize: '0.875rem', fontWeight: 700 }}>{t('nav.getStarted')}</Link>
             </div>
           )}
           {user && (
             <button onClick={() => { logout(); navigate('/'); }} style={{ width: '100%', padding: '0.62rem', background: 'rgba(220,50,50,0.08)', border: '1px solid rgba(220,50,50,0.18)', borderRadius: 8, color: '#f87171', fontSize: '0.875rem', cursor: 'pointer', marginTop: '0.5rem' }}>
-              Sign Out
+              {t('nav.logout')}
             </button>
           )}
         </div>

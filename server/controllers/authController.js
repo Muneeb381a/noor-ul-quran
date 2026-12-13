@@ -43,8 +43,3 @@ exports.getMe = async (req, res, next) => {
     res.json(result.rows[0]);
   } catch (err) { next(err); }
 };
-
-exports.generateInvite = (req, res) => {
-  const code = Math.random().toString(36).substring(2, 10).toUpperCase();
-  res.json({ invite_code: code });
-};

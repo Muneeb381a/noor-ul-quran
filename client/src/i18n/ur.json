@@ -7,7 +7,10 @@
     "dashboard": "ڈیش بورڈ",
     "login": "لاگ ان",
     "register": "رجسٹر",
-    "logout": "لاگ آؤٹ"
+    "logout": "لاگ آؤٹ",
+    "getStarted": "شروع کریں",
+    "myHifz": "میرا حفظ",
+    "readQuran": "قرآن پڑھیں"
   },
   "learn": {
     "qaida": "قاعدہ",
