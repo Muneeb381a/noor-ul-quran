@@ -10,10 +10,13 @@ const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
+/* Behind Vercel's proxy: rate limit each visitor, not the proxy */
+app.set('trust proxy', 1);
+
 /* Security headers */
 app.use(helmet({ contentSecurityPolicy: false }));
 
-/* Rate limiting — auth routes: 20 req/15min, general: 200 req/15min */
+/* Rate limiting — login/register: 20 req/15min, general: 200 req/15min */
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 20,
@@ -31,7 +34,8 @@ const generalLimiter = rateLimit({
 app.use(cors({ origin: clientUrl, credentials: true }));
 app.use(express.json({ limit: '50kb' }));
 
-app.use('/api/auth',     authLimiter, require('./routes/authRoutes'));
+app.use(['/api/auth/login', '/api/auth/register'], authLimiter);
+app.use('/api/auth',     generalLimiter, require('./routes/authRoutes'));
 app.use('/api/hifz',     generalLimiter, require('./routes/hifzRoutes'));
 app.use('/api/mistakes', generalLimiter, require('./routes/mistakeRoutes'));
 app.use('/api/progress', generalLimiter, require('./routes/progressRoutes'));
@@ -58,6 +62,8 @@ app.get('/api/tts', rateLimit({ windowMs: 60000, max: 60 }), (req, res) => {
     }
     res.set('Content-Type', 'audio/mpeg');
     res.set('Cache-Control', 'public, max-age=86400');
+    // The client is served from another domain
+    res.set('Cross-Origin-Resource-Policy', 'cross-origin');
     response.pipe(res);
   }).on('error', (err) => res.status(500).json({ error: err.message }));
 });

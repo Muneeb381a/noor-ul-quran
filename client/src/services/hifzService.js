@@ -1,10 +1,11 @@
 import api from './api';
 
-export const getLogs = (page = 1) => api.get(`/hifz/logs?page=${page}`).then(r => r.data);
+export const getLogs = (limit = 20) => api.get('/hifz/logs', { params: { limit } }).then(r => r.data);
+export const getLogCount = () => api.get('/hifz/logs/count').then(r => r.data.total);
 export const createLog = (data) => api.post('/hifz/logs', data).then(r => r.data);
 export const updateLog = (id, data) => api.put(`/hifz/logs/${id}`, data).then(r => r.data);
 export const deleteLog = (id) => api.delete(`/hifz/logs/${id}`);
-export const getMistakes = (params = {}) => api.get('/mistakes', { params }).then(r => r.data);
+export const getMistakes = () => api.get('/mistakes').then(r => r.data);
 export const createMistake = (data) => api.post('/mistakes', data).then(r => r.data);
 export const resolveMistake = (id) => api.put(`/mistakes/${id}/resolve`).then(r => r.data);
 export const getProgress = () => api.get('/progress').then(r => r.data);

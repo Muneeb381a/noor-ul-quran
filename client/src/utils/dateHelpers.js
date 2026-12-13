@@ -1,13 +1,24 @@
+// 'YYYY-MM-DD' in the user's own time zone
+export function toDateString(date) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 export function today() {
-  return new Date().toISOString().split('T')[0];
+  return toDateString(new Date());
 }
 
 export function daysAgo(n) {
   const d = new Date();
   d.setDate(d.getDate() - n);
-  return d.toISOString().split('T')[0];
+  return toDateString(d);
 }
 
-export function formatDate(dateStr) {
-  return new Date(dateStr).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' });
+// A date-only value from the API, read as local midnight
+export function parseDate(value) {
+  return new Date(`${String(value).slice(0, 10)}T00:00:00`);
+}
+
+export function formatDate(value, options = { day: 'numeric', month: 'short', year: 'numeric' }) {
+  return value ? parseDate(value).toLocaleDateString('en-PK', options) : '';
 }

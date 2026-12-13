@@ -1,11 +1,9 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useHifz } from '../../context/HifzContext';
 import { today } from '../../utils/dateHelpers';
+import { AYAH_COUNTS } from '../../data/surahs';
 import toast from 'react-hot-toast';
-
-/* Ayah counts per surah (index 0 = surah 1) */
-const AYAH_COUNTS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,43,30,60,29,15,21,11,8,8,19,5,8,8,11,11,13,28,12,3,9,5,4,7,3,6,3,5,4,5,6];
 
 const LOG_TYPES = [
   { value: 'sabaq',  label: 'Sabaq',  urdu: 'سبق',   icon: '📖', desc: 'New memorization today',    color: '#14532D', bg: 'linear-gradient(135deg,#14532D,#2E7D32)' },
@@ -65,6 +63,7 @@ export default function NewLog() {
     if (ss && (!form.ayah_start || as < 1 || as > (AYAH_COUNTS[ss - 1] || 999))) e.ayah_start = `Max ${AYAH_COUNTS[ss - 1] || '?'} ayahs`;
     if (se && (!form.ayah_end || ae < 1 || ae > (AYAH_COUNTS[se - 1] || 999))) e.ayah_end = `Max ${AYAH_COUNTS[se - 1] || '?'} ayahs`;
     if (se < ss) e.surah_end = 'Cannot be less than start';
+    if (se === ss && ae < as) e.ayah_end = 'Cannot be before start';
     return e;
   };
 
@@ -74,11 +73,12 @@ export default function NewLog() {
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setLoading(true);
     try {
-      await addLog({ ...form, quality: form.quality_rating });
+      const { quality_rating, ...rest } = form;
+      await addLog({ ...rest, quality: quality_rating });
       toast.success('Session logged!');
       navigate('/hifz');
-    } catch {
-      toast.error('Failed to save. Please try again.');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to save. Please try again.');
     } finally {
       setLoading(false);
     }

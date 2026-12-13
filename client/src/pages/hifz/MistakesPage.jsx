@@ -1,18 +1,11 @@
-﻿import { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getMistakes, resolveMistake } from '../../services/hifzService';
+import { SURAH_NAMES } from '../../data/surahs';
+import MistakeForm from '../../components/hifz/MistakeForm';
+import { MISTAKE_TYPES } from '../../data/mistakeTypes';
 import toast from 'react-hot-toast';
-
-const SURAH_NAMES = ['Al-Fatihah','Al-Baqarah','Ali \'Imran','An-Nisa','Al-Ma\'idah','Al-An\'am','Al-A\'raf','Al-Anfal','At-Tawbah','Yunus','Hud','Yusuf','Ar-Ra\'d','Ibrahim','Al-Hijr','An-Nahl','Al-Isra','Al-Kahf','Maryam','Ta-Ha','Al-Anbiya','Al-Hajj','Al-Mu\'minun','An-Nur','Al-Furqan','Ash-Shu\'ara','An-Naml','Al-Qasas','Al-\'Ankabut','Ar-Rum','Luqman','As-Sajdah','Al-Ahzab','Saba','Fatir','Ya-Sin','As-Saffat','Sad','Az-Zumar','Ghafir','Fussilat','Ash-Shura','Az-Zukhruf','Ad-Dukhan','Al-Jathiyah','Al-Ahqaf','Muhammad','Al-Fath','Al-Hujurat','Qaf','Adh-Dhariyat','At-Tur','An-Najm','Al-Qamar','Ar-Rahman','Al-Waqi\'ah','Al-Hadid','Al-Mujadila','Al-Hashr','Al-Mumtahanah','As-Saf','Al-Jumu\'ah','Al-Munafiqun','At-Taghabun','At-Talaq','At-Tahrim','Al-Mulk','Al-Qalam','Al-Haqqah','Al-Ma\'arij','Nuh','Al-Jinn','Al-Muzzammil','Al-Muddaththir','Al-Qiyamah','Al-Insan','Al-Mursalat','An-Naba','An-Nazi\'at','Abasa','At-Takwir','Al-Infitar','Al-Mutaffifin','Al-Inshiqaq','Al-Buruj','At-Tariq','Al-A\'la','Al-Ghashiyah','Al-Fajr','Al-Balad','Ash-Shams','Al-Layl','Ad-Duha','Ash-Sharh','At-Tin','Al-\'Alaq','Al-Qadr','Al-Bayyinah','Az-Zalzalah','Al-\'Adiyat','Al-Qari\'ah','At-Takathur','Al-\'Asr','Al-Humazah','Al-Fil','Quraysh','Al-Ma\'un','Al-Kawthar','Al-Kafirun','An-Nasr','Al-Masad','Al-Ikhlas','Al-Falaq','An-Nas'];
-
-const TYPE_META = {
-  makharij: { label: 'Makharij', icon: '👄', color: '#FF8A65' },
-  tajweed:  { label: 'Tajweed',  icon: '🎨', color: '#B39DDB' },
-  word:     { label: 'Word',     icon: '📝', color: '#64B5F6' },
-  ayah:     { label: 'Ayah',     icon: '📖', color: '#22C55E' },
-  other:    { label: 'Other',    icon: '⚠️', color: '#A8A29E' },
-};
 
 export default function MistakesPage() {
   const qc = useQueryClient();
@@ -22,7 +15,7 @@ export default function MistakesPage() {
 
   const resolve = useMutation({
     mutationFn: resolveMistake,
-    onSuccess: () => { qc.invalidateQueries(['mistakes']); toast.success('Mistake resolved! Keep it up.'); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['mistakes'] }); toast.success('Mistake resolved! Keep it up.'); },
     onError: () => toast.error('Could not resolve. Try again.'),
   });
 
@@ -77,6 +70,8 @@ export default function MistakesPage() {
 
       <div style={{ maxWidth: 860, margin: '0 auto', padding: '1.5rem 1.5rem 3rem' }}>
 
+        <MistakeForm />
+
         {/* Filters */}
         <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', gap: '0.4rem' }}>
@@ -106,7 +101,7 @@ export default function MistakesPage() {
           <div style={{ background: '#ffffff', borderRadius: 20, border: '1px solid rgba(28,25,23,0.09)', padding: '4rem 2rem', textAlign: 'center' }}>
             <p style={{ fontSize: '3rem', marginBottom: '0.75rem' }}>🎉</p>
             <p style={{ fontWeight: 700, fontSize: '1.1rem', color: 'rgba(82,183,136,0.85)' }}>No mistakes recorded!</p>
-            <p style={{ color: '#78716C', fontSize: '0.85rem', marginBottom: '1.5rem' }}>Your teachers can log mistakes during your revision sessions</p>
+            <p style={{ color: '#78716C', fontSize: '0.85rem', marginBottom: '1.5rem' }}>Record a mistake above to practise it later</p>
             <Link to="/hifz" style={{ padding: '0.65rem 1.5rem', background: 'linear-gradient(135deg,#14532D,#15803D)', color: '#fff', borderRadius: 99, textDecoration: 'none', fontSize: '0.85rem', fontWeight: 700 }}>Back to Hifz</Link>
           </div>
         ) : filtered.length === 0 ? (
@@ -128,7 +123,7 @@ export default function MistakesPage() {
                 </div>
 
                 {items.map((m, i) => {
-                  const tMeta = TYPE_META[m.mistake_type] || TYPE_META.other;
+                  const tMeta = MISTAKE_TYPES[m.mistake_type] || { label: 'Other', icon: '⚠️', color: '#A8A29E' };
                   return (
                     <div key={m.id} style={{
                       display: 'flex', alignItems: 'flex-start', gap: '0.9rem',

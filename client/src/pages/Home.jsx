@@ -40,7 +40,7 @@ const MODULES = [
   {
     id: 'quran', to: '/quran',
     arabic: 'القرآن', tag: 'Quran Reader', title: 'The Noble Quran',
-    desc: 'Read all 114 Surahs with Arabic, Urdu/English translations and Tafseer. Bookmark Ayahs, track progress, and listen to recitations.',
+    desc: 'Read all 114 Surahs with Arabic, Urdu and English translations. Resume where you left off and listen to recitations.',
     grad: 'linear-gradient(145deg, #071F10, #03100A)',
     lightAccent: '#4ade80', spanCols: '1 / 3', featured: true,
   },
@@ -83,12 +83,12 @@ const NAMAZ = {
 };
 
 const FEATURES = [
-  { accent: '#14532D', title: 'Full Quran + Tafseer',  body: 'Browse all 114 Surahs with verse-by-verse Sahih International translation and embedded Tafseer notes.' },
+  { accent: '#14532D', title: 'Full Quran',            body: 'Browse all 114 Surahs with verse-by-verse Sahih International and Jalandhry Urdu translations.' },
   { accent: '#7c3aed', title: 'Streak Tracking',        body: 'Build consistency with daily streak logging, visual weekly charts, and personal best milestones.'        },
-  { accent: '#b45309', title: 'Audio Recitation',       body: 'Listen to professional Qari recitations for every Surah — stream online or save for offline use.'         },
+  { accent: '#b45309', title: 'Audio Recitation',       body: 'Listen to professional Qari recitations for every Surah, one ayah at a time or continuously.'         },
   { accent: '#1e40af', title: 'Multi-Role Accounts',    body: 'Teacher, Student, and Parent roles with linked dashboards and real-time progress visibility.'              },
-  { accent: '#be185d', title: 'Tajweed Color-Coding',   body: 'Rules highlighted directly on Quranic text — see exactly which rule applies to each word.'                },
-  { accent: '#065f46', title: 'Offline Ready',          body: 'Core reading and learning features available without a connection — learn anywhere, anytime.'              },
+  { accent: '#be185d', title: 'Tajweed Lessons',        body: 'Each rule explained with its letters, examples and common mistakes.'                },
+  { accent: '#065f46', title: 'Urdu + English',         body: 'Translations and duas in both languages.'              },
 ];
 
 const STEPS = [

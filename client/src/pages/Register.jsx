@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
@@ -60,9 +60,9 @@ export default function Register() {
     e.preventDefault();
     setLoading(true);
     try {
-      await register(form);
+      const user = await register(form);
       toast.success('Account created! Ahlan wa sahlan 🌙');
-      navigate('/dashboard');
+      navigate(user.role === 'teacher' ? '/teacher' : user.role === 'parent' ? '/parent' : '/dashboard');
     } catch {
       toast.error('Registration failed — please try again');
     } finally {

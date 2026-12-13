@@ -5,9 +5,12 @@
     "learn": "Learn",
     "hifz": "Hifz",
     "dashboard": "Dashboard",
-    "login": "Login",
+    "login": "Sign in",
     "register": "Register",
-    "logout": "Logout"
+    "logout": "Sign Out",
+    "getStarted": "Get Started",
+    "myHifz": "My Hifz",
+    "readQuran": "Read Quran"
   },
   "learn": {
     "qaida": "Qaida",

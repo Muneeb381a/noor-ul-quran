@@ -15,6 +15,7 @@ async function migrate() {
     console.log('Schema applied successfully');
   } catch (err) {
     console.error('Migration error:', err.message);
+    process.exitCode = 1;
   } finally {
     await pool.end();
   }
