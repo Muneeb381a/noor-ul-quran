@@ -1,11 +1,16 @@
+import i18n from 'i18next';
 import { dailyDua } from '../utils/dailyDua';
+import { getPrayerSettings, subscribePrayer, nextPrayer } from './prayer';
 
-// Daily dua reminder. It lives outside React so leaving the page does not cancel it.
-// A browser can only fire it while the app is open.
+// Dua and prayer reminders. They live outside React so leaving a page does not cancel them.
+// A browser can only fire them while the app is open.
 const STORAGE_KEY = 'dua_notification_settings';
-let timer = null;
+const LATE_LIMIT = 10 * 60 * 1000;
+let duaTimer = null;
+let prayerTimer = null;
 
 export const remindersSupported = () => typeof window !== 'undefined' && 'Notification' in window;
+const allowed = () => remindersSupported() && Notification.permission === 'granted';
 
 export function getReminder() {
   try {
@@ -15,10 +20,7 @@ export function getReminder() {
   }
 }
 
-async function show() {
-  const dua = dailyDua();
-  const title = 'نور القرآن — آج کی دعا';
-  const options = { body: `${dua.title}\n${dua.arabic}`, tag: 'daily-dua', renotify: true };
+async function show(title, options) {
   try {
     // Android only allows notifications through a service worker
     const registration = await navigator.serviceWorker?.getRegistration();
@@ -29,18 +31,47 @@ async function show() {
   }
 }
 
-export function scheduleReminder() {
-  clearTimeout(timer);
+// Timers can fire long after a sleeping device wakes; a stale reminder is skipped
+function at(date, run) {
+  return setTimeout(() => run(Date.now() - date.getTime() < LATE_LIMIT), date.getTime() - Date.now());
+}
+
+function scheduleDua() {
+  clearTimeout(duaTimer);
   const { enabled, time } = getReminder();
-  if (!enabled || !remindersSupported() || Notification.permission !== 'granted') return;
+  if (!enabled || !allowed()) return;
   const [hours, minutes] = time.split(':').map(Number);
   const next = new Date();
   next.setHours(hours, minutes, 0, 0);
   if (next <= new Date()) next.setDate(next.getDate() + 1);
-  timer = setTimeout(() => { show(); scheduleReminder(); }, next - new Date());
+  duaTimer = at(next, (onTime) => {
+    const dua = dailyDua();
+    if (onTime) show('نور القرآن — آج کی دعا', { body: `${dua.title}\n${dua.arabic}`, tag: 'daily-dua', data: { url: '/learn/duas' } });
+    scheduleDua();
+  });
+}
+
+function schedulePrayer() {
+  clearTimeout(prayerTimer);
+  const settings = getPrayerSettings();
+  if (!settings.notify || !settings.place || !allowed()) return;
+  const next = nextPrayer(settings);
+  if (!next) return;
+  prayerTimer = at(next.time, (onTime) => {
+    if (onTime) show(i18n.t('Time for {{prayer}}', { prayer: i18n.t(next.label) }), { tag: 'prayer', renotify: true, data: { url: '/prayer' } });
+    schedulePrayer();
+  });
+}
+
+export function scheduleReminders() {
+  scheduleDua();
+  schedulePrayer();
 }
 
 export function saveReminder(settings) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-  scheduleReminder();
+  scheduleDua();
 }
+
+subscribePrayer(schedulePrayer);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleReminders(); });

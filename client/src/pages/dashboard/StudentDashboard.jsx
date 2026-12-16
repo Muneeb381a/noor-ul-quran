@@ -1,3 +1,4 @@
+import LogoutButton from '../../components/LogoutButton';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -195,6 +196,7 @@ export default function StudentDashboard() {
 
         <Connections />
         <div className="card"><Verse verse={QUOTES.letter} /></div>
+        <LogoutButton />
       </div>
     </>
   );

@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useSurahs } from '../../hooks/useQuran';
 import { JUZ_STARTS } from '../../data/reference';
 import { toArabicDigits } from '../../utils/quranHelpers';
-import { Hero, Chips, Search, Empty } from '../../components/ui';
+import OfflineCard from '../../components/quran/OfflineCard';
+import { Hero, Chips, Search, Empty, Icon } from '../../components/ui';
 
 // Juz in which the first ayah of a surah falls
 function juzOfSurah(n) {
@@ -29,7 +30,12 @@ export default function QuranHome() {
 
   return (
     <>
-      <Hero center arabic="القرآن الكريم" title={t('The Noble Quran')} subtitle={t('114 Surahs · 6,236 Ayahs · 30 Juz')} />
+      <Hero center arabic="القرآن الكريم" title={t('The Noble Quran')} subtitle={t('114 Surahs · 6,236 Ayahs · 30 Juz')}>
+        <div className="row">
+          <Link to="/quran/search" className="btn gold"><Icon name="search" size={18} />{t('Search the Quran')}</Link>
+          <Link to="/quran/bookmarks" className="btn on-hero"><Icon name="bookmark" size={18} />{t('Bookmarks')}</Link>
+        </div>
+      </Hero>
       <div className="toolbar">
         <div className="wrap row">
           <Search value={search} onChange={setSearch} placeholder={t('Search by name or number...')} />
@@ -41,7 +47,9 @@ export default function QuranHome() {
         </div>
       </div>
 
-      <div className="wrap section">
+      <div className="wrap section stack">
+        <OfflineCard />
+
         {isLoading && <div className="grid">{Array.from({ length: 9 }, (_, i) => <div key={i} className="skeleton" />)}</div>}
 
         {isError && (

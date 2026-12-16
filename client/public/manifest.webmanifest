@@ -1,0 +1,19 @@
+{
+  "name": "NoorulQuran",
+  "short_name": "NoorulQuran",
+  "description": "Read, learn and memorize the Quran, with prayer times and Qibla",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#0c4a34",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Quran", "url": "/quran" },
+    { "name": "Prayer times", "url": "/prayer" },
+    { "name": "Tasbeeh", "url": "/tasbeeh" }
+  ]
+}

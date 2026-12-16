@@ -1,3 +1,4 @@
+import LogoutButton from '../../components/LogoutButton';
 import { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -59,6 +60,7 @@ export default function ParentDashboard() {
             <Card title={t('Recent sessions')}><LogList logs={logs.slice(0, 10)} /></Card>
           </>
         )}
+        <LogoutButton />
       </div>
     </>
   );

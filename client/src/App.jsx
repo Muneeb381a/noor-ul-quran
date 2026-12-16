@@ -24,6 +24,12 @@ const MistakesPage = lazy(() => import('./pages/hifz/MistakesPage'));
 const StudentDashboard = lazy(() => import('./pages/dashboard/StudentDashboard'));
 const TeacherDashboard = lazy(() => import('./pages/dashboard/TeacherDashboard'));
 const ParentDashboard = lazy(() => import('./pages/dashboard/ParentDashboard'));
+const SearchPage = lazy(() => import('./pages/quran/SearchPage'));
+const BookmarksPage = lazy(() => import('./pages/quran/BookmarksPage'));
+const PrayerPage = lazy(() => import('./pages/prayer/PrayerPage'));
+const QiblaPage = lazy(() => import('./pages/prayer/QiblaPage'));
+const CalendarPage = lazy(() => import('./pages/prayer/CalendarPage'));
+const TasbeehPage = lazy(() => import('./pages/prayer/TasbeehPage'));
 
 function PageLoader() {
   return (
@@ -72,7 +78,14 @@ export default function App() {
             <Route path="/learn/janaza" element={<JanazaPage />} />
 
             <Route path="/quran" element={<QuranHome />} />
+            <Route path="/quran/search" element={<SearchPage />} />
+            <Route path="/quran/bookmarks" element={<BookmarksPage />} />
             <Route path="/quran/:surahNum" element={<SurahPage />} />
+
+            <Route path="/prayer" element={<PrayerPage />} />
+            <Route path="/qibla" element={<QiblaPage />} />
+            <Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/tasbeeh" element={<TasbeehPage />} />
 
             <Route element={<PrivateRoute />}>
               <Route path="/hifz" element={<HifzHome />} />
