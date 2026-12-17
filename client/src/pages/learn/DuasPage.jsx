@@ -6,7 +6,9 @@ import { QUOTES } from '../../data/verses';
 import { useArabicSpeech } from '../../hooks/useArabicSpeech';
 import { useLang } from '../../context/LanguageContext';
 import { dailyDua } from '../../utils/dailyDua';
-import { getReminder, saveReminder, remindersSupported } from '../../services/reminder';
+import { getReminder, saveReminder, remindersSupported, requestReminderPermission } from '../../services/reminder';
+import { isNative } from '../../services/platform';
+import ExactAlarmHint from '../../components/ExactAlarmHint';
 import { Hero, Chips, Search, Card, Icon, Empty, En, Verse } from '../../components/ui';
 
 const CATEGORIES = Array.from(new Set(duas.map((d) => d.category)));
@@ -77,8 +79,8 @@ function Reminder() {
   const update = (next) => { saveReminder(next); setSettings(next); };
   const toggle = async () => {
     if (settings.enabled) return update({ ...settings, enabled: false });
-    if ((await Notification.requestPermission()) !== 'granted') {
-      return toast.error(t('Notifications are blocked. Allow them in your browser settings.'));
+    if (!(await requestReminderPermission())) {
+      return toast.error(t('Notifications are blocked. Allow them in your settings.'));
     }
     update({ ...settings, enabled: true });
   };
@@ -90,7 +92,7 @@ function Reminder() {
           <span className="tile"><Icon name="bell" /></span>
           <div className="grow">
             <strong>{t('Daily dua reminder')}</strong>
-            <p className="small muted">{t('Works while the app is open.')}</p>
+            <p className="small muted">{isNative ? t('Works even when the app is closed.') : t('Works while the app is open.')}</p>
           </div>
         </div>
         {settings.enabled && (
@@ -101,6 +103,7 @@ function Reminder() {
           {settings.enabled ? t('Turn off') : t('Turn on')}
         </button>
       </div>
+      {settings.enabled && <ExactAlarmHint />}
     </Card>
   );
 }

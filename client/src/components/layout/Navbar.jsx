@@ -18,6 +18,7 @@ export default function Navbar() {
         <Link to="/" className="brand"><b aria-hidden="true">ن</b><span dir="ltr">NoorulQuran</span></Link>
         <div className="navlinks">
           <NavLink to="/quran">{t('Quran')}</NavLink>
+          <NavLink to="/prayer">{t('Prayer')}</NavLink>
           <NavLink to="/learn">{t('Learn')}</NavLink>
           {user && <NavLink to="/hifz">{t('Hifz')}</NavLink>}
           {user && <NavLink to={dashboardPath(user.role)}>{t('Dashboard')}</NavLink>}
@@ -28,8 +29,12 @@ export default function Navbar() {
         <button type="button" className="icon-btn" onClick={toggleTheme} aria-label={theme === 'dark' ? t('Light mode') : t('Dark mode')}>
           <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
         </button>
+        {/* phones have no room for more: account and sign-in share one icon there */}
+        <Link to={user ? dashboardPath(user.role) : '/login'} className="icon-btn narrow-only" aria-label={user ? t('Dashboard') : t('Sign In')}>
+          <Icon name="user" />
+        </Link>
         {user ? (
-          <button type="button" className="icon-btn" onClick={logout} aria-label={t('Log out')} title={t('Log out')}>
+          <button type="button" className="icon-btn wide-only" onClick={logout} aria-label={t('Log out')} title={t('Log out')}>
             <Icon name="logout" className="flip" />
           </button>
         ) : (

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { QUOTES } from '../data/verses';
+import NextPrayer from '../components/NextPrayer';
 import { Hero, Icon, Verse } from '../components/ui';
 
 const MODULES = [
@@ -12,6 +13,15 @@ const MODULES = [
   { to: '/learn/duas', arabic: 'الأدعية', title: 'Duas & Adhkar', desc: 'Daily supplications with transliteration, translation and audio.', tone: '#7c3aed' },
   { to: '/learn/namaz', arabic: 'الصلاة', title: 'Namaz Guide', desc: 'Wudu and the five daily prayers, step by step.', tone: '#0284c7' },
   { to: '/learn/janaza', arabic: 'الجنازة', title: 'Namaz-e-Janaza', desc: 'The funeral prayer, burial duas and important notes.', tone: '#64748b' },
+];
+
+const TOOLS = [
+  ['/prayer', 'clock', 'Prayer Times'],
+  ['/qibla', 'compass', 'Qibla'],
+  ['/calendar', 'calendar', 'Calendar'],
+  ['/tasbeeh', 'beads', 'Tasbeeh'],
+  ['/quran/search', 'search', 'Search'],
+  ['/quran/bookmarks', 'bookmark', 'Bookmarks'],
 ];
 
 const STEPS = [
@@ -36,7 +46,16 @@ export default function Home() {
       </Hero>
 
       <div className="wrap">
-        <div className="section">
+        <div className="section stack">
+          <NextPrayer />
+          <div className="grid small-cells">
+            {TOOLS.map(([to, icon, label]) => (
+              <Link key={to} to={to} className="card" style={{ textAlign: 'center' }}>
+                <Icon name={icon} size={26} />
+                <div className="small">{t(label)}</div>
+              </Link>
+            ))}
+          </div>
           <div className="card"><Verse verse={QUOTES.recite} /></div>
         </div>
 

@@ -1,9 +1,12 @@
-import { useState, useRef, useEffect } from 'react';
-import { useParams, Link, Navigate } from 'react-router-dom';
+import { useState, useRef, useEffect, useCallback, useSyncExternalStore } from 'react';
+import { useParams, useSearchParams, Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useSurah } from '../../hooks/useQuran';
 import { useAudio } from '../../hooks/useAudio';
 import { stripBismillah, toArabicDigits } from '../../utils/quranHelpers';
+import { getBookmarks, subscribeBookmarks, isBookmarked, toggleBookmark } from '../../services/bookmarks';
+import { RECITERS, getReciter } from '../../data/reciters';
+import TafsirSheet from '../../components/quran/TafsirSheet';
 import { Hero, Icon, Translations, Empty } from '../../components/ui';
 
 const STORAGE_KEY = (num) => `quran_progress_${num}`;
@@ -32,6 +35,31 @@ function SurahReader({ num }) {
   const [resumeDismissed, setResumeDismissed] = useState(false);
   const [resumeFlash, setResumeFlash] = useState(null);
   const loaded = Boolean(arabic.data);
+  const bookmarks = useSyncExternalStore(subscribeBookmarks, getBookmarks);
+  const [tafsirAyah, setTafsirAyah] = useState(null);
+  const [reciter, setReciter] = useState(() => getReciter().id);
+
+  // Search results and bookmarks link straight to an ayah (?ayah=N)
+  const [params] = useSearchParams();
+  const target = Number(params.get('ayah')) || 0;
+  // translations change the height of every ayah, so scroll only once they are in
+  const settled = loaded && !transEn.isLoading && !transUr.isLoading;
+  useEffect(() => {
+    if (!settled || !target) return;
+    // wait a frame so the page's own scroll-to-top has happened
+    const id = setTimeout(() => {
+      ayahRefs.current[target]?.scrollIntoView({ block: 'center' });
+      setResumeFlash(target);
+      setTimeout(() => setResumeFlash(null), 2500);
+    }, 100);
+    return () => clearTimeout(id);
+  }, [settled, target]);
+
+  const changeReciter = (id) => {
+    stop();
+    localStorage.setItem('nq_reciter', id);
+    setReciter(id);
+  };
 
   // Persist the furthest ayah once the text is on screen
   useEffect(() => {
@@ -70,6 +98,7 @@ function SurahReader({ num }) {
     setFontSize(size);
   };
 
+  const closeTafsir = useCallback(() => setTafsirAyah(null), []);
   const surah = arabic.data;
   const ayahs = surah?.ayahs || [];
   const enAyahs = transEn.data?.ayahs || [];
@@ -107,7 +136,15 @@ function SurahReader({ num }) {
       </div>
 
       <div className="wrap narrow section stack">
-        {resumeAyah > 1 && !resumeDismissed && (
+        <label className="row small">
+          <Icon name="volume" size={18} />
+          <span>{t('Reciter')}</span>
+          <select className="input auto grow" dir="ltr" value={reciter} onChange={(e) => changeReciter(e.target.value)}>
+            {RECITERS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+          </select>
+        </label>
+
+        {!target && resumeAyah > 1 && !resumeDismissed && (
           <div className="note green row between">
             <span>{t('You last read up to ayah {{n}}', { n: resumeAyah })}</span>
             <span className="row">
@@ -133,15 +170,25 @@ function SurahReader({ num }) {
                   {n === 1 ? stripBismillah(ayah.text, num) : ayah.text} <span className="ayah-end">﴿{toArabicDigits(n)}﴾</span>
                 </p>
                 {showTrans && <Translations en={enAyahs[i]?.text} ur={urAyahs[i]?.text} />}
-                <button type="button" className={`icon-btn${playing ? ' on' : ''}`}
-                  onClick={() => (playing ? stop() : play(ayah.number))}
-                  aria-label={playing ? t('Stop') : t('Play ayah {{n}}', { n })}>
-                  <Icon name={playing ? 'stop' : 'volume'} size={18} />
-                </button>
+                <div className="row" style={{ gap: '.2rem' }}>
+                  <button type="button" className={`icon-btn${playing ? ' on' : ''}`}
+                    onClick={() => (playing ? stop() : play(ayah.number))}
+                    aria-label={playing ? t('Stop') : t('Play ayah {{n}}', { n })}>
+                    <Icon name={playing ? 'stop' : 'volume'} size={18} />
+                  </button>
+                  <button type="button" className={`icon-btn${isBookmarked(bookmarks, num, n) ? ' on' : ''}`}
+                    aria-pressed={isBookmarked(bookmarks, num, n)} aria-label={t('Bookmark ayah {{n}}', { n })}
+                    onClick={() => toggleBookmark({ surah: num, ayah: n, text: n === 1 ? stripBismillah(ayah.text, num) : ayah.text })}>
+                    <Icon name="bookmark" size={18} />
+                  </button>
+                  <button type="button" className="chip" onClick={() => setTafsirAyah(n)}>{t('Tafseer')}</button>
+                </div>
               </article>
             );
           })}
         </div>
+
+        {tafsirAyah && <TafsirSheet surah={num} ayah={tafsirAyah} onClose={closeTafsir} />}
 
         {showTrans && <p className="small muted center" dir="ltr">Sahih International · فتح محمد جالندھری</p>}
 

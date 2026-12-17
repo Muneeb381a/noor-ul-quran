@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Routes, Route, Navigate, Outlet, Link, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { isNative } from './services/platform';
+import { onNotificationOpened } from './services/notifications';
 import { useAuth } from './context/AuthContext';
 import Navbar from './components/layout/Navbar';
 import BottomNav from './components/layout/BottomNav';
@@ -24,6 +26,12 @@ const MistakesPage = lazy(() => import('./pages/hifz/MistakesPage'));
 const StudentDashboard = lazy(() => import('./pages/dashboard/StudentDashboard'));
 const TeacherDashboard = lazy(() => import('./pages/dashboard/TeacherDashboard'));
 const ParentDashboard = lazy(() => import('./pages/dashboard/ParentDashboard'));
+const SearchPage = lazy(() => import('./pages/quran/SearchPage'));
+const BookmarksPage = lazy(() => import('./pages/quran/BookmarksPage'));
+const PrayerPage = lazy(() => import('./pages/prayer/PrayerPage'));
+const QiblaPage = lazy(() => import('./pages/prayer/QiblaPage'));
+const CalendarPage = lazy(() => import('./pages/prayer/CalendarPage'));
+const TasbeehPage = lazy(() => import('./pages/prayer/TasbeehPage'));
 
 function PageLoader() {
   return (
@@ -54,6 +62,14 @@ export default function App() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
 
+  // Tapping a reminder opens the page it is about
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!isNative) return;
+    const listener = onNotificationOpened(navigate);
+    return () => { listener.then((handle) => handle.remove()); };
+  }, [navigate]);
+
   return (
     <div className="app">
       <Navbar />
@@ -72,7 +88,14 @@ export default function App() {
             <Route path="/learn/janaza" element={<JanazaPage />} />
 
             <Route path="/quran" element={<QuranHome />} />
+            <Route path="/quran/search" element={<SearchPage />} />
+            <Route path="/quran/bookmarks" element={<BookmarksPage />} />
             <Route path="/quran/:surahNum" element={<SurahPage />} />
+
+            <Route path="/prayer" element={<PrayerPage />} />
+            <Route path="/qibla" element={<QiblaPage />} />
+            <Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/tasbeeh" element={<TasbeehPage />} />
 
             <Route element={<PrivateRoute />}>
               <Route path="/hifz" element={<HifzHome />} />

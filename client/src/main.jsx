@@ -5,15 +5,18 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
 
 import './i18n';
-import { scheduleReminder } from './services/reminder';
+import { scheduleReminders } from './services/reminder';
 import './styles/global.css';
 import { AuthProvider } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import App from './App.jsx';
 
-const queryClient = new QueryClient();
-scheduleReminder();
+// offlineFirst: still run the request without a connection, so the service worker can answer it
+const queryClient = new QueryClient({ defaultOptions: { queries: { networkMode: 'offlineFirst' } } });
+scheduleReminders();
+// Only in production builds: in development it would serve stale files
+if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

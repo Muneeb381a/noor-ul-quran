@@ -1,0 +1,28 @@
+// [id, English, Urdu, latitude, longitude, IANA time zone]
+const PK = 'Asia/Karachi';
+export const CITIES = [
+  ['karachi', 'Karachi', 'کراچی', 24.8607, 67.0011, PK],
+  ['lahore', 'Lahore', 'لاہور', 31.5204, 74.3587, PK],
+  ['islamabad', 'Islamabad', 'اسلام آباد', 33.6844, 73.0479, PK],
+  ['rawalpindi', 'Rawalpindi', 'راولپنڈی', 33.5651, 73.0169, PK],
+  ['faisalabad', 'Faisalabad', 'فیصل آباد', 31.4504, 73.135, PK],
+  ['multan', 'Multan', 'ملتان', 30.1575, 71.5249, PK],
+  ['peshawar', 'Peshawar', 'پشاور', 34.0151, 71.5249, PK],
+  ['quetta', 'Quetta', 'کوئٹہ', 30.1798, 66.975, PK],
+  ['hyderabad', 'Hyderabad', 'حیدرآباد', 25.396, 68.3578, PK],
+  ['sialkot', 'Sialkot', 'سیالکوٹ', 32.4945, 74.5229, PK],
+  ['gujranwala', 'Gujranwala', 'گوجرانوالہ', 32.1877, 74.1945, PK],
+  ['sukkur', 'Sukkur', 'سکھر', 27.7244, 68.8228, PK],
+  ['muzaffarabad', 'Muzaffarabad', 'مظفرآباد', 34.37, 73.4711, PK],
+  ['gilgit', 'Gilgit', 'گلگت', 35.9208, 74.3144, PK],
+  ['makkah', 'Makkah', 'مکہ مکرمہ', 21.4225, 39.8262, 'Asia/Riyadh'],
+  ['madinah', 'Madinah', 'مدینہ منورہ', 24.4686, 39.6142, 'Asia/Riyadh'],
+  ['dubai', 'Dubai', 'دبئی', 25.2048, 55.2708, 'Asia/Dubai'],
+  ['delhi', 'Delhi', 'دہلی', 28.6139, 77.209, 'Asia/Kolkata'],
+  ['dhaka', 'Dhaka', 'ڈھاکہ', 23.8103, 90.4125, 'Asia/Dhaka'],
+  ['istanbul', 'Istanbul', 'استنبول', 41.0082, 28.9784, 'Europe/Istanbul'],
+  ['london', 'London', 'لندن', 51.5074, -0.1278, 'Europe/London'],
+  ['newyork', 'New York', 'نیویارک', 40.7128, -74.006, 'America/New_York'],
+  ['toronto', 'Toronto', 'ٹورنٹو', 43.6532, -79.3832, 'America/Toronto'],
+  ['sydney', 'Sydney', 'سڈنی', -33.8688, 151.2093, 'Australia/Sydney'],
+].map(([id, name, urdu, lat, lng, tz]) => ({ id, name, urdu, lat, lng, tz }));

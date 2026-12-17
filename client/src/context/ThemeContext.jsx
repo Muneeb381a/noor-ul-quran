@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
+import { setSystemBars } from '../services/platform';
 
 const ThemeContext = createContext(null);
 const query = '(prefers-color-scheme: dark)';
@@ -17,6 +18,7 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    setSystemBars(theme);
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#131c19' : '#ffffff');
   }, [theme]);
 
