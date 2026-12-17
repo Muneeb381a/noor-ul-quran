@@ -9,6 +9,7 @@ const EDITIONS = [
   { edition: 'ur.jalandhry', suffix: '/ur.jalandhry' },
 ];
 
+// Android's WebView runs the same service worker as the browser
 export const offlineSupported = () => 'caches' in window && 'serviceWorker' in navigator;
 export const isQuranSaved = () => localStorage.getItem(FLAG) === '1';
 

@@ -5,7 +5,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 require('dotenv').config();
 
-const { port, clientUrl } = require('./config/env');
+const { port, allowedOrigins } = require('./config/env');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
@@ -31,7 +31,7 @@ const generalLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-app.use(cors({ origin: clientUrl, credentials: true }));
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json({ limit: '50kb' }));
 
 app.use(['/api/auth/login', '/api/auth/register'], authLimiter);

@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { usePrayerSettings, useNow } from '../../hooks/usePrayer';
 import { PRAYERS, METHODS, timesFor, nextPrayer, savePrayerSettings, currentPosition } from '../../services/prayer';
-import { remindersSupported } from '../../services/reminder';
+import { remindersSupported, requestReminderPermission } from '../../services/reminder';
+import { isNative } from '../../services/platform';
+import ExactAlarmHint from '../../components/ExactAlarmHint';
 import { CITIES } from '../../data/cities';
 import { useLang } from '../../context/LanguageContext';
 import { formatTime, timeLeft } from '../../utils/time';
@@ -42,8 +44,8 @@ export default function PrayerPage() {
   };
 
   const toggleNotify = async () => {
-    if (!settings.notify && (await Notification.requestPermission()) !== 'granted') {
-      return toast.error(t('Notifications are blocked. Allow them in your browser settings.'));
+    if (!settings.notify && !(await requestReminderPermission())) {
+      return toast.error(t('Notifications are blocked. Allow them in your settings.'));
     }
     savePrayerSettings({ notify: !settings.notify });
   };
@@ -109,13 +111,14 @@ export default function PrayerPage() {
                 <span className="tile"><Icon name="bell" /></span>
                 <div className="grow">
                   <strong>{t('Prayer reminders')}</strong>
-                  <p className="small muted">{t('Works while the app is open.')}</p>
+                  <p className="small muted">{isNative ? t('Works even when the app is closed.') : t('Works while the app is open.')}</p>
                 </div>
               </div>
               <button type="button" className={`btn${settings.notify ? ' danger' : ' primary'}`} onClick={toggleNotify}>
                 {settings.notify ? t('Turn off') : t('Turn on')}
               </button>
             </div>
+            {settings.notify && <ExactAlarmHint />}
           </Card>
         )}
 

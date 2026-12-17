@@ -1,3 +1,5 @@
+import { Geolocation } from '@capacitor/geolocation';
+import { isNative } from './platform';
 import { Coordinates, CalculationMethod, PrayerTimes, Madhab, HighLatitudeRule, Qibla } from 'adhan';
 
 // Times are calculated on the device, so the location is never sent anywhere
@@ -75,18 +77,22 @@ export function nextPrayer(settings, now = new Date()) {
 
 export const qiblaBearing = ({ lat, lng }) => Qibla(new Coordinates(lat, lng));
 
-export function currentPosition() {
+const GPS_OPTIONS = { timeout: 15000, maximumAge: 600000 };
+
+function browserPosition() {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) return reject(new Error('unsupported'));
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => resolve({
-        id: 'gps',
-        lat: Number(coords.latitude.toFixed(4)),
-        lng: Number(coords.longitude.toFixed(4)),
-        tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      }),
-      reject,
-      { timeout: 15000, maximumAge: 600000 },
-    );
+    navigator.geolocation.getCurrentPosition(resolve, reject, GPS_OPTIONS);
   });
+}
+
+export async function currentPosition() {
+  // The plugin asks for the Android location permission itself
+  const { coords } = await (isNative ? Geolocation.getCurrentPosition(GPS_OPTIONS) : browserPosition());
+  return {
+    id: 'gps',
+    lat: Number(coords.latitude.toFixed(4)),
+    lng: Number(coords.longitude.toFixed(4)),
+    tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  };
 }

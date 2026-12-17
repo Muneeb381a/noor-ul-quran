@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Routes, Route, Navigate, Outlet, Link, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { isNative } from './services/platform';
+import { onNotificationOpened } from './services/notifications';
 import { useAuth } from './context/AuthContext';
 import Navbar from './components/layout/Navbar';
 import BottomNav from './components/layout/BottomNav';
@@ -59,6 +61,14 @@ function NotFound() {
 export default function App() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+
+  // Tapping a reminder opens the page it is about
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!isNative) return;
+    const listener = onNotificationOpened(navigate);
+    return () => { listener.then((handle) => handle.remove()); };
+  }, [navigate]);
 
   return (
     <div className="app">

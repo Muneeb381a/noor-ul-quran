@@ -1,16 +1,20 @@
 import i18n from 'i18next';
 import { dailyDua } from '../utils/dailyDua';
 import { getPrayerSettings, subscribePrayer, nextPrayer } from './prayer';
+import { isNative } from './platform';
+import { syncNative, requestNativePermission } from './notifications';
 
 // Dua and prayer reminders. They live outside React so leaving a page does not cancel them.
-// A browser can only fire them while the app is open.
+// In a browser they only fire while the app is open; the Android app hands them to the system.
 const STORAGE_KEY = 'dua_notification_settings';
 const LATE_LIMIT = 10 * 60 * 1000;
 let duaTimer = null;
 let prayerTimer = null;
 
-export const remindersSupported = () => typeof window !== 'undefined' && 'Notification' in window;
-const allowed = () => remindersSupported() && Notification.permission === 'granted';
+export const remindersSupported = () => isNative || 'Notification' in window;
+const allowed = () => 'Notification' in window && Notification.permission === 'granted';
+export const requestReminderPermission = async () =>
+  (isNative ? requestNativePermission() : (await Notification.requestPermission()) === 'granted');
 
 export function getReminder() {
   try {
@@ -64,14 +68,16 @@ function schedulePrayer() {
 }
 
 export function scheduleReminders() {
+  if (isNative) return syncNative(getPrayerSettings(), getReminder());
   scheduleDua();
   schedulePrayer();
 }
 
 export function saveReminder(settings) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-  scheduleDua();
+  scheduleReminders();
 }
 
-subscribePrayer(schedulePrayer);
+subscribePrayer(scheduleReminders);
+i18n.on('languageChanged', scheduleReminders);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleReminders(); });

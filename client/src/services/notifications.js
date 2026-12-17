@@ -1,0 +1,71 @@
+// Android reminders. The system fires them, so they work while the app is closed.
+// Only a limited stretch can be queued, so it is refilled every time the app is opened.
+import { LocalNotifications } from '@capacitor/local-notifications';
+import i18n from 'i18next';
+import { dailyDua } from '../utils/dailyDua';
+import { PRAYERS, timesFor } from './prayer';
+
+const DAYS = 30;
+let queue = Promise.resolve();
+
+export const requestNativePermission = async () => (await LocalNotifications.requestPermissions()).display === 'granted';
+
+// Android 12+ delays alarms by several minutes unless the user allows exact ones
+export const exactAlarmsAllowed = async () => (await LocalNotifications.checkExactNotificationSetting()).exact_alarm === 'granted';
+export const openExactAlarmSetting = () => LocalNotifications.changeExactNotificationSetting();
+
+export const onNotificationOpened = (open) =>
+  LocalNotifications.addListener('localNotificationActionPerformed', ({ notification }) => {
+    if (notification.extra?.url) open(notification.extra.url);
+  });
+
+function build(prayer, dua) {
+  const now = new Date();
+  const list = [];
+  const add = (id, at, channelId, title, body, url) => {
+    if (at > now) list.push({ id, title, body, channelId, schedule: { at, allowWhileIdle: true }, extra: { url } });
+  };
+
+  for (let day = 0; day < DAYS; day++) {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + day, 12);
+
+    if (prayer.notify && prayer.place) {
+      const times = timesFor(prayer, new Date(now.getTime() + day * 86400000));
+      PRAYERS.filter((p) => !p.notPrayer).forEach((p, i) => {
+        const label = i18n.t(p.label);
+        add(1000 + day * 10 + i, times[p.id], 'prayer', i18n.t('Time for {{prayer}}', { prayer: label }), label, '/prayer');
+      });
+    }
+
+    if (dua.enabled) {
+      const [hours, minutes] = dua.time.split(':').map(Number);
+      const at = new Date(date);
+      at.setHours(hours, minutes, 0, 0);
+      const { title, arabic } = dailyDua(date);
+      add(2000 + day, at, 'dua', 'نور القرآن — آج کی دعا', `${title}\n${arabic}`, '/learn/duas');
+    }
+  }
+
+  if (list.length) {
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + DAYS, 10);
+    add(3000, end, 'dua', 'نور القرآن', i18n.t('Open the app to keep your reminders coming.'), '/');
+  }
+  return list;
+}
+
+async function sync(prayer, dua) {
+  const { notifications: pending } = await LocalNotifications.getPending();
+  if (pending.length) await LocalNotifications.cancel({ notifications: pending.map(({ id }) => ({ id })) });
+  if ((await LocalNotifications.checkPermissions()).display !== 'granted') return;
+
+  await LocalNotifications.createChannel({ id: 'prayer', name: i18n.t('Prayer reminders'), importance: 5, visibility: 1, vibration: true });
+  await LocalNotifications.createChannel({ id: 'dua', name: i18n.t('Daily dua reminder'), importance: 3, visibility: 1 });
+  const notifications = build(prayer, dua);
+  if (notifications.length) await LocalNotifications.schedule({ notifications });
+}
+
+// One at a time: two overlapping syncs would cancel each other's work
+export function syncNative(prayer, dua) {
+  queue = queue.then(() => sync(prayer, dua)).catch((err) => console.warn('Reminders could not be scheduled:', err));
+  return queue;
+}

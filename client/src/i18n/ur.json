@@ -187,7 +187,6 @@
   "Note (optional)": "نوٹ (اختیاری)",
   "Notes (optional)": "نوٹس (اختیاری)",
   "Nothing in this filter": "اس فلٹر میں کچھ نہیں",
-  "Notifications are blocked. Allow them in your browser settings.": "نوٹیفکیشن بند ہیں۔ براؤزر سیٹنگز میں اجازت دیں۔",
   "Overview": "تعارف",
   "Page not found": "صفحہ نہیں ملا",
   "Parent": "والدین",
@@ -405,5 +404,10 @@
   "in {{n}} days": "{{n}} دن بعد",
   "showing the first {{n}}": "پہلی {{n}} دکھائی جا رہی ہیں",
   "{{n}} ayahs found": "{{n}} آیات ملیں",
-  "{{n}}° from north": "شمال سے {{n}}°"
+  "{{n}}° from north": "شمال سے {{n}}°",
+  "Notifications are blocked. Allow them in your settings.": "نوٹیفکیشن بند ہیں۔ سیٹنگز میں اجازت دیں۔",
+  "Works even when the app is closed.": "ایپ بند ہو تب بھی کام کرتا ہے۔",
+  "Open the app to keep your reminders coming.": "یاد دہانیاں جاری رکھنے کے لیے ایپ کھولیں۔",
+  "Reminders may arrive a few minutes late.": "یاد دہانی چند منٹ دیر سے آ سکتی ہے۔",
+  "Allow exact time": "ٹھیک وقت کی اجازت دیں"
 }
