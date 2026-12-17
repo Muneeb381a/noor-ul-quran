@@ -2,8 +2,9 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { QUOTES } from '../data/verses';
-import NextPrayer from '../components/NextPrayer';
-import { Hero, Icon, Verse } from '../components/ui';
+import { getLastRead } from '../services/lastRead';
+import TodayPanel from '../components/TodayPanel';
+import { Icon, Verse } from '../components/ui';
 
 const MODULES = [
   { to: '/quran', arabic: 'القرآن', title: 'The Noble Quran', desc: 'All 114 Surahs with Urdu and English translation and recitation.', tone: '#15803d' },
@@ -34,37 +35,55 @@ const STEPS = [
 export default function Home() {
   const { user } = useAuth();
   const { t } = useTranslation();
+  const last = getLastRead();
 
   return (
     <>
-      <Hero center arabic="نور القرآن" title={t('The Light of the Quran')}
-        subtitle={t('Read, learn and memorize the Quran. For students, teachers and families, completely free.')}>
-        <div className="row">
-          {!user && <Link to="/register" className="btn gold">{t('Start for Free')}</Link>}
-          <Link to="/quran" className={`btn ${user ? 'gold' : 'on-hero'}`}><Icon name="book" size={18} />{t('Read Quran')}</Link>
+      <header className="hero home-hero">
+        <div className="wrap home-grid">
+          <div>
+            <div className="ar salam" lang="ar">نور القرآن</div>
+            <h1>{t('The Light of the Quran')}</h1>
+            <p className="lead">{t('Read, learn and memorize the Quran. For students, teachers and families, completely free.')}</p>
+            <div className="row">
+              <Link to="/quran" className="btn gold"><Icon name="book" size={18} />{t('Read Quran')}</Link>
+              {!user && <Link to="/register" className="btn on-hero">{t('Start for Free')}</Link>}
+            </div>
+          </div>
+          <TodayPanel />
         </div>
-      </Hero>
+      </header>
 
       <div className="wrap">
         <div className="section stack">
-          <NextPrayer />
-          <div className="grid small-cells">
+          {last && (
+            <Link to={`/quran/${last.surah}?ayah=${last.ayah}`} className="card continue">
+              <div className="row" style={{ flexWrap: 'nowrap' }}>
+                <span className="medal">{last.surah}</span>
+                <div className="grow">
+                  <span className="small muted">{t('Continue reading')}</span>
+                  <strong>{last.name} · {t('Ayah {{n}}', { n: last.ayah })}</strong>
+                  <div className="progress"><i style={{ width: `${(last.ayah / last.total) * 100}%` }} /></div>
+                </div>
+                <Icon name="arrow" className="flip" />
+              </div>
+            </Link>
+          )}
+          <nav className="tools" aria-label={t('Tools')}>
             {TOOLS.map(([to, icon, label]) => (
-              <Link key={to} to={to} className="card" style={{ textAlign: 'center' }}>
-                <Icon name={icon} size={26} />
-                <div className="small">{t(label)}</div>
-              </Link>
+              <Link key={to} to={to}><Icon name={icon} size={24} />{t(label)}</Link>
             ))}
-          </div>
-          <div className="card"><Verse verse={QUOTES.recite} /></div>
+          </nav>
         </div>
+
+        <div className="verse-band"><Verse verse={QUOTES.recite} /></div>
 
         <div className="section">
           <h2 className="section-title">{t('Explore')}</h2>
           <div className="grid">
             {MODULES.map((m) => (
-              <Link key={m.to} to={m.to} className="card toned" style={{ '--tone': m.tone }}>
-                <p className="ar tone-text" lang="ar" style={{ fontSize: '1.6rem', textAlign: 'start' }} dir="ltr">{m.arabic}</p>
+              <Link key={m.to} to={m.to} className="card module toned" style={{ '--tone': m.tone }}>
+                <p className="module-arabic tone-text" lang="ar" dir="rtl">{m.arabic}</p>
                 <h3>{t(m.title)}</h3>
                 <p className="muted small">{t(m.desc)}</p>
               </Link>
@@ -75,10 +94,10 @@ export default function Home() {
         {!user && (
           <div className="section">
             <h2 className="section-title">{t('How it works')}</h2>
-            <div className="grid">
+            <div className="steps">
               {STEPS.map((s, i) => (
-                <div key={s.title} className="card">
-                  <span className="tile">{i + 1}</span>
+                <div key={s.title}>
+                  <span className="medal">{i + 1}</span>
                   <h3>{t(s.title)}</h3>
                   <p className="muted small">{t(s.body)}</p>
                 </div>

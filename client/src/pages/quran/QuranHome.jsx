@@ -30,7 +30,7 @@ export default function QuranHome() {
 
   return (
     <>
-      <Hero center arabic="القرآن الكريم" title={t('The Noble Quran')} subtitle={t('114 Surahs · 6,236 Ayahs · 30 Juz')}>
+      <Hero arabic="القرآن الكريم" title={t('The Noble Quran')} subtitle={t('114 Surahs · 6,236 Ayahs · 30 Juz')}>
         <div className="row">
           <Link to="/quran/search" className="btn gold"><Icon name="search" size={18} />{t('Search the Quran')}</Link>
           <Link to="/quran/bookmarks" className="btn on-hero"><Icon name="bookmark" size={18} />{t('Bookmarks')}</Link>
@@ -62,12 +62,12 @@ export default function QuranHome() {
           {filtered.map((s) => (
             <Link key={s.number} to={`/quran/${s.number}`} className="card" style={{ padding: '.85rem' }}>
               <div className="row" style={{ flexWrap: 'nowrap' }}>
-                <span className="tile ar">{toArabicDigits(s.number)}</span>
+                <span className="medal ar">{toArabicDigits(s.number)}</span>
                 <div className="grow">
                   <strong>{s.englishName}</strong>
                   <div className="small muted">{s.numberOfAyahs} Ayahs · Juz {juzOfSurah(s.number)} · {s.revelationType === 'Meccan' ? 'Makki' : 'Madani'}</div>
                 </div>
-                <span className="ar" lang="ar" style={{ fontSize: '1.15rem' }}>{s.name}</span>
+                <span className="ar" lang="ar" style={{ fontSize: '1.3rem', color: 'var(--primary)' }}>{s.name.replace(/^\S+\s/, '')}</span>
               </div>
             </Link>
           ))}

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { dashboardPath } from '../data/paths';
+import AuthSide from '../components/AuthSide';
 
 const ROLES = [
   { key: 'student', label: 'Student', desc: 'Learn and track Hifz' },
@@ -34,10 +35,10 @@ export default function Register() {
   };
 
   return (
-    <div className="wrap section" style={{ maxWidth: 480 }}>
+    <div className="auth">
+      <AuthSide />
       <div className="card stack">
         <div className="center">
-          <p className="ar" lang="ar" style={{ fontSize: '2rem', color: 'var(--primary)' }}>نور القرآن</p>
           <h1 style={{ fontSize: '1.4rem' }}>{t('Create your account')}</h1>
           <p className="muted small">{t('Free forever')}</p>
         </div>

@@ -6,6 +6,7 @@ import { useAudio } from '../../hooks/useAudio';
 import { stripBismillah, toArabicDigits } from '../../utils/quranHelpers';
 import { getBookmarks, subscribeBookmarks, isBookmarked, toggleBookmark } from '../../services/bookmarks';
 import { RECITERS, getReciter } from '../../data/reciters';
+import { saveLastRead } from '../../services/lastRead';
 import TafsirSheet from '../../components/quran/TafsirSheet';
 import { Hero, Icon, Translations, Empty } from '../../components/ui';
 
@@ -64,6 +65,8 @@ function SurahReader({ num }) {
   // Persist the furthest ayah once the text is on screen
   useEffect(() => {
     if (!loaded) return;
+    const { englishName: name, numberOfAyahs: total } = arabic.data;
+    saveLastRead({ surah: num, name, total, ayah: Math.max(lastVisibleRef.current, 1) });
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -71,6 +74,7 @@ function SurahReader({ num }) {
           if (entry.isIntersecting && ayahN > lastVisibleRef.current) {
             lastVisibleRef.current = ayahN;
             localStorage.setItem(STORAGE_KEY(num), ayahN);
+            saveLastRead({ surah: num, name, total, ayah: ayahN });
           }
         });
       },
@@ -78,7 +82,7 @@ function SurahReader({ num }) {
     );
     Object.values(ayahRefs.current).forEach((el) => el && obs.observe(el));
     return () => obs.disconnect();
-  }, [num, loaded]);
+  }, [num, loaded, arabic.data]);
 
   const resume = () => {
     ayahRefs.current[resumeAyah]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -156,7 +160,7 @@ function SurahReader({ num }) {
 
         {/* Al-Fatiha counts it as its first ayah; At-Tawbah has none */}
         {num !== 1 && num !== 9 && (
-          <p className="card quran center" lang="ar" style={{ fontSize: '1.7rem' }}>بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>
+          <p className="quran bismillah" lang="ar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>
         )}
 
         <div className="card flush list">
@@ -170,7 +174,8 @@ function SurahReader({ num }) {
                   {n === 1 ? stripBismillah(ayah.text, num) : ayah.text} <span className="ayah-end">﴿{toArabicDigits(n)}﴾</span>
                 </p>
                 {showTrans && <Translations en={enAyahs[i]?.text} ur={urAyahs[i]?.text} />}
-                <div className="row" style={{ gap: '.2rem' }}>
+                <div className="ayah-tools">
+                  <span className="medal">{n}</span>
                   <button type="button" className={`icon-btn${playing ? ' on' : ''}`}
                     onClick={() => (playing ? stop() : play(ayah.number))}
                     aria-label={playing ? t('Stop') : t('Play ayah {{n}}', { n })}>

@@ -50,13 +50,15 @@ export function Icon({ name, size = 20, className }) {
 export function Hero({ eyebrow, title, arabic, subtitle, back, center, children }) {
   return (
     <header className={`hero${center ? ' center' : ''}`}>
-      <div className="wrap">
-        {back && <Link to={back.to} className="back"><Icon name="back" size={16} className="flip" />{back.label}</Link>}
-        {eyebrow && <div className="eyebrow">{eyebrow}</div>}
-        {arabic && <div className="ar" lang="ar" style={{ fontSize: 'clamp(1.6rem, 5vw, 2.4rem)', color: 'var(--gold)' }}>{arabic}</div>}
-        <h1>{title}</h1>
-        {subtitle && <p>{subtitle}</p>}
-        {children}
+      <div className="wrap hero-grid">
+        <div>
+          {back && <Link to={back.to} className="back"><Icon name="back" size={16} className="flip" />{back.label}</Link>}
+          {eyebrow && <div className="eyebrow">{eyebrow}</div>}
+          <h1>{title}</h1>
+          {subtitle && <p>{subtitle}</p>}
+          {children}
+        </div>
+        {arabic && <div className="ar hero-arabic" lang="ar">{arabic}</div>}
       </div>
     </header>
   );

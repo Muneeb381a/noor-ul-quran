@@ -61,7 +61,28 @@ export default function PrayerPage() {
         )}
       </Hero>
 
-      <div className="wrap narrow section stack">
+      <div className="wrap section prayer-layout">
+        <div className="stack">
+        {times && (
+          <div className="card flush list">
+            {PRAYERS.map((p) => (
+              <div key={p.id} className={`item prayer-row${next?.id === p.id && next.time.getTime() === times[p.id].getTime() ? ' next' : times[p.id] < now ? ' past' : ''}`}>
+                <span className={`grow${p.notPrayer ? ' muted' : ''}`}>{t(p.label)}</span>
+                <strong dir="ltr">{formatTime(times[p.id], place.tz)}</strong>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="grid small-cells">
+          {[['/qibla', 'compass', 'Qibla'], ['/calendar', 'calendar', 'Calendar'], ['/tasbeeh', 'beads', 'Tasbeeh']].map(([to, icon, label]) => (
+            <Link key={to} to={to} className="card" style={{ textAlign: 'center' }}>
+              <Icon name={icon} size={26} />
+              <div>{t(label)}</div>
+            </Link>
+          ))}
+        </div>
+        </div>
+        <div className="stack">
         <Card title={cityName ? `${t('Location')}: ${cityName}` : t('Choose your location')}>
           <div className="row">
             <select className="input grow" aria-label={t('City')} value={place && place.id !== 'gps' ? place.id : ''} onChange={(e) => chooseCity(e.target.value)}>
@@ -73,17 +94,6 @@ export default function PrayerPage() {
             </button>
           </div>
         </Card>
-
-        {times && (
-          <div className="card flush list">
-            {PRAYERS.map((p) => (
-              <div key={p.id} className={`item prayer-row${next?.id === p.id && next.time.getTime() === times[p.id].getTime() ? ' next' : ''}`}>
-                <span className={`grow${p.notPrayer ? ' muted' : ''}`}>{t(p.label)}</span>
-                <strong dir="ltr">{formatTime(times[p.id], place.tz)}</strong>
-              </div>
-            ))}
-          </div>
-        )}
 
         <Card title={t('Calculation')}>
           <div className="stack">
@@ -122,13 +132,6 @@ export default function PrayerPage() {
           </Card>
         )}
 
-        <div className="grid small-cells">
-          {[['/qibla', 'compass', 'Qibla'], ['/calendar', 'calendar', 'Calendar'], ['/tasbeeh', 'beads', 'Tasbeeh']].map(([to, icon, label]) => (
-            <Link key={to} to={to} className="card" style={{ textAlign: 'center' }}>
-              <Icon name={icon} size={26} />
-              <div>{t(label)}</div>
-            </Link>
-          ))}
         </div>
       </div>
     </>
