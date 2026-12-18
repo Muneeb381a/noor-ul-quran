@@ -446,3 +446,21 @@ html[dir='ltr'] .home-hero .salam { text-align: left; }
   .player select { font-size: .78rem; padding-inline: .25rem; }
   .player .icon-btn { width: 32px; }
 }
+
+/* Prayer fine-tuning */
+.tuning { display: grid; }
+.tuning-row { display: grid; grid-template-columns: 1fr auto; gap: .45rem .6rem; align-items: center; padding: .7rem 0; border-top: 1px solid var(--border); }
+.tuning-row:first-child { border-top: 0; }
+.tuning-row .jamaat { grid-column: 1; }
+.tuning-row .jamaat .input { width: 100%; padding: .4rem .6rem; font-size: .95rem; }
+.stepper { display: inline-flex; align-items: center; gap: .35rem; }
+.stepper output { min-width: 4rem; text-align: center; font-variant-numeric: tabular-nums; font-size: .92rem; }
+.stepper .icon-btn { border: 1px solid var(--border); background: var(--surface); font-size: 1.1rem; line-height: 1; }
+.tuning-row > .icon-btn { border: 1px solid var(--border); }
+.tuning-row > .icon-btn.on { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+@media (min-width: 560px) { .tuning-row { grid-template-columns: 5rem auto 1fr auto; } .tuning-row .jamaat { grid-column: auto; } }
+.card.link-card { display: flex; flex-direction: row; align-items: center; gap: .75rem; text-align: start; }
+
+/* Progress bar (Khatam planner) */
+.bar { height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--teal), var(--gold)); border-radius: 99px; transition: width .4s; }

@@ -28,3 +28,10 @@ export function toggleBookmark(entry) {
   localStorage.setItem(KEY, JSON.stringify(cache));
   listeners.forEach((listener) => listener());
 }
+
+// A short note the reader keeps with a saved ayah
+export function setBookmarkNote(surah, ayah, note) {
+  cache = getBookmarks().map((b) => (b.surah === surah && b.ayah === ayah ? { ...b, note: note.slice(0, 500) } : b));
+  localStorage.setItem(KEY, JSON.stringify(cache));
+  listeners.forEach((listener) => listener());
+}

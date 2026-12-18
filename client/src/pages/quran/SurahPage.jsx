@@ -10,6 +10,9 @@ import { saveLastRead } from '../../services/lastRead';
 import TafsirSheet from '../../components/quran/TafsirSheet';
 import SurahTitle from '../../components/quran/SurahTitle';
 import SurahSide from '../../components/quran/SurahSide';
+import { shareAyah } from '../../utils/shareAyah';
+import { useLang } from '../../context/LanguageContext';
+import toast from 'react-hot-toast';
 import { Icon, Translations, Empty } from '../../components/ui';
 
 const STORAGE_KEY = (num) => `quran_progress_${num}`;
@@ -26,6 +29,7 @@ export default function SurahPage() {
 
 function SurahReader({ num }) {
   const { t } = useTranslation();
+  const { lang } = useLang();
   const { arabic, transEn, transUr } = useSurah(num);
   const { data: surahs } = useSurahs();
   const { play, playAll, stop, playingAll, currentAyah } = useAudio();
@@ -105,6 +109,22 @@ function SurahReader({ num }) {
     setFontSize(size);
   };
 
+  const share = async (ayah, i) => {
+    const n = ayah.numberInSurah;
+    const urdu = lang === 'ur';
+    try {
+      const result = await shareAyah({
+        arabic: n === 1 ? stripBismillah(ayah.text, num) : ayah.text,
+        translation: urdu ? urAyahs[i]?.text : enAyahs[i]?.text,
+        rtlTranslation: urdu,
+        reference: `${surah.englishName} ${num}:${n}`,
+      });
+      if (result === 'saved') toast.success(t('Image saved'));
+    } catch (err) {
+      if (err?.name !== 'AbortError' && !/cancel/i.test(err?.message || '')) toast.error(t('Could not share this ayah.'));
+    }
+  };
+
   const closeTafsir = useCallback(() => setTafsirAyah(null), []);
   const surah = arabic.data;
   const ayahs = surah?.ayahs || [];
@@ -175,6 +195,9 @@ function SurahReader({ num }) {
                     aria-pressed={isBookmarked(bookmarks, num, n)} aria-label={t('Bookmark ayah {{n}}', { n })}
                     onClick={() => toggleBookmark({ surah: num, ayah: n, text: n === 1 ? stripBismillah(ayah.text, num) : ayah.text })}>
                     <Icon name="bookmark" size={18} />
+                  </button>
+                  <button type="button" className="icon-btn" onClick={() => share(ayah, i)} aria-label={t('Share ayah {{n}}', { n })}>
+                    <Icon name="share" size={18} />
                   </button>
                   <button type="button" className="chip" onClick={() => setTafsirAyah(n)}>{t('Tafseer')}</button>
                 </div>
