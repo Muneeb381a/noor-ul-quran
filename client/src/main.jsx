@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
 
+import './services/sync'; // notes the time of every change to a saved item, before anything writes
 import './i18n';
 import { scheduleReminders } from './services/reminder';
 import './styles/global.css';

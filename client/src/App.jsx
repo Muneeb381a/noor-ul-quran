@@ -17,6 +17,7 @@ const QaidaPage = lazy(() => import('./pages/learn/QaidaPage'));
 const TajweedPage = lazy(() => import('./pages/learn/TajweedPage'));
 const DuasPage = lazy(() => import('./pages/learn/DuasPage'));
 const NamazPage = lazy(() => import('./pages/learn/NamazPage'));
+const BackupPage = lazy(() => import('./pages/BackupPage'));
 const HadithHome = lazy(() => import('./pages/hadith/HadithHome'));
 const HadithBook = lazy(() => import('./pages/hadith/HadithBook'));
 const HadithSection = lazy(() => import('./pages/hadith/HadithSection'));
@@ -93,6 +94,7 @@ export default function App() {
             <Route path="/learn/tajweed" element={<TajweedPage />} />
             <Route path="/learn/duas" element={<DuasPage />} />
             <Route path="/learn/namaz" element={<NamazPage />} />
+            <Route path="/backup" element={<BackupPage />} />
             <Route path="/hadith" element={<HadithHome />} />
             <Route path="/hadith/saved" element={<SavedHadith />} />
             <Route path="/hadith/:book" element={<HadithBook />} />

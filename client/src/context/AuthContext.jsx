@@ -2,6 +2,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import api from '../services/api';
+import { startSync, stopSync } from '../services/sync';
 
 const AuthContext = createContext(null);
 
@@ -19,6 +20,11 @@ export function AuthProvider({ children }) {
         .finally(() => setLoading(false));
     }
   }, []);
+
+  // signed in: this reader's saved items follow them between devices
+  useEffect(() => {
+    if (user) startSync(user.id); else stopSync();
+  }, [user]);
 
   const login = async (email, password) => {
     const { data } = await api.post('/auth/login', { email, password });

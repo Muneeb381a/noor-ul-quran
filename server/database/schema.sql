@@ -103,3 +103,11 @@ CREATE TABLE IF NOT EXISTS qaida_progress (
 -- Additions for existing databases (safe to run repeatedly)
 ALTER TABLE users     ADD COLUMN IF NOT EXISTS invite_code VARCHAR(20) UNIQUE;
 ALTER TABLE hifz_logs ADD COLUMN IF NOT EXISTS notes TEXT;
+
+-- Settings and saved items shared between a reader's devices (key -> value and time)
+CREATE TABLE IF NOT EXISTS user_sync (
+  user_id    INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  data       JSONB NOT NULL DEFAULT '{}',
+  version    INT NOT NULL DEFAULT 0,
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);

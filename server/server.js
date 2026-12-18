@@ -32,7 +32,9 @@ const generalLimiter = rateLimit({
 });
 
 app.use(cors({ origin: allowedOrigins, credentials: true }));
-app.use(express.json({ limit: '50kb' }));
+// the sync route reads its own, larger body
+const json = express.json({ limit: '50kb' });
+app.use((req, res, next) => (req.path.startsWith('/api/sync') ? next() : json(req, res, next)));
 
 app.use(['/api/auth/login', '/api/auth/register'], authLimiter);
 app.use('/api/auth',     generalLimiter, require('./routes/authRoutes'));
@@ -40,6 +42,7 @@ app.use('/api/hifz',     generalLimiter, require('./routes/hifzRoutes'));
 app.use('/api/mistakes', generalLimiter, require('./routes/mistakeRoutes'));
 app.use('/api/progress', generalLimiter, require('./routes/progressRoutes'));
 app.use('/api/user',     generalLimiter, require('./routes/userRoutes'));
+app.use('/api/sync',     generalLimiter, require('./routes/syncRoutes'));
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
