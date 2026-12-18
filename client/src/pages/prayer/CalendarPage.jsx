@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
+import toast from 'react-hot-toast';
+import { getEventSettings, saveEventSettings, subscribeEvents } from '../../services/events';
+import { remindersSupported, requestReminderPermission } from '../../services/reminder';
 import { useTranslation } from 'react-i18next';
 import { useLang } from '../../context/LanguageContext';
 import { addDays, atNoon, toHijri, hijriLabel, hijriOffset, hijriMonthDays, upcomingEvents, HIJRI_MONTHS } from '../../utils/hijri';
@@ -10,6 +13,12 @@ export default function CalendarPage() {
   const { lang } = useLang();
   const [offset, setOffset] = useState(hijriOffset);
   const [anchor, setAnchor] = useState(() => atNoon());
+
+  const events = useSyncExternalStore(subscribeEvents, getEventSettings);
+  const toggleEvents = async () => {
+    if (!events.enabled && !(await requestReminderPermission())) return toast.error(t('Notifications are blocked. Allow them in your settings.'));
+    saveEventSettings({ enabled: !events.enabled });
+  };
 
   const today = atNoon();
   const days = hijriMonthDays(anchor, offset);
@@ -58,6 +67,23 @@ export default function CalendarPage() {
             ))}
           </div>
         </Card>
+
+        {remindersSupported() && (
+          <Card>
+            <div className="row between">
+              <div className="row grow">
+                <span className="tile"><Icon name="bell" /></span>
+                <div className="grow">
+                  <strong>{t('Event reminders')}</strong>
+                  <p className="small muted">{t('A week before, the day before and on the day.')}</p>
+                </div>
+              </div>
+              <button type="button" className={`btn${events.enabled ? ' danger' : ' primary'}`} onClick={toggleEvents}>
+                {events.enabled ? t('Turn off') : t('Turn on')}
+              </button>
+            </div>
+          </Card>
+        )}
 
         <Card title={t('Moon sighting adjustment')}>
           <div className="stack">

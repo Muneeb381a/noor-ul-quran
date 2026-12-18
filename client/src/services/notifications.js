@@ -4,6 +4,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import i18n from 'i18next';
 import { dailyDua } from '../utils/dailyDua';
 import { PRAYERS, timesFor } from './prayer';
+import { eventAlerts, eventText } from './events';
 
 const DAYS = 30;
 let queue = Promise.resolve();
@@ -19,7 +20,7 @@ export const onNotificationOpened = (open) =>
     if (notification.extra?.url) open(notification.extra.url);
   });
 
-function build(prayer, dua) {
+function build(prayer, dua, events) {
   const now = new Date();
   const list = [];
   const add = (id, at, channelId, title, body, url) => {
@@ -47,6 +48,11 @@ function build(prayer, dua) {
     }
   }
 
+  if (events?.enabled) {
+    eventAlerts(now).forEach(({ id, at, kind, label }) =>
+      add(id, at, 'events', 'نور القرآن', eventText(i18n.t.bind(i18n), label, kind), '/calendar'));
+  }
+
   if (list.length) {
     const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + DAYS, 10);
     add(3000, end, 'dua', 'نور القرآن', i18n.t('Open the app to keep your reminders coming.'), '/');
@@ -54,19 +60,20 @@ function build(prayer, dua) {
   return list;
 }
 
-async function sync(prayer, dua) {
+async function sync(prayer, dua, events) {
   const { notifications: pending } = await LocalNotifications.getPending();
   if (pending.length) await LocalNotifications.cancel({ notifications: pending.map(({ id }) => ({ id })) });
   if ((await LocalNotifications.checkPermissions()).display !== 'granted') return;
 
   await LocalNotifications.createChannel({ id: 'prayer', name: i18n.t('Prayer reminders'), importance: 5, visibility: 1, vibration: true });
   await LocalNotifications.createChannel({ id: 'dua', name: i18n.t('Daily dua reminder'), importance: 3, visibility: 1 });
-  const notifications = build(prayer, dua);
+  await LocalNotifications.createChannel({ id: 'events', name: i18n.t('Islamic events'), importance: 3, visibility: 1 });
+  const notifications = build(prayer, dua, events);
   if (notifications.length) await LocalNotifications.schedule({ notifications });
 }
 
 // One at a time: two overlapping syncs would cancel each other's work
-export function syncNative(prayer, dua) {
-  queue = queue.then(() => sync(prayer, dua)).catch((err) => console.warn('Reminders could not be scheduled:', err));
+export function syncNative(prayer, dua, events) {
+  queue = queue.then(() => sync(prayer, dua, events)).catch((err) => console.warn('Reminders could not be scheduled:', err));
   return queue;
 }

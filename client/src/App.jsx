@@ -17,6 +17,7 @@ const QaidaPage = lazy(() => import('./pages/learn/QaidaPage'));
 const TajweedPage = lazy(() => import('./pages/learn/TajweedPage'));
 const DuasPage = lazy(() => import('./pages/learn/DuasPage'));
 const NamazPage = lazy(() => import('./pages/learn/NamazPage'));
+const ChallengesPage = lazy(() => import('./pages/ChallengesPage'));
 const AzkaarPage = lazy(() => import('./pages/learn/AzkaarPage'));
 const JanazaPage = lazy(() => import('./pages/learn/JanazaPage'));
 const QuranHome = lazy(() => import('./pages/quran/QuranHome'));
@@ -88,6 +89,7 @@ export default function App() {
             <Route path="/learn/tajweed" element={<TajweedPage />} />
             <Route path="/learn/duas" element={<DuasPage />} />
             <Route path="/learn/namaz" element={<NamazPage />} />
+            <Route path="/challenges" element={<ChallengesPage />} />
             <Route path="/azkaar" element={<AzkaarPage />} />
             <Route path="/learn/janaza" element={<JanazaPage />} />
 

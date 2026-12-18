@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLang } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { dashboardPath } from '../../data/paths';
+import EventTicker from './EventTicker';
 import { Icon } from '../ui';
 
 export default function Navbar() {
@@ -13,6 +14,7 @@ export default function Navbar() {
   const { t } = useTranslation();
 
   return (
+    <>
     <nav className="appbar" aria-label={t('Main')}>
       <div className="wrap">
         <Link to="/" className="brand"><b aria-hidden="true" lang="ar">ن</b><span dir="ltr">NoorulQuran</span></Link>
@@ -42,5 +44,7 @@ export default function Navbar() {
         )}
       </div>
     </nav>
+    <EventTicker />
+    </>
   );
 }
