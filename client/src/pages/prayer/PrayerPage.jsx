@@ -6,6 +6,7 @@ import { usePrayerSettings, useNow } from '../../hooks/usePrayer';
 import { PRAYERS, METHODS, timesFor, nextPrayer, savePrayerSettings, currentPosition } from '../../services/prayer';
 import { remindersSupported, requestReminderPermission } from '../../services/reminder';
 import { isNative } from '../../services/platform';
+import SunPath from '../../components/SunPath';
 import ExactAlarmHint from '../../components/ExactAlarmHint';
 import { CITIES } from '../../data/cities';
 import { useLang } from '../../context/LanguageContext';
@@ -59,6 +60,7 @@ export default function PrayerPage() {
             <strong style={{ fontSize: '1.3rem' }}>{t(next.label)} {t('in {{h}}h {{m}}m', timeLeft(next.time, now))}</strong>
           </div>
         )}
+        {times && <SunPath sunrise={times.sunrise} sunset={times.maghrib} now={now} tz={place.tz} />}
       </Hero>
 
       <div className="wrap section prayer-layout">
@@ -67,7 +69,8 @@ export default function PrayerPage() {
           <div className="card flush list">
             {PRAYERS.map((p) => (
               <div key={p.id} className={`item prayer-row${next?.id === p.id && next.time.getTime() === times[p.id].getTime() ? ' next' : times[p.id] < now ? ' past' : ''}`}>
-                <span className={`grow${p.notPrayer ? ' muted' : ''}`}>{t(p.label)}</span>
+                <Icon name={['fajr', 'maghrib', 'isha'].includes(p.id) ? 'moon' : 'sun'} size={20} />
+                <span className="grow">{t(p.label)}</span>
                 <strong dir="ltr">{formatTime(times[p.id], place.tz)}</strong>
               </div>
             ))}

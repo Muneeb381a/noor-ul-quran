@@ -4,17 +4,21 @@ import { useAuth } from '../context/AuthContext';
 import { QUOTES } from '../data/verses';
 import { getLastRead } from '../services/lastRead';
 import TodayPanel from '../components/TodayPanel';
+import ArchShape from '../components/Arch';
 import { Icon, Verse } from '../components/ui';
 
 const MODULES = [
-  { to: '/quran', arabic: 'القرآن', title: 'The Noble Quran', desc: 'All 114 Surahs with Urdu and English translation and recitation.', tone: '#15803d' },
-  { to: '/hifz', arabic: 'الحفظ', title: 'Hifz Tracker', desc: 'Log Sabaq, Sabaqi, Manzil and Dhor, and follow your streak.', tone: '#2563eb' },
-  { to: '/learn/qaida', arabic: 'القاعدة', title: 'Noorani Qaida', desc: 'Arabic letters, vowels and pronunciation, step by step.', tone: '#0d9488' },
-  { to: '/learn/tajweed', arabic: 'التجويد', title: 'Tajweed Rules', desc: 'Each rule with its letters, examples and common mistakes.', tone: '#dc2626' },
-  { to: '/learn/duas', arabic: 'الأدعية', title: 'Duas & Adhkar', desc: 'Daily supplications with transliteration, translation and audio.', tone: '#7c3aed' },
-  { to: '/learn/namaz', arabic: 'الصلاة', title: 'Namaz Guide', desc: 'Wudu and the five daily prayers, step by step.', tone: '#0284c7' },
-  { to: '/learn/janaza', arabic: 'الجنازة', title: 'Namaz-e-Janaza', desc: 'The funeral prayer, burial duas and important notes.', tone: '#64748b' },
+  { to: '/quran', arabic: 'القرآن', title: 'The Noble Quran', desc: 'All 114 Surahs with Urdu and English translation and recitation.' },
+  { to: '/hifz', arabic: 'الحفظ', title: 'Hifz Tracker', desc: 'Log Sabaq, Sabaqi, Manzil and Dhor, and follow your streak.' },
+  { to: '/learn/qaida', arabic: 'القاعدة', title: 'Noorani Qaida', desc: 'Arabic letters, vowels and pronunciation, step by step.' },
+  { to: '/learn/tajweed', arabic: 'التجويد', title: 'Tajweed Rules', desc: 'Each rule with its letters, examples and common mistakes.' },
+  { to: '/learn/duas', arabic: 'الأدعية', title: 'Duas & Adhkar', desc: 'Daily supplications with transliteration, translation and audio.' },
+  { to: '/learn/namaz', arabic: 'الصلاة', title: 'Namaz Guide', desc: 'Wudu and the five daily prayers, step by step.' },
+  { to: '/learn/janaza', arabic: 'الجنازة', title: 'Namaz-e-Janaza', desc: 'The funeral prayer, burial duas and important notes.' },
 ];
+
+// Al-Fatiha's first ayah, as the reader shows it
+const BISMILLAH = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 
 const TOOLS = [
   ['/prayer', 'clock', 'Prayer Times'],
@@ -41,8 +45,8 @@ export default function Home() {
     <>
       <header className="hero home-hero">
         <div className="wrap home-grid">
-          <div>
-            <div className="ar salam" lang="ar">نور القرآن</div>
+          <div className="home-intro">
+            <div className="salam" lang="ar" dir="rtl">{BISMILLAH}</div>
             <h1>{t('The Light of the Quran')}</h1>
             <p className="lead">{t('Read, learn and memorize the Quran. For students, teachers and families, completely free.')}</p>
             <div className="row">
@@ -61,7 +65,7 @@ export default function Home() {
               <div className="row" style={{ flexWrap: 'nowrap' }}>
                 <span className="medal">{last.surah}</span>
                 <div className="grow">
-                  <span className="small muted">{t('Continue reading')}</span>
+                  <span className="label">{t('Continue reading')}</span>
                   <strong>{last.name} · {t('Ayah {{n}}', { n: last.ayah })}</strong>
                   <div className="progress"><i style={{ width: `${(last.ayah / last.total) * 100}%` }} /></div>
                 </div>
@@ -71,7 +75,7 @@ export default function Home() {
           )}
           <nav className="tools" aria-label={t('Tools')}>
             {TOOLS.map(([to, icon, label]) => (
-              <Link key={to} to={to}><Icon name={icon} size={24} />{t(label)}</Link>
+              <Link key={to} to={to}><span><Icon name={icon} size={26} /></span>{t(label)}</Link>
             ))}
           </nav>
         </div>
@@ -82,10 +86,13 @@ export default function Home() {
           <h2 className="section-title">{t('Explore')}</h2>
           <div className="grid">
             {MODULES.map((m) => (
-              <Link key={m.to} to={m.to} className="card module toned" style={{ '--tone': m.tone }}>
-                <p className="module-arabic tone-text" lang="ar" dir="rtl">{m.arabic}</p>
-                <h3>{t(m.title)}</h3>
-                <p className="muted small">{t(m.desc)}</p>
+              <Link key={m.to} to={m.to} className="arch module">
+                <ArchShape />
+                <div>
+                  <p className="module-arabic" lang="ar" dir="rtl" style={{ color: 'var(--teal)' }}>{m.arabic}</p>
+                  <h3>{t(m.title)}</h3>
+                  <p className="muted small">{t(m.desc)}</p>
+                </div>
               </Link>
             ))}
           </div>

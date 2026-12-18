@@ -5,7 +5,7 @@
   "plugins": {
     "LocalNotifications": {
       "smallIcon": "ic_stat_noon",
-      "iconColor": "#0F6B4A"
+      "iconColor": "#12314C"
     }
   }
 }

@@ -19,7 +19,6 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     setSystemBars(theme);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#131c19' : '#ffffff');
   }, [theme]);
 
   const toggleTheme = () => {
