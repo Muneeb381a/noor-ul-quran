@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { audioUrl } from '../services/quranService';
+import { remoteUrl } from '../services/offlineAudio';
 
 // One player for both a single ayah and "play all", so Stop always stops what is heard
 export function useAudio() {
@@ -29,10 +30,17 @@ export function useAudio() {
     const playAt = (i) => {
       release();
       if (i >= ayahNums.length) { stop(); return; }
-      const audio = new Audio(audioUrl(ayahNums[i]));
+      const src = audioUrl(ayahNums[i]);
+      const saved = src !== remoteUrl(ayahNums[i]);
+      const audio = new Audio(src);
+      let retried = false;
       audioRef.current = audio;
       audio.onended = () => playAt(i + 1);
-      audio.onerror = () => playAt(i + 1);
+      // a saved file that cannot be read: use the internet copy before giving up on this ayah
+      audio.onerror = () => {
+        if (saved && !retried) { retried = true; audio.src = remoteUrl(ayahNums[i]); audio.play().catch(() => playAt(i + 1)); return; }
+        playAt(i + 1);
+      };
       const duration = () => (Number.isFinite(audio.duration) ? audio.duration : 0);
       audio.ontimeupdate = () => setPosition((p) => ({ ...p, time: audio.currentTime, duration: duration() || p.duration }));
       audio.onloadedmetadata = audio.ondurationchange = () => setPosition((p) => ({ ...p, duration: duration() }));

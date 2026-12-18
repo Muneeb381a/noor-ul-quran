@@ -1,7 +1,7 @@
 // What a signed-in reader's devices may share. Anything else is refused, so the table cannot be used as free storage.
 const KEYS = new Set([
   'nq_bookmarks', 'nq_tasbeeh', 'nq_tasbeeh_custom', 'nq_tasbeeh_days', 'nq_khatam', 'nq_azkaar',
-  'nq_challenges', 'nq_ramadan', 'nq_stories', 'nq_names', 'nq_qaza', 'nq_hadith_saved', 'nq_tafsir', 'nq_reciter', 'nq_reader_trans', 'nq_reader_font',
+  'nq_challenges', 'nq_ramadan', 'nq_stories', 'nq_names', 'nq_qaza', 'nq_quiz', 'nq_hadith_saved', 'nq_tafsir', 'nq_reciter', 'nq_reader_trans', 'nq_reader_font',
   'nq_reader_prefs', 'nq_hijri_offset', 'nq_last', 'nq_prayer', 'nq_lang',
 ]);
 const PATTERNS = [/^quran_progress_\d{1,3}$/];

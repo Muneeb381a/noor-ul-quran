@@ -4,4 +4,5 @@
     <string name="title_activity_main">NoorulQuran</string>
     <string name="package_name">com.noorulquran.app</string>
     <string name="custom_url_scheme">com.noorulquran.app</string>
+    <string name="widget_description">Next prayer time and the ayah of the day</string>
 </resources>

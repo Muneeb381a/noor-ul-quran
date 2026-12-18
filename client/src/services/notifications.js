@@ -6,6 +6,7 @@ import { dailyDua } from '../utils/dailyDua';
 import { PRAYERS, timesFor } from './prayer';
 import { eventAlerts, eventText } from './events';
 import { ramadanAlerts } from './ramadan';
+import { morningAyahs, ensureAyahTexts, loadTexts, missingCount, morningAyahOn } from './morningAyah';
 import { loadAzanInfo, AZAN_CHANNELS, rawName } from './azan';
 
 const DAYS = 30;
@@ -22,11 +23,11 @@ export const onNotificationOpened = (open) =>
     if (notification.extra?.url) open(notification.extra.url);
   });
 
-function build(prayer, dua, events, azan, ramadan) {
+function build(prayer, dua, events, azan, ramadan, ayahTexts) {
   const now = new Date();
   const list = [];
-  const add = (id, at, channelId, title, body, url) => {
-    if (at > now) list.push({ id, title, body, channelId, schedule: { at, allowWhileIdle: true }, extra: { url } });
+  const add = (id, at, channelId, title, body, url, more) => {
+    if (at > now) list.push({ id, title, body, channelId, schedule: { at, allowWhileIdle: true }, extra: { url }, ...more });
   };
   // the azan plays only when its file is installed; otherwise the plain prayer channel is used
   const channelFor = (id) => {
@@ -55,6 +56,12 @@ function build(prayer, dua, events, azan, ramadan) {
     }
   }
 
+  // an ayah a little after Fajr
+  if (prayer.notify && prayer.place && ayahTexts) {
+    morningAyahs(prayer, now, DAYS, ayahTexts).forEach(({ id, at, title, body, largeBody, summaryText, url }) =>
+      add(id, at, 'ayah', title, body, url, { largeBody, summaryText }));
+  }
+
   if (ramadan?.enabled && prayer.place) {
     ramadanAlerts(prayer, now, DAYS).forEach(({ id, at, kind }) => add(id, at, 'prayer',
       kind === 'sehri' ? i18n.t('Sehri ends in 30 minutes') : i18n.t('Time for iftar'),
@@ -74,12 +81,15 @@ function build(prayer, dua, events, azan, ramadan) {
 }
 
 async function sync(prayer, dua, events, ramadan) {
+  // what is saved so far; the rest is fetched after the reminders are queued, so a slow connection never delays them
+  const ayahTexts = prayer.notify && prayer.place && morningAyahOn(prayer) ? loadTexts() : null;
   const { notifications: pending } = await LocalNotifications.getPending();
   if (pending.length) await LocalNotifications.cancel({ notifications: pending.map(({ id }) => ({ id })) });
   if ((await LocalNotifications.checkPermissions()).display !== 'granted') return;
 
   await LocalNotifications.createChannel({ id: 'prayer', name: i18n.t('Prayer reminders'), importance: 5, visibility: 1, vibration: true });
   await LocalNotifications.createChannel({ id: 'dua', name: i18n.t('Daily dua reminder'), importance: 3, visibility: 1 });
+  await LocalNotifications.createChannel({ id: 'ayah', name: i18n.t('Morning ayah'), importance: 3, visibility: 1 });
   await LocalNotifications.createChannel({ id: 'events', name: i18n.t('Islamic events'), importance: 3, visibility: 1 });
   const azan = await loadAzanInfo();
   if (azan.azan) {
@@ -88,8 +98,20 @@ async function sync(prayer, dua, events, ramadan) {
   if (azan.fajr) {
     await LocalNotifications.createChannel({ id: AZAN_CHANNELS.fajr, name: i18n.t('Fajr azan'), importance: 5, visibility: 1, vibration: true, sound: rawName(azan.fajr) });
   }
-  const notifications = build(prayer, dua, events, azan, ramadan);
+  const notifications = build(prayer, dua, events, azan, ramadan, ayahTexts);
   if (notifications.length) await LocalNotifications.schedule({ notifications });
+  if (ayahTexts && missingCount(new Date(), DAYS) > 0 && !refilling) refillAyahTexts(prayer, dua, events, ramadan);
+}
+
+let refilling = false;
+// Fetches the missing ayat, then queues the reminders again so those days show the text too. Once per fill.
+async function refillAyahTexts(prayer, dua, events, ramadan) {
+  refilling = true;
+  try {
+    const before = missingCount(new Date(), DAYS);
+    await ensureAyahTexts(new Date(), DAYS);
+    if (missingCount(new Date(), DAYS) < before) await syncNative(prayer, dua, events, ramadan);
+  } catch { /* the reference-only reminders stay */ } finally { refilling = false; }
 }
 
 // One at a time: two overlapping syncs would cancel each other's work

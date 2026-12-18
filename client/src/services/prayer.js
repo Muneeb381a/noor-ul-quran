@@ -6,7 +6,7 @@ import { Coordinates, CalculationMethod, PrayerTimes, Madhab, HighLatitudeRule, 
 const KEY = 'nq_prayer';
 // azan: prayers that play the azan instead of a plain notification
 // adjust: minutes added to a calculated time; jamaat: 'HH:MM' set by the user; mute: prayers without a reminder
-const DEFAULTS = { place: null, method: 'Karachi', asr: 'hanafi', notify: false, adjust: {}, jamaat: {}, mute: {}, azan: {} };
+const DEFAULTS = { place: null, method: 'Karachi', asr: 'hanafi', notify: false, fajrAyah: true, adjust: {}, jamaat: {}, mute: {}, azan: {} };
 
 export const METHODS = {
   Karachi: 'University of Islamic Sciences, Karachi',

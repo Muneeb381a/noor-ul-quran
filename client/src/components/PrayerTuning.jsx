@@ -58,6 +58,16 @@ export default function PrayerTuning({ settings }) {
             );
           })}
         </div>
+        <div className="row between">
+          <div className="grow">
+            <strong>{t('Ayah after Fajr')}</strong>
+            <p className="small muted">{t('A short ayah with its meaning, ten minutes after the Fajr reminder.')}</p>
+          </div>
+          <button type="button" className={`btn${settings.fajrAyah === false ? ' primary' : ' danger'}`} aria-pressed={settings.fajrAyah !== false}
+            onClick={() => savePrayerSettings({ fajrAyah: settings.fajrAyah === false })}>
+            {settings.fajrAyah === false ? t('Turn on') : t('Turn off')}
+          </button>
+        </div>
         <div className="row between small">
           <span className="muted">{t('Jamaat time')}: {t('shown beside each prayer')}</span>
           <button type="button" className="btn" onClick={() => savePrayerSettings({ adjust: {}, jamaat: {}, mute: {}, azan: {} })}>{t('Reset')}</button>

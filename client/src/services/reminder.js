@@ -4,6 +4,7 @@ import { getPrayerSettings, subscribePrayer, nextPrayer } from './prayer';
 import { isNative } from './platform';
 import { syncNative, requestNativePermission } from './notifications';
 import { getRamadanAlerts, subscribeRamadanAlerts, ramadanAlerts } from './ramadan';
+import { morningAyahs, ensureAyahTexts } from './morningAyah';
 import { playAzan, getAzanState } from './azan';
 import { getEventSettings, subscribeEvents, eventAlerts, eventText } from './events';
 
@@ -15,6 +16,7 @@ let duaTimer = null;
 let prayerTimer = null;
 let eventTimer = null;
 let ramadanTimer = null;
+let ayahTimer = null;
 const MAX_TIMER = 2 ** 31 - 1;
 
 export const remindersSupported = () => isNative || 'Notification' in window;
@@ -89,6 +91,21 @@ function scheduleEvent() {
   });
 }
 
+function scheduleAyah() {
+  clearTimeout(ayahTimer);
+  const settings = getPrayerSettings();
+  if (!settings.notify || !settings.place || !allowed()) return;
+  ensureAyahTexts(new Date(), 2).then((texts) => {
+    const next = morningAyahs(settings, new Date(), 2, texts)[0];
+    if (!next || next.at - Date.now() > MAX_TIMER) return;
+    clearTimeout(ayahTimer);
+    ayahTimer = at(next.at, (onTime) => {
+      if (onTime) show(next.title, { body: next.largeBody || next.body, tag: 'ayah', data: { url: next.url } });
+      scheduleAyah();
+    });
+  }).catch(() => {});
+}
+
 function scheduleRamadan() {
   clearTimeout(ramadanTimer);
   const settings = getPrayerSettings();
@@ -109,6 +126,7 @@ export function scheduleReminders() {
   schedulePrayer();
   scheduleEvent();
   scheduleRamadan();
+  scheduleAyah();
 }
 
 export function saveReminder(settings) {
@@ -118,7 +136,6 @@ export function saveReminder(settings) {
 
 subscribePrayer(scheduleReminders);
 subscribeEvents(scheduleReminders);
-subscribeRamadanAlerts(scheduleReminders);
 subscribeRamadanAlerts(scheduleReminders);
 i18n.on('languageChanged', scheduleReminders);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleReminders(); });

@@ -525,3 +525,23 @@ input[type='range'] { width: 100%; accent-color: var(--primary); }
 .story-text p { font-size: 1.1rem; line-height: 2; padding: .15rem .4rem; border-radius: var(--radius); }
 .story-text[lang=ur] p { font-size: 1.25rem; line-height: 2.3; }
 .story-now { background: var(--accent-soft); }
+
+/* Sun and moon on the prayer times page */
+.sun-path .sp-glow, .sun-path .sp-rays, .sun-path .sp-moon { transform-box: fill-box; transform-origin: center; }
+.sun-path .sp-glow { animation: sp-pulse 3.4s ease-in-out infinite; }
+.sun-path .sp-rays { animation: sp-spin 28s linear infinite; }
+.sun-path .sp-moon { filter: drop-shadow(0 0 5px rgba(241, 220, 163, .55)); animation: sp-bob 6s ease-in-out infinite; }
+.sun-path .sp-star { animation: sp-twinkle 3.2s ease-in-out infinite; }
+.sun-path .sp-shoot { opacity: 0; animation: sp-shoot 11s linear infinite 3s; }
+.sun-path .sp-cloud { animation: sp-drift 46s linear infinite alternate; }
+.sun-path .sp-cloud.slow { animation-duration: 70s; animation-direction: alternate-reverse; }
+.sun-path .sp-sky { transition: opacity .6s; }
+@keyframes sp-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.28); opacity: .55; } }
+@keyframes sp-spin { to { transform: rotate(360deg); } }
+@keyframes sp-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-1.5px) rotate(-4deg); } }
+@keyframes sp-twinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes sp-shoot { 0% { opacity: 0; transform: translate(0, 0); } 2% { opacity: 1; } 8% { opacity: 0; transform: translate(-60px, 28px); } 100% { opacity: 0; transform: translate(-60px, 28px); } }
+@keyframes sp-drift { from { transform: translateX(-16px); } to { transform: translateX(30px); } }
+@media (prefers-reduced-motion: reduce) {
+  .sun-path * { animation: none !important; }
+}

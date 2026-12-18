@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getReciter } from '../data/reciters';
+import { localUrl, remoteUrl } from './offlineAudio';
 
 const BASE = 'https://api.alquran.cloud/v1';
 
@@ -15,10 +15,8 @@ export const getAyah = (ref) => axios.get(`${BASE}/ayah/${ref}`).then(r => r.dat
 export const getWordByWord = (surahNum) =>
   axios.get(`https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?words=true`).then(r => r.data.verses);
 
-export const audioUrl = (ayahNum) => {
-  const { id, bitrate } = getReciter();
-  return `https://cdn.islamic.network/quran/audio/${bitrate}/${id}/${ayahNum}.mp3`;
-};
+// a saved copy on the phone when there is one
+export const audioUrl = (ayahNum) => localUrl(ayahNum) || remoteUrl(ayahNum);
 
 export const searchQuran = (keyword, edition) =>
   axios.get(`${BASE}/search/${encodeURIComponent(keyword)}/all/${edition}`)
