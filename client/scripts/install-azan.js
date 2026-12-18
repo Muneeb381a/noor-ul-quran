@@ -1,8 +1,10 @@
 // Installs azan audio you have the right to use.
 //   node scripts/install-azan.js <azan.mp3> [<fajr-azan.mp3>] [--credit "Recording by ..."]
 // The files are copied to the web app and to the Android app, then `npm run build:android` picks them up.
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const args = process.argv.slice(2);
 const creditAt = args.indexOf('--credit');

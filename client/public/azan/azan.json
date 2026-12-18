@@ -1,1 +1,5 @@
-{ "azan": null, "fajr": null, "credit": null }
+{
+  "azan": "azan.mp3",
+  "fajr": null,
+  "credit": null
+}
