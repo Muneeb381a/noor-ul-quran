@@ -4,7 +4,8 @@ import { Coordinates, CalculationMethod, PrayerTimes, Madhab, HighLatitudeRule, 
 
 // Times are calculated on the device, so the location is never sent anywhere
 const KEY = 'nq_prayer';
-const DEFAULTS = { place: null, method: 'Karachi', asr: 'hanafi', notify: false };
+// adjust: minutes added to a calculated time; jamaat: 'HH:MM' set by the user; mute: prayers without a reminder
+const DEFAULTS = { place: null, method: 'Karachi', asr: 'hanafi', notify: false, adjust: {}, jamaat: {}, mute: {} };
 
 export const METHODS = {
   Karachi: 'University of Islamic Sciences, Karachi',
@@ -63,13 +64,15 @@ export function timesFor(settings, date = new Date()) {
   const params = (CalculationMethod[settings.method] || CalculationMethod.Karachi)();
   params.madhab = settings.asr === 'hanafi' ? Madhab.Hanafi : Madhab.Shafi;
   params.highLatitudeRule = HighLatitudeRule.recommended(coords);
+  PRAYERS.forEach(({ id }) => { params.adjustments[id] = Number(settings.adjust?.[id]) || 0; });
   return new PrayerTimes(coords, dateIn(place.tz, date), params);
 }
 
-export function nextPrayer(settings, now = new Date()) {
+// forReminder skips prayers the user switched the reminder off for
+export function nextPrayer(settings, now = new Date(), forReminder = false) {
   for (const offset of [0, 1]) {
     const times = timesFor(settings, new Date(now.getTime() + offset * 86400000));
-    const next = PRAYERS.find((p) => !p.notPrayer && times[p.id] > now);
+    const next = PRAYERS.find((p) => !p.notPrayer && times[p.id] > now && !(forReminder && settings.mute?.[p.id]));
     if (next) return { ...next, time: times[next.id] };
   }
   return null;

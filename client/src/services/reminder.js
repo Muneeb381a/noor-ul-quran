@@ -59,7 +59,7 @@ function schedulePrayer() {
   clearTimeout(prayerTimer);
   const settings = getPrayerSettings();
   if (!settings.notify || !settings.place || !allowed()) return;
-  const next = nextPrayer(settings);
+  const next = nextPrayer(settings, new Date(), true);
   if (!next) return;
   prayerTimer = at(next.time, (onTime) => {
     if (onTime) show(i18n.t('Time for {{prayer}}', { prayer: i18n.t(next.label) }), { tag: 'prayer', renotify: true, data: { url: '/prayer' } });

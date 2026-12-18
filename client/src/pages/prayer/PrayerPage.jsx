@@ -7,6 +7,7 @@ import { PRAYERS, METHODS, timesFor, nextPrayer, savePrayerSettings, currentPosi
 import { remindersSupported, requestReminderPermission } from '../../services/reminder';
 import { isNative } from '../../services/platform';
 import SunPath from '../../components/SunPath';
+import PrayerTuning from '../../components/PrayerTuning';
 import ExactAlarmHint from '../../components/ExactAlarmHint';
 import { CITIES } from '../../data/cities';
 import { useLang } from '../../context/LanguageContext';
@@ -70,11 +71,21 @@ export default function PrayerPage() {
             {PRAYERS.map((p) => (
               <div key={p.id} className={`item prayer-row${next?.id === p.id && next.time.getTime() === times[p.id].getTime() ? ' next' : times[p.id] < now ? ' past' : ''}`}>
                 <Icon name={['fajr', 'maghrib', 'isha'].includes(p.id) ? 'moon' : 'sun'} size={20} />
-                <span className="grow">{t(p.label)}</span>
+                <span className="grow">{t(p.label)}
+                  {settings.jamaat?.[p.id] && <small className="muted"> · {t('Jamaat')} <span dir="ltr">{settings.jamaat[p.id]}</span></small>}
+                </span>
                 <strong dir="ltr">{formatTime(times[p.id], place.tz)}</strong>
               </div>
             ))}
           </div>
+        )}
+        {place && (
+          <a className="card link-card" target="_blank" rel="noopener noreferrer"
+            href={`https://www.google.com/maps/search/mosque/@${place.lat},${place.lng},15z`}>
+            <span className="tile"><Icon name="pin" /></span>
+            <strong className="grow">{t('Find a nearby mosque')}</strong>
+            <Icon name="arrow" size={18} className="flip" />
+          </a>
         )}
         <div className="grid small-cells">
           {[['/qibla', 'compass', 'Qibla'], ['/calendar', 'calendar', 'Calendar'], ['/tasbeeh', 'beads', 'Tasbeeh']].map(([to, icon, label]) => (
@@ -116,6 +127,8 @@ export default function PrayerPage() {
             <p className="small muted">{t('Calculated times can differ by a few minutes from your local mosque.')}</p>
           </div>
         </Card>
+
+        {place && <PrayerTuning settings={settings} />}
 
         {remindersSupported() && place && (
           <Card>

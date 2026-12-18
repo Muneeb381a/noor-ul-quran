@@ -32,6 +32,7 @@ function build(prayer, dua) {
     if (prayer.notify && prayer.place) {
       const times = timesFor(prayer, new Date(now.getTime() + day * 86400000));
       PRAYERS.filter((p) => !p.notPrayer).forEach((p, i) => {
+        if (prayer.mute?.[p.id]) return;
         const label = i18n.t(p.label);
         add(1000 + day * 10 + i, times[p.id], 'prayer', i18n.t('Time for {{prayer}}', { prayer: label }), label, '/prayer');
       });

@@ -25,6 +25,8 @@ const TOOLS = [
   ['/qibla', 'compass', 'Qibla'],
   ['/calendar', 'calendar', 'Calendar'],
   ['/tasbeeh', 'beads', 'Tasbeeh'],
+  ['/quran/khatam', 'target', 'Khatam planner'],
+  ['/zakat', 'star', 'Zakat'],
   ['/quran/search', 'search', 'Search'],
   ['/quran/bookmarks', 'bookmark', 'Bookmarks'],
 ];
