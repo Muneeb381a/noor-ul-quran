@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { dashboardPath } from '../data/paths';
+import AuthSide from '../components/AuthSide';
 
 export default function Login() {
   const [form, setForm] = useState({ email: '', password: '' });
@@ -28,10 +29,10 @@ export default function Login() {
   };
 
   return (
-    <div className="wrap section" style={{ maxWidth: 440 }}>
+    <div className="auth">
+      <AuthSide />
       <div className="card stack">
         <div className="center">
-          <p className="ar" lang="ar" style={{ fontSize: '2rem', color: 'var(--primary)' }}>نور القرآن</p>
           <h1 style={{ fontSize: '1.4rem' }}>{t('Welcome back')}</h1>
           <p className="muted small">{t('Sign in to continue your Quranic journey')}</p>
         </div>

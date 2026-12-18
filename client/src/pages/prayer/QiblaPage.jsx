@@ -5,6 +5,9 @@ import { usePrayerSettings } from '../../hooks/usePrayer';
 import { qiblaBearing } from '../../services/prayer';
 import { Hero, Card, Empty } from '../../components/ui';
 
+const TICKS = Array.from({ length: 72 }, (_, i) => i);
+const POINTS = [['N', 160, 56], ['E', 270, 165], ['S', 160, 276], ['W', 50, 165]];
+
 // Compass heading in degrees from north, or null when the device has no compass
 function headingFrom(event) {
   if (typeof event.webkitCompassHeading === 'number') return event.webkitCompassHeading;
@@ -49,8 +52,25 @@ export default function QiblaPage() {
           <Card>
             <div className="center stack">
               <div className={`compass${aligned ? ' aligned' : ''}`} dir="ltr">
-                <div className="dial" style={{ transform: `rotate(${-(heading ?? 0)}deg)` }}><span>N</span></div>
-                <div className="needle" style={{ transform: `rotate(${needle}deg)` }}><b>🕋</b></div>
+                <svg viewBox="0 0 320 320" aria-hidden="true" style={{ transform: `rotate(${-(heading ?? 0)}deg)` }}>
+                  <circle cx="160" cy="160" r="154" fill="#12314c" stroke="#c8a35a" strokeWidth="2" />
+                  <circle cx="160" cy="160" r="112" fill="none" stroke="#c8a35a" strokeOpacity=".35" />
+                  <g stroke="#c8a35a" strokeOpacity=".7">
+                    {TICKS.map((i) => <path key={i} d={`M160 16v${i % 18 === 0 ? 16 : i % 6 === 0 ? 11 : 6}`} transform={`rotate(${i * 5} 160 160)`} />)}
+                  </g>
+                  <g fill="none" stroke="#c8a35a" strokeOpacity=".3"><path d="M104 104h112v112H104z" /><path d="M160 81 239 160 160 239 81 160z" /></g>
+                  <g fill="#f7f0df" fontSize="15" fontWeight="800" textAnchor="middle">
+                    {POINTS.map(([letter, x, y]) => <text key={letter} x={x} y={y}>{letter}</text>)}
+                  </g>
+                </svg>
+                <svg viewBox="0 0 320 320" aria-hidden="true" style={{ transform: `rotate(${needle}deg)` }}>
+                  <path d="M160 58 172 160h-24z" fill="#e7cd8f" />
+                  <g transform="translate(142 18)">
+                    <rect width="36" height="34" rx="3" fill="#0b1f33" stroke="#f1dca3" strokeWidth="1.5" />
+                    <path d="M0 11h36" stroke="#f1dca3" strokeWidth="4" />
+                  </g>
+                  <circle cx="160" cy="160" r="12" fill="#c8a35a" stroke="#0b1f33" strokeWidth="4" />
+                </svg>
               </div>
               <strong style={{ fontSize: '1.3rem' }}>{t('{{n}}° from north', { n: bearing })}</strong>
               <p className="small muted">

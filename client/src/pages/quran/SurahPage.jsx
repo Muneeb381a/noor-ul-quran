@@ -1,13 +1,16 @@
 import { useState, useRef, useEffect, useCallback, useSyncExternalStore } from 'react';
 import { useParams, useSearchParams, Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useSurah } from '../../hooks/useQuran';
+import { useSurah, useSurahs } from '../../hooks/useQuran';
 import { useAudio } from '../../hooks/useAudio';
 import { stripBismillah, toArabicDigits } from '../../utils/quranHelpers';
 import { getBookmarks, subscribeBookmarks, isBookmarked, toggleBookmark } from '../../services/bookmarks';
 import { RECITERS, getReciter } from '../../data/reciters';
+import { saveLastRead } from '../../services/lastRead';
 import TafsirSheet from '../../components/quran/TafsirSheet';
-import { Hero, Icon, Translations, Empty } from '../../components/ui';
+import SurahTitle from '../../components/quran/SurahTitle';
+import SurahSide from '../../components/quran/SurahSide';
+import { Icon, Translations, Empty } from '../../components/ui';
 
 const STORAGE_KEY = (num) => `quran_progress_${num}`;
 const FONT_SIZES = [24, 28, 32, 38];
@@ -24,6 +27,7 @@ export default function SurahPage() {
 function SurahReader({ num }) {
   const { t } = useTranslation();
   const { arabic, transEn, transUr } = useSurah(num);
+  const { data: surahs } = useSurahs();
   const { play, playAll, stop, playingAll, currentAyah } = useAudio();
 
   const [showTrans, setShowTrans] = useState(() => localStorage.getItem('nq_reader_trans') !== 'off');
@@ -64,6 +68,8 @@ function SurahReader({ num }) {
   // Persist the furthest ayah once the text is on screen
   useEffect(() => {
     if (!loaded) return;
+    const { englishName: name, numberOfAyahs: total } = arabic.data;
+    saveLastRead({ surah: num, name, total, ayah: Math.max(lastVisibleRef.current, 1) });
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -71,6 +77,7 @@ function SurahReader({ num }) {
           if (entry.isIntersecting && ayahN > lastVisibleRef.current) {
             lastVisibleRef.current = ayahN;
             localStorage.setItem(STORAGE_KEY(num), ayahN);
+            saveLastRead({ surah: num, name, total, ayah: ayahN });
           }
         });
       },
@@ -78,7 +85,7 @@ function SurahReader({ num }) {
     );
     Object.values(ayahRefs.current).forEach((el) => el && obs.observe(el));
     return () => obs.disconnect();
-  }, [num, loaded]);
+  }, [num, loaded, arabic.data]);
 
   const resume = () => {
     ayahRefs.current[resumeAyah]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -117,32 +124,19 @@ function SurahReader({ num }) {
 
   return (
     <>
-      <Hero center back={{ to: '/quran', label: t('All Surahs') }} arabic={surah.name} title={surah.englishName}
-        subtitle={`${surah.englishNameTranslation} · ${surah.revelationType === 'Meccan' ? t('Makki') : t('Madani')} · ${t('{{n}} Ayahs', { n: surah.numberOfAyahs })}`} />
+      <header className="reader-head">
+        <Link to="/quran" className="back" aria-label={t('All Surahs')}><Icon name="back" size={20} className="flip" /></Link>
+        <h1>{surah.englishName}</h1>
+        <p>{surah.englishNameTranslation}</p>
+      </header>
 
-      <div className="toolbar">
-        <div className="wrap narrow row">
-          <button type="button" className={`btn${playingAll ? ' primary' : ''}`} onClick={() => (playingAll ? stop() : playAll(ayahs.map((a) => a.number)))}>
-            <Icon name={playingAll ? 'stop' : 'play'} size={16} />{playingAll ? t('Stop') : t('Play All')}
-          </button>
-          <button type="button" className={`chip${showTrans ? ' active' : ''}`} aria-pressed={showTrans} onClick={toggleTrans}>
-            {t('Translation')}
-          </button>
-          <button type="button" className="icon-btn" onClick={nextFont} style={{ marginInlineStart: 'auto', fontWeight: 700 }}
-            aria-label={`${t('Font size')} ${fontSize}`} title={t('Font size')}>
-            <span dir="ltr">A<small>A</small></span>
-          </button>
-        </div>
-      </div>
+      <div className="reader">
+        <SurahSide surahs={surahs} current={num} />
 
-      <div className="wrap narrow section stack">
-        <label className="row small">
-          <Icon name="volume" size={18} />
-          <span>{t('Reciter')}</span>
-          <select className="input auto grow" dir="ltr" value={reciter} onChange={(e) => changeReciter(e.target.value)}>
-            {RECITERS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-          </select>
-        </label>
+        <div className="mushaf">
+        <div className="mushaf-inner">
+        <SurahTitle name={surah.name}
+          caption={`${surah.revelationType === 'Meccan' ? t('Makki') : t('Madani')} · ${t('{{n}} Ayahs', { n: surah.numberOfAyahs })}`} />
 
         {!target && resumeAyah > 1 && !resumeDismissed && (
           <div className="note green row between">
@@ -156,10 +150,10 @@ function SurahReader({ num }) {
 
         {/* Al-Fatiha counts it as its first ayah; At-Tawbah has none */}
         {num !== 1 && num !== 9 && (
-          <p className="card quran center" lang="ar" style={{ fontSize: '1.7rem' }}>بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>
+          <p className="quran bismillah" lang="ar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>
         )}
 
-        <div className="card flush list">
+        <div className="list">
           {ayahs.map((ayah, i) => {
             const n = ayah.numberInSurah;
             const playing = currentAyah === ayah.number;
@@ -170,7 +164,8 @@ function SurahReader({ num }) {
                   {n === 1 ? stripBismillah(ayah.text, num) : ayah.text} <span className="ayah-end">﴿{toArabicDigits(n)}﴾</span>
                 </p>
                 {showTrans && <Translations en={enAyahs[i]?.text} ur={urAyahs[i]?.text} />}
-                <div className="row" style={{ gap: '.2rem' }}>
+                <div className="ayah-tools">
+                  <span className="medal">{n}</span>
                   <button type="button" className={`icon-btn${playing ? ' on' : ''}`}
                     onClick={() => (playing ? stop() : play(ayah.number))}
                     aria-label={playing ? t('Stop') : t('Play ayah {{n}}', { n })}>
@@ -188,14 +183,34 @@ function SurahReader({ num }) {
           })}
         </div>
 
-        {tafsirAyah && <TafsirSheet surah={num} ayah={tafsirAyah} onClose={closeTafsir} />}
-
         {showTrans && <p className="small muted center" dir="ltr">Sahih International · فتح محمد جالندھری</p>}
 
         <div className="row between" dir="ltr">
           {num > 1 ? <Link to={`/quran/${num - 1}`} className="btn">← {t('Previous Surah')}</Link> : <span />}
           {num < 114 && <Link to={`/quran/${num + 1}`} className="btn primary">{t('Next Surah')} →</Link>}
         </div>
+        </div>
+        </div>
+
+        <aside className="player">
+          <button type="button" className="play" onClick={() => (playingAll ? stop() : playAll(ayahs.map((a) => a.number)))}>
+            <Icon name={playingAll ? 'stop' : 'play'} size={18} /><span>{playingAll ? t('Stop') : t('Play All')}</span>
+          </button>
+          <label>
+            <span className="sr-only">{t('Reciter')}</span>
+            <select dir="ltr" value={reciter} onChange={(e) => changeReciter(e.target.value)}>
+              {RECITERS.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+            </select>
+          </label>
+          <button type="button" className={`chip${showTrans ? ' active' : ''}`} aria-pressed={showTrans} onClick={toggleTrans}>
+            {t('Translation')}
+          </button>
+          <button type="button" className="icon-btn" onClick={nextFont} aria-label={`${t('Font size')} ${fontSize}`} title={t('Font size')}>
+            <span dir="ltr">A<small>A</small></span>
+          </button>
+        </aside>
+
+        {tafsirAyah && <TafsirSheet surah={num} ayah={tafsirAyah} onClose={closeTafsir} />}
       </div>
     </>
   );
