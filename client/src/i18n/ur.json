@@ -475,5 +475,14 @@
   "min": "منٹ",
   "reminder": "یاد دہانی",
   "shown beside each prayer": "ہر نماز کے ساتھ دکھایا جائے گا",
-  "{{n}} of {{total}} ayat · {{p}}%": "{{n}} از {{total}} آیات · {{p}}%"
+  "{{n}} of {{total}} ayat · {{p}}%": "{{n}} از {{total}} آیات · {{p}}%",
+  "Ayah of the day": "آج کی آیت",
+  "Daily Azkaar": "روزانہ اذکار",
+  "From your {{type}} on {{date}}": "آپ کے {{type}} سے، {{date}}",
+  "Juz": "پارہ",
+  "Nothing is due for revision today.": "آج کوئی دہرائی باقی نہیں۔",
+  "Revise today": "آج کی دہرائی",
+  "Share this ayah": "یہ آیت شیئر کریں",
+  "Tick each dhikr after you read it. A new list starts every day.": "ہر ذکر پڑھنے کے بعد نشان لگائیں۔ ہر دن نئی فہرست شروع ہوتی ہے۔",
+  "done": "مکمل"
 }

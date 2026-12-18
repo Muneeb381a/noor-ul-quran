@@ -5,6 +5,7 @@ import { useSurahs } from '../../hooks/useQuran';
 import { JUZ_STARTS } from '../../data/reference';
 import { toArabicDigits } from '../../utils/quranHelpers';
 import OfflineCard from '../../components/quran/OfflineCard';
+import { SURAH_NAMES } from '../../data/surahs';
 import { Hero, Chips, Search, Empty, Icon } from '../../components/ui';
 
 // Juz in which the first ayah of a surah falls
@@ -24,7 +25,7 @@ export default function QuranHome() {
 
   const q = search.trim().toLowerCase();
   const filtered = surahs?.filter((s) =>
-    (filter === 'all' || s.revelationType === filter) &&
+    (filter === 'all' || filter === 'juz' || s.revelationType === filter) &&
     (!q || s.englishName.toLowerCase().includes(q) || s.name.includes(q) || String(s.number) === q)
   ) ?? [];
 
@@ -43,6 +44,7 @@ export default function QuranHome() {
             { id: 'all', label: t('All Surahs') },
             { id: 'Meccan', label: t('Makki') },
             { id: 'Medinan', label: t('Madani') },
+            { id: 'juz', label: t('Juz') },
           ]} />
         </div>
       </div>
@@ -58,7 +60,18 @@ export default function QuranHome() {
           </Empty>
         )}
 
-        <div className="grid" dir="ltr">
+        {filter === 'juz' && (
+          <div className="grid small-cells" dir="ltr">
+            {JUZ_STARTS.map(([surah, ayah], i) => (
+              <Link key={i} to={`/quran/${surah}?ayah=${ayah}`} className="card" style={{ padding: '.85rem' }}>
+                <strong>{t('Juz')} {i + 1}</strong>
+                <div className="small muted">{SURAH_NAMES[surah - 1]} {surah}:{ayah}</div>
+              </Link>
+            ))}
+          </div>
+        )}
+
+        <div className="grid" dir="ltr" hidden={filter === 'juz'}>
           {filtered.map((s) => (
             <Link key={s.number} to={`/quran/${s.number}`} className="card" style={{ padding: '.85rem' }}>
               <div className="row" style={{ flexWrap: 'nowrap' }}>
@@ -73,7 +86,7 @@ export default function QuranHome() {
           ))}
         </div>
 
-        {surahs && filtered.length === 0 && (
+        {surahs && filter !== 'juz' && filtered.length === 0 && (
           <Empty title={t('No surah found')}>
             <button type="button" className="btn" onClick={() => { setSearch(''); setFilter('all'); }}>{t('Clear search')}</button>
           </Empty>

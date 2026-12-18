@@ -7,6 +7,7 @@ import { today } from '../../utils/dateHelpers';
 import { LOG_TYPES } from '../../data/logTypes';
 import LogList from '../../components/hifz/LogList';
 import WeekChart from '../../components/hifz/WeekChart';
+import DueRevisions from '../../components/hifz/DueRevisions';
 import SurahProgressEditor from '../../components/hifz/SurahProgressEditor';
 import { Hero, Card, Stat, Icon } from '../../components/ui';
 
@@ -34,6 +35,8 @@ export default function HifzHome() {
           <Stat icon="list" value={totalSessions} label={t('Total Sessions')} />
           <Stat icon="calendar" value={todayCount} label={t("Today's Logs")} />
         </div>
+
+        <DueRevisions logs={logs} />
 
         <div className="split">
           <Card title={t('Last 7 days')}><WeekChart logs={logs} /></Card>

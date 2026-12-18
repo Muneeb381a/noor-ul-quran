@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { QUOTES } from '../data/verses';
 import { getLastRead } from '../services/lastRead';
+import AyahOfDay from '../components/AyahOfDay';
 import TodayPanel from '../components/TodayPanel';
 import ArchShape from '../components/Arch';
-import { Icon, Verse } from '../components/ui';
+import { Icon } from '../components/ui';
 
 const MODULES = [
   { to: '/quran', arabic: 'القرآن', title: 'The Noble Quran', desc: 'All 114 Surahs with Urdu and English translation and recitation.' },
@@ -25,6 +25,7 @@ const TOOLS = [
   ['/qibla', 'compass', 'Qibla'],
   ['/calendar', 'calendar', 'Calendar'],
   ['/tasbeeh', 'beads', 'Tasbeeh'],
+  ['/azkaar', 'sun', 'Daily Azkaar'],
   ['/quran/khatam', 'target', 'Khatam planner'],
   ['/zakat', 'star', 'Zakat'],
   ['/quran/search', 'search', 'Search'],
@@ -82,7 +83,7 @@ export default function Home() {
           </nav>
         </div>
 
-        <div className="verse-band"><Verse verse={QUOTES.recite} /></div>
+        <div className="verse-band"><AyahOfDay /></div>
 
         <div className="section">
           <h2 className="section-title">{t('Explore')}</h2>
