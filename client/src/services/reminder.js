@@ -3,6 +3,7 @@ import { dailyDua } from '../utils/dailyDua';
 import { getPrayerSettings, subscribePrayer, nextPrayer } from './prayer';
 import { isNative } from './platform';
 import { syncNative, requestNativePermission } from './notifications';
+import { getEventSettings, subscribeEvents, eventAlerts, eventText } from './events';
 
 // Dua and prayer reminders. They live outside React so leaving a page does not cancel them.
 // In a browser they only fire while the app is open; the Android app hands them to the system.
@@ -10,6 +11,8 @@ const STORAGE_KEY = 'dua_notification_settings';
 const LATE_LIMIT = 10 * 60 * 1000;
 let duaTimer = null;
 let prayerTimer = null;
+let eventTimer = null;
+const MAX_TIMER = 2 ** 31 - 1;
 
 export const remindersSupported = () => isNative || 'Notification' in window;
 const allowed = () => 'Notification' in window && Notification.permission === 'granted';
@@ -67,10 +70,23 @@ function schedulePrayer() {
   });
 }
 
+function scheduleEvent() {
+  clearTimeout(eventTimer);
+  if (!getEventSettings().enabled || !allowed()) return;
+  const next = eventAlerts()[0];
+  // a timer cannot wait longer than about 24 days; it is set again when the app is opened
+  if (!next || next.at - Date.now() > MAX_TIMER) return;
+  eventTimer = at(next.at, (onTime) => {
+    if (onTime) show('نور القرآن', { body: eventText(i18n.t.bind(i18n), next.label, next.kind), tag: 'event', data: { url: '/calendar' } });
+    scheduleEvent();
+  });
+}
+
 export function scheduleReminders() {
-  if (isNative) return syncNative(getPrayerSettings(), getReminder());
+  if (isNative) return syncNative(getPrayerSettings(), getReminder(), getEventSettings());
   scheduleDua();
   schedulePrayer();
+  scheduleEvent();
 }
 
 export function saveReminder(settings) {
@@ -79,5 +95,6 @@ export function saveReminder(settings) {
 }
 
 subscribePrayer(scheduleReminders);
+subscribeEvents(scheduleReminders);
 i18n.on('languageChanged', scheduleReminders);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleReminders(); });

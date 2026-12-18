@@ -26,6 +26,7 @@ const TOOLS = [
   ['/calendar', 'calendar', 'Calendar'],
   ['/tasbeeh', 'beads', 'Tasbeeh'],
   ['/azkaar', 'sun', 'Daily Azkaar'],
+  ['/challenges', 'flame', 'Challenges'],
   ['/quran/khatam', 'target', 'Khatam planner'],
   ['/zakat', 'star', 'Zakat'],
   ['/quran/search', 'search', 'Search'],

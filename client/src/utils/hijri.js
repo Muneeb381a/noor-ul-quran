@@ -11,6 +11,7 @@ export const HIJRI_MONTHS = [
 export const HIJRI_EVENTS = [
   { month: 1, day: 1, label: 'Islamic New Year' },
   { month: 1, day: 10, label: 'Ashura' },
+  { month: 7, day: 27, label: 'Isra and Miraj' },
   { month: 9, day: 1, label: 'Ramadan begins' },
   { month: 9, day: 21, label: 'Last ten nights of Ramadan' },
   { month: 10, day: 1, label: 'Eid al-Fitr' },
