@@ -31,6 +31,8 @@ const TOOLS = [
   ['/hadith', 'list', 'Hadith'],
   ['/ramadan', 'moon', 'Ramadan'],
   ['/stories', 'book', 'Stories for Children'],
+  ['/names', 'star', '99 Names of Allah'],
+  ['/qaza', 'clock', 'Qaza Prayers'],
   ['/challenges', 'flame', 'Challenges'],
   ['/backup', 'download', 'Backup & sync'],
   ['/quran/khatam', 'target', 'Khatam planner'],

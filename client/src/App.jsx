@@ -41,6 +41,8 @@ const CalendarPage = lazy(() => import('./pages/prayer/CalendarPage'));
 const RamadanPage = lazy(() => import('./pages/prayer/RamadanPage'));
 const StoriesPage = lazy(() => import('./pages/stories/StoriesPage'));
 const StoryPage = lazy(() => import('./pages/stories/StoryPage'));
+const NamesPage = lazy(() => import('./pages/learn/NamesPage'));
+const QazaPage = lazy(() => import('./pages/prayer/QazaPage'));
 const KhatamPage = lazy(() => import('./pages/quran/KhatamPage'));
 const ZakatPage = lazy(() => import('./pages/prayer/ZakatPage'));
 const TasbeehPage = lazy(() => import('./pages/prayer/TasbeehPage'));
@@ -117,6 +119,8 @@ export default function App() {
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/ramadan" element={<RamadanPage />} />
             <Route path="/stories" element={<StoriesPage />} />
+            <Route path="/names" element={<NamesPage />} />
+            <Route path="/qaza" element={<QazaPage />} />
             <Route path="/stories/:id" element={<StoryPage />} />
             <Route path="/zakat" element={<ZakatPage />} />
             <Route path="/tasbeeh" element={<TasbeehPage />} />
