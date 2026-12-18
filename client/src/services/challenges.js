@@ -31,7 +31,7 @@ export function cells(entry, days, now = new Date()) {
   return Array.from({ length: days }, (_, i) => {
     const date = new Date(start.getTime() + i * DAY);
     const done = entry.done.includes(dateKey(date));
-    const state = done ? 'done' : i + 1 < today ? 'missed' : i + 1 === today ? 'today' : 'later';
+    const state = done ? 'done' : i + 1 < today ? 'missed' : i + 1 === today ? 'now' : 'later';
     return { n: i + 1, state };
   });
 }

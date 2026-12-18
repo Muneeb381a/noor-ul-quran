@@ -3,6 +3,7 @@ import { dailyDua } from '../utils/dailyDua';
 import { getPrayerSettings, subscribePrayer, nextPrayer } from './prayer';
 import { isNative } from './platform';
 import { syncNative, requestNativePermission } from './notifications';
+import { getRamadanAlerts, subscribeRamadanAlerts, ramadanAlerts } from './ramadan';
 import { playAzan, getAzanState } from './azan';
 import { getEventSettings, subscribeEvents, eventAlerts, eventText } from './events';
 
@@ -13,6 +14,7 @@ const LATE_LIMIT = 10 * 60 * 1000;
 let duaTimer = null;
 let prayerTimer = null;
 let eventTimer = null;
+let ramadanTimer = null;
 const MAX_TIMER = 2 ** 31 - 1;
 
 export const remindersSupported = () => isNative || 'Notification' in window;
@@ -87,11 +89,26 @@ function scheduleEvent() {
   });
 }
 
+function scheduleRamadan() {
+  clearTimeout(ramadanTimer);
+  const settings = getPrayerSettings();
+  if (!getRamadanAlerts().enabled || !allowed() || !settings.place) return;
+  const next = ramadanAlerts(settings, new Date(), 2)[0];
+  if (!next || next.at - Date.now() > MAX_TIMER) return;
+  ramadanTimer = at(next.at, (onTime) => {
+    if (onTime) {
+      show(next.kind === 'sehri' ? i18n.t('Sehri ends in 30 minutes') : i18n.t('Time for iftar'), { tag: 'ramadan', renotify: true, data: { url: '/ramadan' } });
+    }
+    scheduleRamadan();
+  });
+}
+
 export function scheduleReminders() {
-  if (isNative) return syncNative(getPrayerSettings(), getReminder(), getEventSettings());
+  if (isNative) return syncNative(getPrayerSettings(), getReminder(), getEventSettings(), getRamadanAlerts());
   scheduleDua();
   schedulePrayer();
   scheduleEvent();
+  scheduleRamadan();
 }
 
 export function saveReminder(settings) {
@@ -101,5 +118,7 @@ export function saveReminder(settings) {
 
 subscribePrayer(scheduleReminders);
 subscribeEvents(scheduleReminders);
+subscribeRamadanAlerts(scheduleReminders);
+subscribeRamadanAlerts(scheduleReminders);
 i18n.on('languageChanged', scheduleReminders);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleReminders(); });

@@ -6,11 +6,13 @@ export function useAudio() {
   const audioRef = useRef(null);
   const [currentAyah, setCurrentAyah] = useState(null);
   const [playingAll, setPlayingAll] = useState(false);
+  // where the current recording is, and how far through the list of ayat
+  const [position, setPosition] = useState({ time: 0, duration: 0, index: 0, count: 0 });
 
   const release = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    audio.onended = audio.onerror = null;
+    audio.onended = audio.onerror = audio.ontimeupdate = audio.onloadedmetadata = audio.ondurationchange = null;
     audio.pause();
     audioRef.current = null;
   }, []);
@@ -19,6 +21,7 @@ export function useAudio() {
     release();
     setCurrentAyah(null);
     setPlayingAll(false);
+    setPosition({ time: 0, duration: 0, index: 0, count: 0 });
   }, [release]);
 
   // Plays the given global ayah numbers one after another
@@ -30,6 +33,10 @@ export function useAudio() {
       audioRef.current = audio;
       audio.onended = () => playAt(i + 1);
       audio.onerror = () => playAt(i + 1);
+      const duration = () => (Number.isFinite(audio.duration) ? audio.duration : 0);
+      audio.ontimeupdate = () => setPosition((p) => ({ ...p, time: audio.currentTime, duration: duration() || p.duration }));
+      audio.onloadedmetadata = audio.ondurationchange = () => setPosition((p) => ({ ...p, duration: duration() }));
+      setPosition({ time: 0, duration: 0, index: i, count: ayahNums.length });
       setCurrentAyah(ayahNums[i]);
       // play() is also rejected when stop() interrupts it; only react if still current
       audio.play().catch(() => { if (audioRef.current === audio) stop(); });
@@ -40,7 +47,15 @@ export function useAudio() {
   const play = useCallback((ayahNum) => { setPlayingAll(false); start([ayahNum]); }, [start]);
   const playAll = useCallback((ayahNums) => { setPlayingAll(true); start(ayahNums); }, [start]);
 
+  // Jump within the ayah that is playing
+  const seek = useCallback((time) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.currentTime = time;
+    setPosition((p) => ({ ...p, time }));
+  }, []);
+
   useEffect(() => release, [release]);
 
-  return { play, playAll, stop, playingAll, currentAyah };
+  return { play, playAll, stop, seek, playingAll, currentAyah, position };
 }

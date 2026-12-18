@@ -5,6 +5,7 @@ import i18n from 'i18next';
 import { dailyDua } from '../utils/dailyDua';
 import { PRAYERS, timesFor } from './prayer';
 import { eventAlerts, eventText } from './events';
+import { ramadanAlerts } from './ramadan';
 import { loadAzanInfo, AZAN_CHANNELS, rawName } from './azan';
 
 const DAYS = 30;
@@ -21,7 +22,7 @@ export const onNotificationOpened = (open) =>
     if (notification.extra?.url) open(notification.extra.url);
   });
 
-function build(prayer, dua, events, azan) {
+function build(prayer, dua, events, azan, ramadan) {
   const now = new Date();
   const list = [];
   const add = (id, at, channelId, title, body, url) => {
@@ -54,6 +55,12 @@ function build(prayer, dua, events, azan) {
     }
   }
 
+  if (ramadan?.enabled && prayer.place) {
+    ramadanAlerts(prayer, now, DAYS).forEach(({ id, at, kind }) => add(id, at, 'prayer',
+      kind === 'sehri' ? i18n.t('Sehri ends in 30 minutes') : i18n.t('Time for iftar'),
+      kind === 'sehri' ? i18n.t('Sehri ends at Fajr') : i18n.t('Ramadan Mubarak'), '/ramadan'));
+  }
+
   if (events?.enabled) {
     eventAlerts(now).forEach(({ id, at, kind, label }) =>
       add(id, at, 'events', 'نور القرآن', eventText(i18n.t.bind(i18n), label, kind), '/calendar'));
@@ -66,7 +73,7 @@ function build(prayer, dua, events, azan) {
   return list;
 }
 
-async function sync(prayer, dua, events) {
+async function sync(prayer, dua, events, ramadan) {
   const { notifications: pending } = await LocalNotifications.getPending();
   if (pending.length) await LocalNotifications.cancel({ notifications: pending.map(({ id }) => ({ id })) });
   if ((await LocalNotifications.checkPermissions()).display !== 'granted') return;
@@ -81,12 +88,12 @@ async function sync(prayer, dua, events) {
   if (azan.fajr) {
     await LocalNotifications.createChannel({ id: AZAN_CHANNELS.fajr, name: i18n.t('Fajr azan'), importance: 5, visibility: 1, vibration: true, sound: rawName(azan.fajr) });
   }
-  const notifications = build(prayer, dua, events, azan);
+  const notifications = build(prayer, dua, events, azan, ramadan);
   if (notifications.length) await LocalNotifications.schedule({ notifications });
 }
 
 // One at a time: two overlapping syncs would cancel each other's work
-export function syncNative(prayer, dua, events) {
-  queue = queue.then(() => sync(prayer, dua, events)).catch((err) => console.warn('Reminders could not be scheduled:', err));
+export function syncNative(prayer, dua, events, ramadan) {
+  queue = queue.then(() => sync(prayer, dua, events, ramadan)).catch((err) => console.warn('Reminders could not be scheduled:', err));
   return queue;
 }

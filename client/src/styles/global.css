@@ -260,7 +260,7 @@ th { font-size: .74rem; color: var(--muted); }
 .ayah { padding: 1.4rem .25rem 1rem; border-inline-start: 3px solid transparent; scroll-margin: 140px; }
 .ayah.playing { border-inline-start-color: var(--primary); background: var(--primary-soft); }
 .ayah.flash { border-inline-start-color: var(--gold); background: var(--accent-soft); }
-.ayah > .quran { text-align: justify; margin-bottom: .5rem; padding-inline: .5rem; }
+.ayah > .quran { line-height: var(--reader-lh, 2.5); text-align: justify; margin-bottom: .5rem; padding-inline: .5rem; }
 .ayah-end { color: var(--accent); font-size: .75em; white-space: nowrap; }
 .ayah-tools { display: flex; align-items: center; gap: .2rem; margin-top: .8rem; }
 .ayah-tools .medal { width: 38px; height: 38px; font-size: .72rem; margin-inline-end: auto; }
@@ -282,7 +282,7 @@ th { font-size: .74rem; color: var(--muted); }
 .cartouche span { display: block; margin-top: 6px; font-size: .62rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #c7d3de; }
 
 /* recitation controls: a floating bar on phones, a side panel on wide screens */
-.player { position: fixed; z-index: 30; inset-inline: .75rem; bottom: calc(var(--tabs) + .6rem); display: flex; align-items: center; gap: .5rem; padding: .55rem .7rem; border-radius: 24px; background: var(--night); border: 1px solid rgba(200, 163, 90, .35); color: #f7f0df; box-shadow: 0 16px 34px -12px rgba(5, 15, 25, .65); }
+.player { flex-wrap: wrap; position: fixed; z-index: 30; inset-inline: .75rem; bottom: calc(var(--tabs) + .6rem); display: flex; align-items: center; gap: .5rem; padding: .55rem .7rem; border-radius: 24px; background: var(--night); border: 1px solid rgba(200, 163, 90, .35); color: #f7f0df; box-shadow: 0 16px 34px -12px rgba(5, 15, 25, .65); }
 .player .play { flex-shrink: 0; min-width: 48px; height: 48px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: .5rem; background: var(--gold); color: #0b1f33; font-weight: 800; }
 .player .play span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .player label { flex: 1; min-width: 0; }
@@ -486,9 +486,10 @@ html[dir='rtl'] .ticker-close { background: linear-gradient(to right, var(--nigh
 
 /* Challenges */
 .days { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: .35rem; }
+button.day { cursor: pointer; background: none; font-family: inherit; }
 .day { height: 34px; display: grid; place-items: center; border-radius: 50%; font-size: .8rem; font-weight: 700; border: 1px solid var(--border); color: var(--muted); }
 .day.done { background: var(--teal); border-color: var(--teal); color: #fff; }
-.day.today { border: 2px solid var(--gold); color: var(--text); }
+.day.now { border: 2px solid var(--gold); color: var(--text); }
 .day.missed { opacity: .55; text-decoration: line-through; }
 
 .tuning-actions { display: inline-flex; gap: .4rem; grid-column: 2; }
@@ -506,3 +507,16 @@ html[dir='rtl'] .ticker-close { background: linear-gradient(to right, var(--nigh
 .hadith-day { display: grid; gap: .5rem; text-align: start; }
 .hadith-day .eyebrow { color: var(--gold); font-size: .72rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
 .hadith-day .ar { font-size: 1.3rem; line-height: 2.2; }
+
+/* Reading settings */
+.reader-preview { background: var(--surface-2); border-radius: var(--radius); padding: .6rem 1rem; text-align: center; overflow: hidden; }
+.mushaf[data-tsize='l'] .ayah .en, .mushaf[data-tsize='l'] .ayah .ur { font-size: 1.12rem; }
+.mushaf[data-tsize='xl'] .ayah .en, .mushaf[data-tsize='xl'] .ayah .ur { font-size: 1.3rem; }
+input[type='range'] { width: 100%; accent-color: var(--primary); }
+
+/* Audio progress inside the player */
+.seek-row { flex-basis: 100%; order: -1; display: flex; align-items: center; gap: .6rem; font-size: .72rem; color: #b9c6d2; font-variant-numeric: tabular-nums; }
+.seek-row .seek { flex: 1; min-width: 0; height: 18px; accent-color: var(--gold); background: transparent; }
+.seek-label, .seek-time { white-space: nowrap; }
+
+.sheet .chips { flex-wrap: wrap; overflow: visible; }
