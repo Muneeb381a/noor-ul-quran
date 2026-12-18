@@ -490,3 +490,19 @@ html[dir='rtl'] .ticker-close { background: linear-gradient(to right, var(--nigh
 .day.done { background: var(--teal); border-color: var(--teal); color: #fff; }
 .day.today { border: 2px solid var(--gold); color: var(--text); }
 .day.missed { opacity: .55; text-decoration: line-through; }
+
+.tuning-actions { display: inline-flex; gap: .4rem; grid-column: 2; }
+.tuning-row > .icon-btn, .tuning-actions .icon-btn { border: 1px solid var(--border); }
+.tuning-actions .icon-btn.on { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+.tuning-actions .icon-btn:disabled { opacity: .4; }
+@media (min-width: 560px) { .tuning-row { grid-template-columns: 5rem auto 1fr auto; } .tuning-actions { grid-column: auto; } }
+
+/* Hadith */
+.hadith { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem 1.2rem; display: grid; gap: .7rem; scroll-margin: 140px; }
+.hadith.flash { border-color: var(--gold); background: var(--accent-soft); }
+.hadith-ar { font-size: 1.45rem; line-height: 2.3; text-align: justify; }
+.hadith-ar.clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.hadith > .chip { justify-self: start; }
+.hadith-day { display: grid; gap: .5rem; text-align: start; }
+.hadith-day .eyebrow { color: var(--gold); font-size: .72rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+.hadith-day .ar { font-size: 1.3rem; line-height: 2.2; }

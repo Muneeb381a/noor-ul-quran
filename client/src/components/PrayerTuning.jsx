@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { PRAYERS, savePrayerSettings } from '../services/prayer';
+import { useSyncExternalStore } from 'react';
+import { getAzanState, subscribeAzan } from '../services/azan';
 import { Card, Icon } from './ui';
 
 const LIMIT = 30;
@@ -7,6 +9,7 @@ const LIMIT = 30;
 // Per-prayer adjustment in minutes, the local mosque's jamaat time and the reminder switch
 export default function PrayerTuning({ settings }) {
   const { t } = useTranslation();
+  const hasAzan = !!useSyncExternalStore(subscribeAzan, getAzanState).info?.azan;
   const change = (key, id, value) => savePrayerSettings({ [key]: { ...settings[key], [id]: value } });
   const nudge = (id, step) => {
     const next = Math.max(-LIMIT, Math.min(LIMIT, (Number(settings.adjust?.[id]) || 0) + step));
@@ -35,11 +38,20 @@ export default function PrayerTuning({ settings }) {
                       <input className="input" type="time" dir="ltr" value={settings.jamaat?.[p.id] || ''}
                         onChange={(e) => change('jamaat', p.id, e.target.value)} />
                     </label>
-                    <button type="button" className={`icon-btn${settings.mute?.[p.id] ? '' : ' on'}`}
-                      aria-pressed={!settings.mute?.[p.id]} aria-label={`${t(p.label)} ${t('reminder')}`}
-                      onClick={() => change('mute', p.id, !settings.mute?.[p.id])}>
-                      <Icon name="bell" size={18} />
-                    </button>
+                    <span className="tuning-actions">
+                      <button type="button" className={`icon-btn${settings.azan?.[p.id] ? ' on' : ''}`} disabled={!hasAzan}
+                        aria-pressed={!!settings.azan?.[p.id]} aria-label={`${t(p.label)} ${t('azan sound')}`}
+                        title={hasAzan ? t('Play azan') : t('Azan audio is not installed yet')}
+                        onClick={() => change('azan', p.id, !settings.azan?.[p.id])}>
+                        <Icon name="volume" size={18} />
+                      </button>
+                      <button type="button" className={`icon-btn${settings.mute?.[p.id] ? '' : ' on'}`}
+                        aria-pressed={!settings.mute?.[p.id]} aria-label={`${t(p.label)} ${t('reminder')}`}
+                        onClick={() => change('mute', p.id, !settings.mute?.[p.id])}>
+                        <Icon name="bell" size={18} />
+                      </button>
+                    </span>
+
                   </>
                 ) : null}
               </div>
@@ -48,7 +60,7 @@ export default function PrayerTuning({ settings }) {
         </div>
         <div className="row between small">
           <span className="muted">{t('Jamaat time')}: {t('shown beside each prayer')}</span>
-          <button type="button" className="btn" onClick={() => savePrayerSettings({ adjust: {}, jamaat: {}, mute: {} })}>{t('Reset')}</button>
+          <button type="button" className="btn" onClick={() => savePrayerSettings({ adjust: {}, jamaat: {}, mute: {}, azan: {} })}>{t('Reset')}</button>
         </div>
       </div>
     </Card>

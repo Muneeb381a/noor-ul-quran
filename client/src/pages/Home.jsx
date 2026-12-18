@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { getLastRead } from '../services/lastRead';
 import AyahOfDay from '../components/AyahOfDay';
+import HadithOfDay from '../components/HadithOfDay';
 import TodayPanel from '../components/TodayPanel';
 import ArchShape from '../components/Arch';
 import { Icon } from '../components/ui';
@@ -26,6 +27,7 @@ const TOOLS = [
   ['/calendar', 'calendar', 'Calendar'],
   ['/tasbeeh', 'beads', 'Tasbeeh'],
   ['/azkaar', 'sun', 'Daily Azkaar'],
+  ['/hadith', 'list', 'Hadith'],
   ['/challenges', 'flame', 'Challenges'],
   ['/quran/khatam', 'target', 'Khatam planner'],
   ['/zakat', 'star', 'Zakat'],
@@ -85,6 +87,7 @@ export default function Home() {
         </div>
 
         <div className="verse-band"><AyahOfDay /></div>
+        <div className="section"><HadithOfDay /></div>
 
         <div className="section">
           <h2 className="section-title">{t('Explore')}</h2>

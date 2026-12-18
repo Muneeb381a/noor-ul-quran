@@ -5,6 +5,7 @@ import i18n from 'i18next';
 import { dailyDua } from '../utils/dailyDua';
 import { PRAYERS, timesFor } from './prayer';
 import { eventAlerts, eventText } from './events';
+import { loadAzanInfo, AZAN_CHANNELS, rawName } from './azan';
 
 const DAYS = 30;
 let queue = Promise.resolve();
@@ -20,11 +21,16 @@ export const onNotificationOpened = (open) =>
     if (notification.extra?.url) open(notification.extra.url);
   });
 
-function build(prayer, dua, events) {
+function build(prayer, dua, events, azan) {
   const now = new Date();
   const list = [];
   const add = (id, at, channelId, title, body, url) => {
     if (at > now) list.push({ id, title, body, channelId, schedule: { at, allowWhileIdle: true }, extra: { url } });
+  };
+  // the azan plays only when its file is installed; otherwise the plain prayer channel is used
+  const channelFor = (id) => {
+    if (!prayer.azan?.[id] || !azan?.azan) return 'prayer';
+    return id === 'fajr' && azan.fajr ? AZAN_CHANNELS.fajr : AZAN_CHANNELS.azan;
   };
 
   for (let day = 0; day < DAYS; day++) {
@@ -35,7 +41,7 @@ function build(prayer, dua, events) {
       PRAYERS.filter((p) => !p.notPrayer).forEach((p, i) => {
         if (prayer.mute?.[p.id]) return;
         const label = i18n.t(p.label);
-        add(1000 + day * 10 + i, times[p.id], 'prayer', i18n.t('Time for {{prayer}}', { prayer: label }), label, '/prayer');
+        add(1000 + day * 10 + i, times[p.id], channelFor(p.id), i18n.t('Time for {{prayer}}', { prayer: label }), label, '/prayer');
       });
     }
 
@@ -68,7 +74,14 @@ async function sync(prayer, dua, events) {
   await LocalNotifications.createChannel({ id: 'prayer', name: i18n.t('Prayer reminders'), importance: 5, visibility: 1, vibration: true });
   await LocalNotifications.createChannel({ id: 'dua', name: i18n.t('Daily dua reminder'), importance: 3, visibility: 1 });
   await LocalNotifications.createChannel({ id: 'events', name: i18n.t('Islamic events'), importance: 3, visibility: 1 });
-  const notifications = build(prayer, dua, events);
+  const azan = await loadAzanInfo();
+  if (azan.azan) {
+    await LocalNotifications.createChannel({ id: AZAN_CHANNELS.azan, name: i18n.t('Prayer azan'), importance: 5, visibility: 1, vibration: true, sound: rawName(azan.azan) });
+  }
+  if (azan.fajr) {
+    await LocalNotifications.createChannel({ id: AZAN_CHANNELS.fajr, name: i18n.t('Fajr azan'), importance: 5, visibility: 1, vibration: true, sound: rawName(azan.fajr) });
+  }
+  const notifications = build(prayer, dua, events, azan);
   if (notifications.length) await LocalNotifications.schedule({ notifications });
 }
 

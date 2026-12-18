@@ -17,6 +17,10 @@ const QaidaPage = lazy(() => import('./pages/learn/QaidaPage'));
 const TajweedPage = lazy(() => import('./pages/learn/TajweedPage'));
 const DuasPage = lazy(() => import('./pages/learn/DuasPage'));
 const NamazPage = lazy(() => import('./pages/learn/NamazPage'));
+const HadithHome = lazy(() => import('./pages/hadith/HadithHome'));
+const HadithBook = lazy(() => import('./pages/hadith/HadithBook'));
+const HadithSection = lazy(() => import('./pages/hadith/HadithSection'));
+const SavedHadith = lazy(() => import('./pages/hadith/SavedHadith'));
 const ChallengesPage = lazy(() => import('./pages/ChallengesPage'));
 const AzkaarPage = lazy(() => import('./pages/learn/AzkaarPage'));
 const JanazaPage = lazy(() => import('./pages/learn/JanazaPage'));
@@ -89,6 +93,10 @@ export default function App() {
             <Route path="/learn/tajweed" element={<TajweedPage />} />
             <Route path="/learn/duas" element={<DuasPage />} />
             <Route path="/learn/namaz" element={<NamazPage />} />
+            <Route path="/hadith" element={<HadithHome />} />
+            <Route path="/hadith/saved" element={<SavedHadith />} />
+            <Route path="/hadith/:book" element={<HadithBook />} />
+            <Route path="/hadith/:book/:section" element={<HadithSection />} />
             <Route path="/challenges" element={<ChallengesPage />} />
             <Route path="/azkaar" element={<AzkaarPage />} />
             <Route path="/learn/janaza" element={<JanazaPage />} />

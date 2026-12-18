@@ -3,6 +3,7 @@ import { dailyDua } from '../utils/dailyDua';
 import { getPrayerSettings, subscribePrayer, nextPrayer } from './prayer';
 import { isNative } from './platform';
 import { syncNative, requestNativePermission } from './notifications';
+import { playAzan, getAzanState } from './azan';
 import { getEventSettings, subscribeEvents, eventAlerts, eventText } from './events';
 
 // Dua and prayer reminders. They live outside React so leaving a page does not cancel them.
@@ -65,7 +66,11 @@ function schedulePrayer() {
   const next = nextPrayer(settings, new Date(), true);
   if (!next) return;
   prayerTimer = at(next.time, (onTime) => {
-    if (onTime) show(i18n.t('Time for {{prayer}}', { prayer: i18n.t(next.label) }), { tag: 'prayer', renotify: true, data: { url: '/prayer' } });
+    if (onTime) {
+      show(i18n.t('Time for {{prayer}}', { prayer: i18n.t(next.label) }), { tag: 'prayer', renotify: true, data: { url: '/prayer' } });
+      // a browser may refuse sound the user has not asked for; the notification still shows
+      if (settings.azan?.[next.id] && getAzanState().info?.azan) playAzan(next.id === 'fajr' ? 'fajr' : 'azan');
+    }
     schedulePrayer();
   });
 }

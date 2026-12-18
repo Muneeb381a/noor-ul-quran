@@ -7,6 +7,7 @@ import { PRAYERS, METHODS, timesFor, nextPrayer, savePrayerSettings, currentPosi
 import { remindersSupported, requestReminderPermission } from '../../services/reminder';
 import { isNative } from '../../services/platform';
 import SunPath from '../../components/SunPath';
+import AzanCard from '../../components/AzanCard';
 import PrayerTuning from '../../components/PrayerTuning';
 import ExactAlarmHint from '../../components/ExactAlarmHint';
 import { CITIES } from '../../data/cities';
@@ -129,6 +130,7 @@ export default function PrayerPage() {
         </Card>
 
         {place && <PrayerTuning settings={settings} />}
+        {place && remindersSupported() && <AzanCard settings={settings} />}
 
         {remindersSupported() && place && (
           <Card>
