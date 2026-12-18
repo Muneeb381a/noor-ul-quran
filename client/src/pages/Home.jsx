@@ -30,6 +30,7 @@ const TOOLS = [
   ['/azkaar', 'sun', 'Daily Azkaar'],
   ['/hadith', 'list', 'Hadith'],
   ['/ramadan', 'moon', 'Ramadan'],
+  ['/stories', 'book', 'Stories for Children'],
   ['/challenges', 'flame', 'Challenges'],
   ['/backup', 'download', 'Backup & sync'],
   ['/quran/khatam', 'target', 'Khatam planner'],

@@ -520,3 +520,8 @@ input[type='range'] { width: 100%; accent-color: var(--primary); }
 .seek-label, .seek-time { white-space: nowrap; }
 
 .sheet .chips { flex-wrap: wrap; overflow: visible; }
+
+.story-emoji { font-size: 1.4rem; }
+.story-text p { font-size: 1.1rem; line-height: 2; padding: .15rem .4rem; border-radius: var(--radius); }
+.story-text[lang=ur] p { font-size: 1.25rem; line-height: 2.3; }
+.story-now { background: var(--accent-soft); }
