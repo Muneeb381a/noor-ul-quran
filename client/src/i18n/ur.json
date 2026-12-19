@@ -797,5 +797,19 @@
   "Your result": "آپ کا نتیجہ",
   "{{n}} of {{total}} right": "{{total}} میں سے {{n}} درست",
   "Test again": "دوبارہ امتحان",
-  "Change surah": "سورت بدلیں"
+  "Change surah": "سورت بدلیں",
+  "My Duas": "میری دعائیں",
+  "Write the duas you are asking Allah for, and mark them when they are answered.": "جو دعائیں آپ اللہ سے مانگ رہے ہیں انہیں لکھیں، اور قبول ہونے پر نشان لگائیں۔",
+  "Title (optional)": "عنوان (اختیاری)",
+  "My dua": "میری دعا",
+  "Add dua": "دعا شامل کریں",
+  "Waiting": "انتظار میں",
+  "Answered": "قبول ہوئی",
+  "No duas yet": "ابھی کوئی دعا نہیں",
+  "Your duas stay on this device and sync to your account if you sign in.": "آپ کی دعائیں اسی ڈیوائس پر رہتی ہیں اور سائن ان کرنے پر آپ کے اکاؤنٹ سے سنک ہو جاتی ہیں۔",
+  "Mark as waiting": "انتظار میں کریں",
+  "Mark as answered": "قبول ہوئی کا نشان",
+  "Yes, delete": "ہاں، مٹا دیں",
+  "Only Allah knows what is best for you. Keep asking, with patience and trust.": "آپ کے لیے بہتر کیا ہے یہ صرف اللہ جانتا ہے۔ صبر اور بھروسے کے ساتھ مانگتے رہیں۔",
+  "Cancel": "رہنے دیں"
 }

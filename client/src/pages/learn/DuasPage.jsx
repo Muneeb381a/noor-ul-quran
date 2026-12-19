@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import duas from '../../data/duas.json';
@@ -153,6 +154,7 @@ export default function DuasPage() {
       <div className="wrap section stack">
         {category === 'all' && !query && (
           <>
+            <Link to="/my-duas" className="btn"><Icon name="heart" size={18} />{t('My Duas')}</Link>
             <Reminder />
             {card(today, t("Today's dua"))}
           </>

@@ -29,9 +29,10 @@ const TOOL_GROUPS = [
     ['/calendar', 'calendar', 'Calendar'],
     ['/tasbeeh', 'beads', 'Tasbeeh'],
     ['/azkaar', 'sun', 'Daily Azkaar'],
+    ['/my-duas', 'heart', 'My Duas'],
     ['/ramadan', 'moon', 'Ramadan'],
     ['/qaza', 'note', 'Qaza Prayers'],
-    ['/zakat', 'heart', 'Zakat'],
+    ['/zakat', 'pin', 'Zakat'],
   ] },
   { title: 'Quran & Knowledge', tools: [
     ['/quran/search', 'search', 'Search'],
