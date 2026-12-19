@@ -1,0 +1,25 @@
+/* Loader used by the app and, with the same rules inlined in index.html, before the app starts */
+.nql { display: grid; justify-items: center; align-content: center; gap: .9rem; min-height: 55vh; color: var(--muted); }
+.nql.full { position: fixed; inset: 0; z-index: 100; min-height: 0; background: radial-gradient(ellipse at 50% 38%, #1c4266, #071420 70%); color: #c7d3de; }
+.nql-svg { width: 92px; height: auto; overflow: visible; }
+.nql-arch { stroke-dasharray: 1; stroke-dashoffset: 1; animation: nql-draw 2.6s cubic-bezier(.6,.05,.3,1) infinite; }
+.nql-arch2 { stroke-dasharray: 1; stroke-dashoffset: 1; animation: nql-draw 2.6s cubic-bezier(.6,.05,.3,1) .25s infinite; }
+.nql-orb, .nql-glow, .nql-rays, .nql-book, .nql-moon { transform-box: fill-box; transform-origin: center; }
+.nql-orb { animation: nql-orb 2.6s ease-in-out infinite; }
+.nql-glow { animation: nql-glow 2.6s ease-in-out infinite; }
+.nql-rays { transform-origin: 60px 86px; transform-box: view-box; animation: nql-rays 2.6s ease-out infinite; }
+.nql-book { animation: nql-pop 2.6s ease-out infinite; }
+.nql-moon { animation: nql-pop 2.6s ease-out .35s infinite; }
+.nql-label { font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.nql-bar { width: 96px; height: 3px; border-radius: 3px; background: rgba(200,163,90,.25); overflow: hidden; }
+.nql-bar i { display: block; width: 40%; height: 100%; border-radius: 3px; background: linear-gradient(90deg, transparent, #e7bb5f, transparent); animation: nql-slide 1.3s ease-in-out infinite; }
+@keyframes nql-draw { 0% { stroke-dashoffset: 1; opacity: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } 85% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes nql-orb { 0%, 20% { transform: scale(.2); opacity: 0; } 55% { transform: scale(1.1); opacity: 1; } 75% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
+@keyframes nql-glow { 0%, 20% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+@keyframes nql-rays { 0%, 35% { transform: scale(.4) rotate(-20deg); opacity: 0; } 65% { transform: scale(1) rotate(0); opacity: 1; } 100% { transform: scale(1.15) rotate(8deg); opacity: 0; } }
+@keyframes nql-pop { 0%, 30% { transform: translateY(8px) scale(.8); opacity: 0; } 60%, 85% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+@keyframes nql-slide { from { transform: translateX(-120%); } to { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) {
+  .nql * { animation: none !important; }
+  .nql-arch, .nql-arch2 { stroke-dashoffset: 0; }
+}

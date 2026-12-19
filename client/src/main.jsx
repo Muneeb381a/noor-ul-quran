@@ -9,6 +9,7 @@ import './i18n';
 import './services/widget';
 import { scheduleReminders } from './services/reminder';
 import './styles/global.css';
+import './styles/loader.css';
 import { AuthProvider } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';

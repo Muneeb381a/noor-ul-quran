@@ -6,7 +6,7 @@ import { usePrayerSettings, useNow } from '../../hooks/usePrayer';
 import { PRAYERS, METHODS, timesFor, nextPrayer, savePrayerSettings, currentPosition } from '../../services/prayer';
 import { remindersSupported, requestReminderPermission } from '../../services/reminder';
 import { isNative } from '../../services/platform';
-import SunPath from '../../components/SunPath';
+import PrayerHero from '../../components/PrayerHero';
 import MakruhCard, { MakruhNow } from '../../components/MakruhCard';
 import { makruhWindows } from '../../services/makruh';
 import AzanCard from '../../components/AzanCard';
@@ -14,7 +14,7 @@ import PrayerTuning from '../../components/PrayerTuning';
 import ExactAlarmHint from '../../components/ExactAlarmHint';
 import { CITIES } from '../../data/cities';
 import { useLang } from '../../context/LanguageContext';
-import { formatTime, timeLeft } from '../../utils/time';
+import { formatTime } from '../../utils/time';
 import { locale } from '../../utils/dateHelpers';
 import { atNoon, toHijri, hijriLabel, hijriOffset } from '../../utils/hijri';
 import { Hero, Card, Icon } from '../../components/ui';
@@ -57,15 +57,11 @@ export default function PrayerPage() {
 
   return (
     <>
-      <Hero title={t('Prayer Times')} arabic="أوقات الصلاة"
-        subtitle={`${now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: place?.tz })} · ${hijri}`}>
-        {next && (
-          <div className="row">
-            <strong style={{ fontSize: '1.3rem' }}>{t(next.label)} {t('in {{h}}h {{m}}m', timeLeft(next.time, now))}</strong>
-          </div>
-        )}
-        {times && <SunPath sunrise={times.sunrise} sunset={times.maghrib} now={now} tz={place.tz} windows={makruhWindows(settings, now)} />}
-      </Hero>
+      {times
+        ? <PrayerHero settings={settings} times={times} next={next} now={now} windows={makruhWindows(settings, now)}
+            dateLine={`${now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: place?.tz })} · ${hijri}`} />
+        : <Hero title={t('Prayer Times')} arabic="أوقات الصلاة"
+            subtitle={`${now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: place?.tz })} · ${hijri}`} />}
 
       <div className="wrap section prayer-layout">
         <div className="stack">

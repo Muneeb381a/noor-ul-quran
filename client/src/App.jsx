@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
+import Loader from './components/Loader';
 import { Routes, Route, Navigate, Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { isNative } from './services/platform';
@@ -55,11 +56,7 @@ const ZakatPage = lazy(() => import('./pages/prayer/ZakatPage'));
 const TasbeehPage = lazy(() => import('./pages/prayer/TasbeehPage'));
 
 function PageLoader() {
-  return (
-    <div className="wrap section stack">
-      <div className="skeleton" /><div className="skeleton" /><div className="skeleton" />
-    </div>
-  );
+  return <Loader />;
 }
 
 function PrivateRoute({ role }) {
