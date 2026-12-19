@@ -1,5 +1,5 @@
 // Islamic guides: Ayat al-Kursi, Jumu'ah, fasting, Eid.
-// Block kinds: p (text), ul (list), note, dua {ar, tr, en, ur}, v (madhab variant: hanafi / other), ayah (live Quran text).
+// Block kinds: p (text), ul (list), note, dua {ar, tr, en, ur}, v (madhab variant: hanafi / other), ayah (live Quran text), link {to, en, ur}.
 // Every text is {en, ur}. Only widely agreed rulings are stated plainly; differences are shown as variants.
 // NEEDS SCHOLAR REVIEW before release (rulings, wording, Urdu, Arabic).
 const p = (en, ur) => ({ k: 'p', en, ur });
@@ -371,6 +371,128 @@ export const GUIDES = [
           'اللہ فرماتا ہے: «ان کے ساتھ اچھے طریقے سے زندگی گزارو» (النساء 19)۔ نبی کریم ﷺ نے فرمایا تم میں سب سے بہتر وہ ہے جو اپنی بیوی کے ساتھ سب سے بہتر ہو (ترمذی)۔'),
         ul(['Speak kindly, share the work and consult each other.', 'Keep each other’s secrets and forgive mistakes.', 'Pray together and remember Allah in the home.'],
            ['نرمی سے بات کریں، کاموں میں ہاتھ بٹائیں اور مشورہ کریں۔', 'ایک دوسرے کے راز محفوظ رکھیں اور غلطیاں معاف کریں۔', 'مل کر نماز پڑھیں اور گھر میں اللہ کا ذکر کریں۔']),
+      ] },
+    ],
+  },
+  {
+    id: 'zakat', icon: 'star', arabic: 'أحكام الزكاة', tone: '#15803d',
+    title: { en: 'Rulings of Zakat', ur: 'زکوٰۃ کے احکام' },
+    desc: { en: 'Who must pay, the nisab, what is zakatable, how much, and who can receive it.', ur: 'زکوٰۃ کس پر ہے، نصاب، کن چیزوں پر ہے، کتنی ہے اور کسے دی جا سکتی ہے۔' },
+    sections: [
+      { id: 'meaning', title: { en: 'What Zakat is', ur: 'زکوٰۃ کیا ہے' }, blocks: [
+        p('Zakat is the third pillar of Islam. Allah says: “Take from their wealth a charity by which you purify them and cause them to grow.” (Quran 9:103). It purifies the giver’s wealth and heart and is the right of the poor over the wealthy.',
+          'زکوٰۃ اسلام کا تیسرا رکن ہے۔ اللہ فرماتا ہے: «ان کے مالوں میں سے صدقہ لو جس سے تم انہیں پاک کرو اور ان کا تزکیہ کرو» (التوبہ 103)۔ یہ دینے والے کے مال اور دل کو پاک کرتی ہے اور مال داروں پر غریبوں کا حق ہے۔'),
+        { k: 'link', to: '/zakat', en: 'Open the Zakat calculator', ur: 'زکوٰۃ کیلکولیٹر کھولیں' },
+      ] },
+      { id: 'who', title: { en: 'Who must pay and the nisab', ur: 'کس پر فرض ہے اور نصاب' }, blocks: [
+        p('Zakat is obligatory on a Muslim, sane and adult, who owns wealth equal to or above the nisab, beyond his basic debts, for one full Hijri year (hawl).',
+          'زکوٰۃ اس عاقل بالغ مسلمان پر فرض ہے جو اپنے ضروری قرضوں کے بعد نصاب یا اس سے زیادہ مال کا ایک پورے ہجری سال تک مالک رہے۔'),
+        ul(['Gold: about 87.5 grams (7.5 tola)', 'Silver: about 612 grams (52.5 tola)', 'Cash and trade goods are measured against the value of one of these'],
+           ['سونا: تقریباً 87.5 گرام (ساڑھے سات تولہ)', 'چاندی: تقریباً 612 گرام (ساڑھے باون تولہ)', 'نقد رقم اور مالِ تجارت کا حساب ان میں سے کسی ایک کی قیمت سے لگایا جاتا ہے']),
+        note('Scholars differ on whether cash is measured against gold or silver. Many today use the silver nisab because it covers more of the poor. Ask a scholar which one to follow.',
+             'نقد رقم کا نصاب سونے سے لگایا جائے یا چاندی سے، اس میں علماء کا اختلاف ہے۔ آج کل بہت سے علماء چاندی کا نصاب لیتے ہیں کیونکہ اس سے زیادہ غریبوں کو فائدہ ہوتا ہے۔ کسی عالم سے پوچھ کر طے کریں۔'),
+      ] },
+      { id: 'amount', title: { en: 'What is zakatable and how much', ur: 'کن چیزوں پر اور کتنی' }, blocks: [
+        p('The rate is 2.5% (one part in forty) of the zakatable wealth you hold on your zakat date.',
+          'شرح 2.5 فیصد (چالیسواں حصہ) ہے، اس مال پر جو آپ کے پاس زکوٰۃ کی تاریخ پر موجود ہو۔'),
+        ul(['Cash, savings and money in bank accounts', 'Gold and silver', 'Goods kept for trade, and shares held for trade', 'Money lent to others that you are sure to get back'],
+           ['نقد رقم، جمع پونجی اور بینک میں رکھی رقم', 'سونا اور چاندی', 'تجارت کا مال اور تجارت کی نیت سے رکھے گئے شیئرز', 'دوسروں کو دیا ہوا قرض جس کی واپسی یقینی ہو']),
+        p('Not zakatable: the house you live in, your personal car, clothes, furniture and tools of your work.',
+          'ان پر زکوٰۃ نہیں: رہائشی گھر، ذاتی سواری، کپڑے، گھریلو سامان اور کام کے اوزار۔'),
+        v({ en: 'Zakat is due on gold and silver jewellery, even if it is worn, once it reaches the nisab.', ur: 'سونے چاندی کے زیورات پر، چاہے پہنے جاتے ہوں، نصاب کو پہنچنے پر زکوٰۃ واجب ہے۔' },
+          { en: 'Most scholars of the Maliki, Shafi‘i and Hanbali schools say jewellery that is worn for lawful adornment is not subject to zakat. Jewellery kept as savings is.', ur: 'مالکی، شافعی اور حنبلی مذاہب کے اکثر علماء کے نزدیک جائز زینت کے لیے پہنے جانے والے زیورات پر زکوٰۃ نہیں؛ جمع پونجی کے طور پر رکھے ہوئے پر ہے۔' }),
+        note('Livestock and farm produce have their own rates (for example, one tenth or one twentieth of a crop). Ask a scholar for these.',
+             'مویشیوں اور کھیتی کی پیداوار کے الگ نصاب اور شرحیں ہیں (مثلاً پیداوار کا دسواں یا بیسواں حصہ)۔ ان کے لیے کسی عالم سے پوچھیں۔'),
+      ] },
+      { id: 'receivers', title: { en: 'Who can receive it', ur: 'زکوٰۃ کے مستحق' }, blocks: [
+        p('Allah named the eight groups: “Zakat is only for the poor, the needy, those who collect it, those whose hearts are to be reconciled, to free slaves, those in debt, in the cause of Allah, and the wayfarer.” (Quran 9:60)',
+          'اللہ نے آٹھ مصارف بیان فرمائے: «زکوٰۃ تو صرف فقیروں، مسکینوں، اس پر کام کرنے والوں، جن کے دل مائل کرنے ہوں، گردنیں چھڑانے، قرض داروں، اللہ کی راہ میں اور مسافر کے لیے ہے» (التوبہ 60)۔'),
+        ul(['You cannot give it to your parents, grandparents, children or grandchildren; you support them yourself.', 'Most scholars also say it cannot be given to a spouse.', 'It cannot be given to a wealthy person who owns the nisab.', 'Give it to a deserving person, with the intention of zakat. Look for the closest relatives who are poor: it is zakat and kindness to kin together (an-Nasa’i).'],
+           ['اپنے والدین، دادا دادی، اولاد اور پوتے پوتیوں کو زکوٰۃ نہیں دے سکتے؛ ان کا خرچ آپ خود اٹھاتے ہیں۔', 'اکثر علماء کے نزدیک میاں بیوی ایک دوسرے کو بھی نہیں دے سکتے۔', 'ایسے مال دار کو نہیں دے سکتے جو نصاب کا مالک ہو۔', 'مستحق کو زکوٰۃ کی نیت سے دیں۔ غریب قریبی رشتہ داروں کو ترجیح دیں: اس میں زکوٰۃ بھی ہے اور صلہ رحمی بھی (نسائی)۔']),
+      ] },
+      { id: 'manners', title: { en: 'Paying it well', ur: 'ادائیگی کے آداب' }, blocks: [
+        ul(['Pay on time; do not delay without a reason.', 'Give from good, lawful wealth (Quran 2:267).', 'Do not remind people of your favour or hurt them (Quran 2:264).', 'Pay Zakat al-Fitr before the Eid prayer (see the Eid guide).'],
+           ['وقت پر ادا کریں؛ بلا وجہ تاخیر نہ کریں۔', 'پاکیزہ اور حلال مال میں سے دیں (البقرہ 267)۔', 'احسان جتلائیں نہ تکلیف دیں (البقرہ 264)۔', 'صدقۂ فطر عید کی نماز سے پہلے ادا کریں (عید کا رہنما دیکھیں)۔']),
+        { k: 'link', to: '/guides/eid', en: 'Read the Eid guide', ur: 'عید کا رہنما پڑھیں' },
+      ] },
+    ],
+  },
+
+  {
+    id: 'sadaqah', icon: 'heart', arabic: 'فضائل الصدقة', tone: '#c2410c',
+    title: { en: 'Benefits of Sadaqah', ur: 'صدقہ کے فوائد' },
+    desc: { en: 'What the Quran and Sunnah say about giving, its rewards and its manners.', ur: 'قرآن و سنت میں صدقے کی فضیلت، اس کے اجر اور آداب۔' },
+    sections: [
+      { id: 'meaning', title: { en: 'Sadaqah and Zakat', ur: 'صدقہ اور زکوٰۃ' }, blocks: [
+        p('Zakat is the obligatory charity. Sadaqah is any voluntary giving, of money, food, time, knowledge or a kind word, for the sake of Allah.',
+          'زکوٰۃ فرض صدقہ ہے۔ صدقہ ہر وہ نفلی نیکی ہے جو اللہ کی رضا کے لیے دی جائے: مال، کھانا، وقت، علم یا اچھی بات۔'),
+      ] },
+      { id: 'reward', title: { en: 'Its rewards', ur: 'صدقے کے اجر' }, blocks: [
+        p('Allah says: “The example of those who spend their wealth in the way of Allah is like a seed that grows seven ears, in each ear a hundred grains. And Allah multiplies for whom He wills.” (Quran 2:261)',
+          'اللہ فرماتا ہے: «جو لوگ اپنا مال اللہ کی راہ میں خرچ کرتے ہیں ان کی مثال اس دانے کی ہے جس سے سات بالیاں اگیں، ہر بالی میں سو دانے، اور اللہ جسے چاہے اور بڑھا دے» (البقرہ 261)۔'),
+        ul(['Charity does not decrease wealth (Sahih Muslim).',
+            'Charity puts out sin as water puts out fire (at-Tirmidhi).',
+            'Protect yourselves from the Fire, even with half a date (Bukhari and Muslim).',
+            'On the Day of Resurrection the believer will be in the shade of his charity (Ahmad).',
+            'The one who gives so secretly that his left hand does not know what his right hand spends is among those Allah will shade on the Day of Judgement (Bukhari and Muslim).'],
+           ['صدقہ مال کو کم نہیں کرتا (صحیح مسلم)۔',
+            'صدقہ گناہوں کو ایسے بجھاتا ہے جیسے پانی آگ کو بجھاتا ہے (ترمذی)۔',
+            'آگ سے بچو چاہے کھجور کے ایک ٹکڑے کے ذریعے ہی ہو (بخاری و مسلم)۔',
+            'قیامت کے دن مومن اپنے صدقے کے سائے میں ہو گا (احمد)۔',
+            'جو اتنا چھپا کر دے کہ بائیں ہاتھ کو بھی خبر نہ ہو کہ دائیں نے کیا خرچ کیا، وہ ان لوگوں میں ہے جنہیں اللہ قیامت کے دن اپنے سائے میں رکھے گا (بخاری و مسلم)۔']),
+      ] },
+      { id: 'ways', title: { en: 'It is not only money', ur: 'صرف مال ہی نہیں' }, blocks: [
+        p('The Prophet ﷺ said that every act of kindness is a sadaqah (Sahih Muslim). A smile to your brother, removing something harmful from the road, a good word and helping someone carry a load are all charity (Bukhari and Muslim; at-Tirmidhi).',
+          'نبی کریم ﷺ نے فرمایا ہر نیکی صدقہ ہے (صحیح مسلم)۔ اپنے بھائی کو دیکھ کر مسکرانا، راستے سے تکلیف دہ چیز ہٹانا، اچھی بات کہنا اور کسی کا بوجھ اٹھانے میں مدد کرنا سب صدقہ ہیں (بخاری و مسلم، ترمذی)۔'),
+        p('Sadaqah jariyah, ongoing charity, such as digging a well, building a mosque, teaching or sharing knowledge, continues to give reward after death (Sahih Muslim).',
+          'صدقۂ جاریہ، جیسے کنواں کھدوانا، مسجد بنانا، علم سکھانا یا پھیلانا، مرنے کے بعد بھی اجر دیتا رہتا ہے (صحیح مسلم)۔'),
+      ] },
+      { id: 'manners', title: { en: 'Manners of giving', ur: 'صدقے کے آداب' }, blocks: [
+        ul(['Give from lawful earnings; Allah accepts only what is good (Sahih Muslim).', 'Give sincerely for Allah, not to be praised (Quran 2:264).', 'Giving in secret is better; giving openly is fine if it encourages others (Quran 2:271).', 'Begin with your own family and the nearest in need (Sahih Muslim).', 'Do not delay: give while you are healthy and hopeful (Bukhari and Muslim).', 'Give the things you love (Quran 3:92), and give regularly, even a little. The most beloved deeds to Allah are the most regular, even if small (Bukhari and Muslim).'],
+           ['حلال کمائی سے دیں؛ اللہ صرف پاک مال قبول کرتا ہے (صحیح مسلم)۔', 'اخلاص سے اللہ کے لیے دیں، تعریف کے لیے نہیں (البقرہ 264)۔', 'چھپا کر دینا بہتر ہے؛ دوسروں کو ترغیب دینے کے لیے ظاہر کر کے دینا بھی درست ہے (البقرہ 271)۔', 'پہلے اپنے گھر والوں اور سب سے قریبی ضرورت مند سے شروع کریں (صحیح مسلم)۔', 'تاخیر نہ کریں: صحت اور مال کی امید کے وقت دیں (بخاری و مسلم)۔', 'اپنی پسندیدہ چیزوں میں سے دیں (آل عمران 92)، اور تھوڑا ہی سہی مگر باقاعدگی سے دیں۔ اللہ کے نزدیک سب سے پسندیدہ عمل وہ ہے جو ہمیشہ ہو، چاہے تھوڑا ہو (بخاری و مسلم)۔']),
+        { k: 'link', to: '/challenges', en: 'Try the daily sadaqah challenge', ur: 'روزانہ صدقے کا چیلنج آزمائیں' },
+      ] },
+    ],
+  },
+
+  {
+    id: 'ramadan', icon: 'moon', arabic: 'تعاليم رمضان', tone: '#4338ca',
+    title: { en: 'Teachings of Ramadan', ur: 'رمضان کی تعلیمات' },
+    desc: { en: 'The purpose of the month, taraweeh, the last ten nights, I‘tikaf and a simple plan for the month.', ur: 'اس مہینے کا مقصد، تراویح، آخری عشرہ، اعتکاف اور مہینے کا آسان منصوبہ۔' },
+    sections: [
+      { id: 'purpose', title: { en: 'The purpose of Ramadan', ur: 'رمضان کا مقصد' }, blocks: [
+        p('Allah says: “O you who believe, fasting is prescribed for you as it was prescribed for those before you, so that you may become mindful of Allah (taqwa).” (Quran 2:183). Ramadan is the month in which the Quran was revealed (2:185).',
+          'اللہ فرماتا ہے: «اے ایمان والو! تم پر روزے فرض کیے گئے جیسے تم سے پہلے لوگوں پر فرض کیے گئے تھے تاکہ تم متقی بنو» (البقرہ 183)۔ رمضان وہ مہینہ ہے جس میں قرآن نازل ہوا (البقرہ 185)۔'),
+        p('The Prophet ﷺ said that when Ramadan comes, the gates of Paradise are opened, the gates of Hell are closed and the devils are chained (Bukhari and Muslim).',
+          'نبی کریم ﷺ نے فرمایا جب رمضان آتا ہے تو جنت کے دروازے کھول دیے جاتے ہیں، جہنم کے دروازے بند کر دیے جاتے ہیں اور شیاطین جکڑ دیے جاتے ہیں (بخاری و مسلم)۔'),
+        p('Whoever fasts Ramadan with faith and hoping for reward, his past sins are forgiven. The same is promised to whoever prays at night in Ramadan, and to whoever stands in prayer on Laylat al-Qadr (Bukhari and Muslim).',
+          'جس نے ایمان اور ثواب کی نیت سے رمضان کے روزے رکھے اس کے پچھلے گناہ معاف کر دیے جاتے ہیں۔ یہی وعدہ رمضان کی راتوں میں قیام کرنے والے اور لیلۃ القدر میں قیام کرنے والے کے لیے ہے (بخاری و مسلم)۔'),
+      ] },
+      { id: 'taraweeh', title: { en: 'Taraweeh and night prayer', ur: 'تراویح اور قیامِ لیل' }, blocks: [
+        p('The Prophet ﷺ prayed at night in Ramadan and encouraged it. Taraweeh is prayed after Isha, in congregation, with the Quran recited over the month.',
+          'نبی کریم ﷺ رمضان میں رات کو قیام کرتے اور اس کی ترغیب دیتے تھے۔ تراویح عشاء کے بعد جماعت سے پڑھی جاتی ہے اور مہینے میں قرآن مکمل سنا جاتا ہے۔'),
+        v({ en: 'Twenty rak‘ahs of taraweeh, in pairs, followed by witr. It is a confirmed Sunnah (sunnah mu‘akkadah) for men and women.', ur: 'تراویح بیس رکعت، دو دو کر کے، پھر وتر۔ یہ مردوں اور عورتوں کے لیے سنتِ مؤکدہ ہے۔' },
+          { en: 'Twenty rak‘ahs is also the view of the Shafi‘i and Hanbali schools. Many scholars and mosques pray eight rak‘ahs with witr, following the report of ‘A’ishah (Bukhari). All of these are accepted.', ur: 'بیس رکعت شافعی اور حنبلی مذاہب کا بھی قول ہے۔ بہت سے علماء اور مساجد حضرت عائشہؓ کی روایت (بخاری) کی بنیاد پر آٹھ رکعت اور وتر پڑھتے ہیں۔ یہ سب طریقے قابلِ قبول ہیں۔' }),
+      ] },
+      { id: 'qadr', title: { en: 'Laylat al-Qadr', ur: 'لیلۃ القدر' }, blocks: [
+        p('Allah says: “The Night of Power is better than a thousand months.” (Quran 97:3). Look for it in the odd nights of the last ten nights of Ramadan (Bukhari).',
+          'اللہ فرماتا ہے: «لیلۃ القدر ہزار مہینوں سے بہتر ہے» (القدر 3)۔ اسے رمضان کے آخری عشرے کی طاق راتوں میں تلاش کریں (بخاری)۔'),
+        dua('اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي', 'Allahumma innaka ‘afuwwun tuhibbul-‘afwa fa‘fu ‘anni',
+            'O Allah, You are the Pardoner and You love to pardon, so pardon me. (The dua the Prophet ﷺ taught ‘A’ishah for this night; at-Tirmidhi)',
+            'اے اللہ! تو معاف کرنے والا ہے، معافی کو پسند کرتا ہے، پس مجھے معاف فرما دے۔ (یہ دعا نبی کریم ﷺ نے حضرت عائشہؓ کو اس رات کے لیے سکھائی؛ ترمذی)'),
+      ] },
+      { id: 'itikaf', title: { en: 'I‘tikaf', ur: 'اعتکاف' }, blocks: [
+        p('The Prophet ﷺ would stay in the mosque in the last ten days of Ramadan, devoting himself to worship (Bukhari and Muslim). I‘tikaf is staying in the mosque with the intention of worship.',
+          'نبی کریم ﷺ رمضان کے آخری دس دن مسجد میں ٹھہرتے اور عبادت کے لیے فارغ ہو جاتے تھے (بخاری و مسلم)۔ اعتکاف عبادت کی نیت سے مسجد میں ٹھہرنے کا نام ہے۔'),
+        note('The last ten days’ I‘tikaf is a communal Sunnah in the Hanafi school (sunnah kifayah): it is enough if one person in the area does it. Ask a scholar about the rules.',
+             'حنفی مذہب میں آخری عشرے کا اعتکاف سنتِ کفایہ ہے: علاقے میں سے ایک شخص کر لے تو سب کی طرف سے کافی ہے۔ اس کے مسائل کسی عالم سے پوچھیں۔'),
+      ] },
+      { id: 'plan', title: { en: 'A simple plan for the month', ur: 'مہینے کا آسان منصوبہ' }, blocks: [
+        ul(['Pray all five prayers on time, and pray taraweeh.', 'Read the Quran daily: one juz a day finishes it in 30 days.', 'The Prophet ﷺ was the most generous of people, and most generous in Ramadan (Bukhari). Give sadaqah every day.', 'Guard your tongue and your eyes; forgive people.', 'Make dua at iftar and in the last third of the night.', 'Prepare for Eid: Zakat al-Fitr, and forgiveness among family.'],
+           ['پانچوں نمازیں وقت پر پڑھیں اور تراویح پڑھیں۔', 'روزانہ قرآن پڑھیں: روز ایک پارہ پڑھنے سے 30 دن میں ختم ہو جاتا ہے۔', 'نبی کریم ﷺ سب لوگوں سے زیادہ سخی تھے اور رمضان میں سب سے زیادہ سخاوت فرماتے (بخاری)۔ روزانہ صدقہ دیں۔', 'زبان اور نگاہ کی حفاظت کریں؛ لوگوں کو معاف کریں۔', 'افطار کے وقت اور رات کے آخری تہائی حصے میں دعا کریں۔', 'عید کی تیاری کریں: صدقۂ فطر اور گھر والوں میں معافی تلافی۔']),
+        { k: 'link', to: '/ramadan', en: 'Open the Ramadan tracker', ur: 'رمضان ٹریکر کھولیں' },
+        { k: 'link', to: '/quran/khatam', en: 'Plan your Quran completion', ur: 'قرآن مکمل کرنے کا منصوبہ بنائیں' },
+        { k: 'link', to: '/guides/fasting', en: 'Read the rulings of fasting', ur: 'روزے کے احکام پڑھیں' },
       ] },
     ],
   },

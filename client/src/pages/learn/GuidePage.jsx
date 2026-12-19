@@ -50,6 +50,7 @@ function Block({ b, lang, madhab }) {
   if (b.k === 'ul') return <ul className="guide-list">{L(b).map((x, i) => <li key={i}>{x}</li>)}</ul>;
   if (b.k === 'note') return <p className="note">{L(b)}</p>;
   if (b.k === 'ayah') return <AyahBlock b={b} />;
+  if (b.k === 'link') return <Link className="btn" to={b.to}><Icon name="arrow" size={18} className="flip" />{L(b)}</Link>;
   if (b.k === 'dua') return (
     <div className="guide-dua stack" style={{ gap: '.4rem' }}>
       <p className="arabic-box ar" lang="ar">{b.ar}</p>
