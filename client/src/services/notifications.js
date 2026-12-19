@@ -9,6 +9,7 @@ import { ramadanAlerts } from './ramadan';
 import { makruhAlerts, MAKRUH } from './makruh';
 import { formatTime } from '../utils/time';
 import { morningAyahs, ensureAyahTexts, loadTexts, missingCount, morningAyahOn } from './morningAyah';
+import { getNight, nightAlerts } from './night';
 import { loadAzanInfo, AZAN_CHANNELS, rawName } from './azan';
 
 const DAYS = 30;
@@ -73,6 +74,9 @@ function build(prayer, dua, events, azan, ramadan, ayahTexts) {
     });
   }
 
+  // sleep routine, the last third of the night and the weekly Sunnahs
+  nightAlerts(prayer, getNight(), now, DAYS).forEach(({ id, at, channel, title, body, url }) => add(id, at, channel, title, body, url));
+
   if (ramadan?.enabled && prayer.place) {
     ramadanAlerts(prayer, now, DAYS).forEach(({ id, at, kind }) => add(id, at, 'prayer',
       kind === 'sehri' ? i18n.t('Sehri ends in 30 minutes') : i18n.t('Time for iftar'),
@@ -102,6 +106,8 @@ async function sync(prayer, dua, events, ramadan) {
   await LocalNotifications.createChannel({ id: 'dua', name: i18n.t('Daily dua reminder'), importance: 3, visibility: 1 });
   await LocalNotifications.createChannel({ id: 'ayah', name: i18n.t('Morning ayah'), importance: 3, visibility: 1 });
   await LocalNotifications.createChannel({ id: 'makruh', name: i18n.t('Times without prayer'), importance: 3, visibility: 1 });
+  await LocalNotifications.createChannel({ id: 'night', name: i18n.t('Night reminders'), importance: 4, visibility: 1 });
+  await LocalNotifications.createChannel({ id: 'weekly', name: i18n.t('Weekly Sunnahs'), importance: 3, visibility: 1 });
   await LocalNotifications.createChannel({ id: 'events', name: i18n.t('Islamic events'), importance: 3, visibility: 1 });
   const azan = await loadAzanInfo();
   if (azan.azan) {

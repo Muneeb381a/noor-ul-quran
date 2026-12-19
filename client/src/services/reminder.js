@@ -8,6 +8,7 @@ import { morningAyahs, ensureAyahTexts } from './morningAyah';
 import { makruhAlerts, MAKRUH } from './makruh';
 import { formatTime } from '../utils/time';
 import { playAzan, getAzanState } from './azan';
+import { getNight, nightAlerts, subscribeNight } from './night';
 import { getEventSettings, subscribeEvents, eventAlerts, eventText } from './events';
 
 // Dua and prayer reminders. They live outside React so leaving a page does not cancel them.
@@ -20,6 +21,7 @@ let eventTimer = null;
 let ramadanTimer = null;
 let ayahTimer = null;
 let makruhTimer = null;
+let nightTimer = null;
 const MAX_TIMER = 2 ** 31 - 1;
 
 export const remindersSupported = () => isNative || 'Notification' in window;
@@ -127,6 +129,17 @@ function scheduleMakruh() {
   });
 }
 
+function scheduleNight() {
+  clearTimeout(nightTimer);
+  if (!allowed()) return;
+  const next = nightAlerts(getPrayerSettings(), getNight(), new Date(), 2).sort((a, b) => a.at - b.at)[0];
+  if (!next || next.at - Date.now() > MAX_TIMER) return;
+  nightTimer = at(next.at, (onTime) => {
+    if (onTime) show(next.title, { body: next.body, tag: 'night-' + next.id, data: { url: next.url } });
+    scheduleNight();
+  });
+}
+
 function scheduleRamadan() {
   clearTimeout(ramadanTimer);
   const settings = getPrayerSettings();
@@ -149,6 +162,7 @@ export function scheduleReminders() {
   scheduleRamadan();
   scheduleAyah();
   scheduleMakruh();
+  scheduleNight();
 }
 
 export function saveReminder(settings) {
@@ -158,6 +172,7 @@ export function saveReminder(settings) {
 
 subscribePrayer(scheduleReminders);
 subscribeEvents(scheduleReminders);
+subscribeNight(scheduleReminders);
 subscribeRamadanAlerts(scheduleReminders);
 i18n.on('languageChanged', scheduleReminders);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleReminders(); });

@@ -31,6 +31,8 @@ const TOOL_GROUPS = [
     ['/tasbeeh', 'beads', 'Tasbeeh'],
     ['/azkaar', 'sun', 'Daily Azkaar'],
     ['/my-duas', 'heart', 'My Duas'],
+    ['/salah', 'check', 'Prayer Tracker'],
+    ['/night', 'bell', 'Night Routine'],
     ['/ramadan', 'moon', 'Ramadan'],
     ['/qaza', 'note', 'Qaza Prayers'],
     ['/zakat', 'pin', 'Zakat'],

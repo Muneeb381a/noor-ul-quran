@@ -32,6 +32,11 @@ export function addDays(state, days, withWitr = false) {
 export function addOne(state, prayer) {
   return save({ ...state, owed: { ...state.owed, [prayer]: state.owed[prayer] + 1 }, start: state.start + 1 });
 }
+// Takes back a prayer that was added by mistake (it was not really owed)
+export function dropOne(state, prayer) {
+  if (state.owed[prayer] < 1) return state;
+  return save({ ...state, owed: { ...state.owed, [prayer]: state.owed[prayer] - 1 }, start: Math.max(0, state.start - 1) });
+}
 export function prayOne(state, prayer) {
   if (state.owed[prayer] < 1) return state;
   return save({ ...state, owed: { ...state.owed, [prayer]: state.owed[prayer] - 1 }, prayed: state.prayed + 1 });
