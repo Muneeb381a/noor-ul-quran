@@ -44,6 +44,8 @@ const StoryPage = lazy(() => import('./pages/stories/StoryPage'));
 const NamesPage = lazy(() => import('./pages/learn/NamesPage'));
 const QazaPage = lazy(() => import('./pages/prayer/QazaPage'));
 const QuizPage = lazy(() => import('./pages/quran/QuizPage'));
+const GuidesHome = lazy(() => import('./pages/learn/GuidesHome'));
+const GuidePage = lazy(() => import('./pages/learn/GuidePage'));
 const SeerahPage = lazy(() => import('./pages/learn/SeerahPage'));
 const MyDuasPage = lazy(() => import('./pages/learn/MyDuasPage'));
 const HifzTestPage = lazy(() => import('./pages/hifz/HifzTestPage'));
@@ -127,6 +129,8 @@ export default function App() {
             <Route path="/names" element={<NamesPage />} />
             <Route path="/qaza" element={<QazaPage />} />
             <Route path="/quiz" element={<QuizPage />} />
+            <Route path="/guides" element={<GuidesHome />} />
+            <Route path="/guides/:id" element={<GuidePage />} />
             <Route path="/seerah" element={<SeerahPage />} />
             <Route path="/my-duas" element={<MyDuasPage />} />
             <Route path="/hifz-test" element={<HifzTestPage />} />

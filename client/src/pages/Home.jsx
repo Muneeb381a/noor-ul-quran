@@ -6,6 +6,7 @@ import AyahOfDay from '../components/AyahOfDay';
 import HadithOfDay from '../components/HadithOfDay';
 import TodayPanel from '../components/TodayPanel';
 import RamadanBanner from '../components/RamadanBanner';
+import SeasonCard from '../components/SeasonCard';
 import ArchShape from '../components/Arch';
 import { Icon } from '../components/ui';
 
@@ -41,6 +42,7 @@ const TOOL_GROUPS = [
     ['/downloads', 'download', 'Offline Recitation'],
     ['/hadith', 'list', 'Hadith'],
     ['/seerah', 'pin', 'Seerah Timeline'],
+    ['/guides', 'note', 'Islamic Guides'],
     ['/quiz', 'learn', 'Quran Quiz'],
     ['/hifz-test', 'target', 'Hifz Test'],
   ] },
@@ -84,6 +86,7 @@ export default function Home() {
       <div className="wrap">
         <div className="section stack">
           <RamadanBanner />
+          <SeasonCard />
           {last && (
             <Link to={`/quran/${last.surah}?ayah=${last.ayah}`} className="card continue">
               <div className="row" style={{ flexWrap: 'nowrap' }}>

@@ -380,6 +380,12 @@ html[dir='rtl'] .timeline { padding: 0 1.4rem 0 0; }
 .tl-when { font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-deep, #8a6a1f); }
 .tl-body { margin-top: .5rem; padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 @media (prefers-reduced-motion: reduce) { .tl-item { animation: none; } }
+.guide-card { border-inline-start: 4px solid var(--tone, var(--gold)); }
+.guide-ar { font-size: 1.5rem; color: var(--tone, var(--teal)); }
+.guide-list { margin: 0; padding-inline-start: 1.2rem; display: grid; gap: .4rem; }
+.guide-dua { padding: .8rem; background: var(--surface-2); border-radius: var(--radius); }
+.guide-variant { padding: .8rem; border: 1px dashed var(--rule); border-radius: var(--radius); }
+.guide-variant summary { cursor: pointer; }
 .tool-groups { display: grid; gap: 1.4rem; }
 .group-label { display: flex; align-items: center; gap: .6rem; font-family: var(--font-body); font-size: .7rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: .8rem; }
 .group-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, var(--rule), transparent); }
