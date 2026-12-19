@@ -781,5 +781,21 @@
   "Times without prayer": "نماز کے ممنوعہ اوقات",
   "Worship": "عبادات",
   "Quran & Knowledge": "قرآن اور علم",
-  "Family & Growth": "گھر اور تربیت"
+  "Family & Growth": "گھر اور تربیت",
+  "Hifz Test": "حفظ کا امتحان",
+  "Hear the ayah before, recite the next one from memory, then check yourself.": "پچھلی آیت دیکھیں، اگلی آیت زبانی پڑھیں، پھر خود جانچیں۔",
+  "From ayah": "آیت سے",
+  "To ayah": "آیت تک",
+  "Your answers in this surah: {{k}} of {{n}} right.": "اس سورت میں آپ کے {{n}} میں سے {{k}} جواب درست رہے۔",
+  "Ayat to revise: {{list}}": "دہرانے کی آیات: {{list}}",
+  "Pick a range with at least two ayat.": "کم از کم دو آیات کی حد چنیں۔",
+  "Start test": "امتحان شروع کریں",
+  "Now recite ayah {{n}} from memory.": "اب آیت {{n}} زبانی پڑھیں۔",
+  "Show the next ayah": "اگلی آیت دکھائیں",
+  "I knew it": "مجھے یاد تھی",
+  "Not yet": "ابھی نہیں",
+  "Your result": "آپ کا نتیجہ",
+  "{{n}} of {{total}} right": "{{total}} میں سے {{n}} درست",
+  "Test again": "دوبارہ امتحان",
+  "Change surah": "سورت بدلیں"
 }

@@ -40,6 +40,7 @@ const TOOL_GROUPS = [
     ['/downloads', 'download', 'Offline Recitation'],
     ['/hadith', 'list', 'Hadith'],
     ['/quiz', 'learn', 'Quran Quiz'],
+    ['/hifz-test', 'target', 'Hifz Test'],
   ] },
   { title: 'Family & Growth', tools: [
     ['/stories', 'book', 'Stories for Children'],
