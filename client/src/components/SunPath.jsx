@@ -60,7 +60,7 @@ function useSmooth(target) {
   return value;
 }
 
-export default function SunPath({ sunrise, sunset, now, tz }) {
+export default function SunPath({ sunrise, sunset, now, tz, windows = [] }) {
   const { t } = useTranslation();
   const progress = (now - sunrise) / (sunset - sunrise);
   const day = progress >= 0 && progress <= 1;
@@ -117,6 +117,12 @@ export default function SunPath({ sunrise, sunset, now, tz }) {
       {/* the part of the arc already travelled */}
       <path d="M22 132C60 20 294 20 332 132" fill="none" stroke="url(#sp-trail)" strokeWidth="2.2" strokeLinecap="round"
         pathLength="1" strokeDasharray={`${Math.max(0.001, p)} 1`} opacity={day ? 0.95 : 0.45} />
+      {/* the three times when voluntary prayer is not allowed, marked on the arc */}
+      {windows.map((w) => {
+        const a = Math.min(1, Math.max(0, (w.start - sunrise) / (sunset - sunrise)));
+        const b = Math.min(1, Math.max(0, (w.end - sunrise) / (sunset - sunrise)));
+        return b > a ? <path key={w.id} className="sp-zone" d="M22 132C60 20 294 20 332 132" fill="none" stroke="#e0705a" strokeWidth="5" strokeLinecap="round" pathLength="1" strokeDasharray={`${b - a} 1`} strokeDashoffset={-a} opacity=".85" /> : null;
+      })}
       <path d="M8 132h338" stroke="#c8a35a" strokeOpacity=".5" />
       <path d="M8 135h338" stroke="#c8a35a" strokeOpacity=".15" />
 

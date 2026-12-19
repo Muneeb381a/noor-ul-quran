@@ -7,6 +7,8 @@ import { PRAYERS, METHODS, timesFor, nextPrayer, savePrayerSettings, currentPosi
 import { remindersSupported, requestReminderPermission } from '../../services/reminder';
 import { isNative } from '../../services/platform';
 import SunPath from '../../components/SunPath';
+import MakruhCard, { MakruhNow } from '../../components/MakruhCard';
+import { makruhWindows } from '../../services/makruh';
 import AzanCard from '../../components/AzanCard';
 import PrayerTuning from '../../components/PrayerTuning';
 import ExactAlarmHint from '../../components/ExactAlarmHint';
@@ -62,11 +64,12 @@ export default function PrayerPage() {
             <strong style={{ fontSize: '1.3rem' }}>{t(next.label)} {t('in {{h}}h {{m}}m', timeLeft(next.time, now))}</strong>
           </div>
         )}
-        {times && <SunPath sunrise={times.sunrise} sunset={times.maghrib} now={now} tz={place.tz} />}
+        {times && <SunPath sunrise={times.sunrise} sunset={times.maghrib} now={now} tz={place.tz} windows={makruhWindows(settings, now)} />}
       </Hero>
 
       <div className="wrap section prayer-layout">
         <div className="stack">
+        {times && <MakruhNow settings={settings} now={now} />}
         {times && (
           <div className="card flush list">
             {PRAYERS.map((p) => (
@@ -129,6 +132,7 @@ export default function PrayerPage() {
           </div>
         </Card>
 
+        {place && <MakruhCard settings={settings} now={now} />}
         {place && <PrayerTuning settings={settings} />}
         {place && remindersSupported() && <AzanCard settings={settings} />}
 

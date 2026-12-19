@@ -761,5 +761,22 @@
   "Morning ayah": "صبح کی آیت",
   "Open the app to read it.": "پڑھنے کے لیے ایپ کھولیں۔",
   "Ayah after Fajr": "فجر کے بعد آیت",
-  "A short ayah with its meaning, ten minutes after the Fajr reminder.": "فجر کی یاد دہانی کے دس منٹ بعد ایک آیت اس کے ترجمے کے ساتھ۔"
+  "A short ayah with its meaning, ten minutes after the Fajr reminder.": "فجر کی یاد دہانی کے دس منٹ بعد ایک آیت اس کے ترجمے کے ساتھ۔",
+  "Zawal": "زوال",
+  "Sunset": "غروبِ آفتاب",
+  "From sunrise until the sun has risen a little.": "سورج نکلنے سے لے کر اس کے ذرا بلند ہونے تک۔",
+  "When the sun is at its highest, until Dhuhr begins.": "جب سورج عین سر پر ہو، ظہر کا وقت شروع ہونے تک۔",
+  "In the last minutes before Maghrib, as the sun sets.": "مغرب سے پہلے کے آخری منٹ، جب سورج ڈوب رہا ہو۔",
+  "Now: {{name}}": "اب: {{name}}",
+  "Voluntary prayer is not allowed until {{time}} ({{m}} min). Dhikr and dua are welcome.": "{{time}} تک نفل نماز جائز نہیں ({{m}} منٹ)۔ ذکر اور دعا کریں۔",
+  "Times when prayer is not allowed": "نماز کے ممنوعہ اوقات",
+  "Voluntary (nafl) prayer is not allowed at these three times. Only prayer is affected: dhikr, dua and Quran recitation are not restricted.": "ان تین اوقات میں نفل نماز جائز نہیں۔ صرف نماز پر پابندی ہے: ذکر، دعا اور تلاوتِ قرآن پر نہیں۔",
+  "Next: {{name}} at {{time}}, in {{h}}h {{m}}m": "اگلا: {{name}} {{time}} پر، {{h}} گھنٹے {{m}} منٹ بعد",
+  "Alert me": "مجھے بتائیں",
+  "A reminder when each of these times begins.": "ان میں سے ہر وقت شروع ہونے پر یاد دہانی۔",
+  "These times are worked out from the sunrise, Dhuhr and Maghrib above, and are approximate. Missed obligatory prayers are not treated like voluntary ones, and the schools differ in details such as Friday at zawal. Please ask a scholar about your own case.": "یہ اوقات اوپر دیے گئے طلوع، ظہر اور مغرب سے حساب کیے گئے ہیں اور تقریبی ہیں۔ قضا فرض نمازوں کا حکم نفل جیسا نہیں، اور جمعہ کے دن زوال جیسی تفصیلات میں مسالک کا فرق ہے۔ اپنے معاملے کے بارے میں کسی عالم سے پوچھ لیں۔",
+  "Prayer not allowed now": "اس وقت نماز جائز نہیں",
+  "{{name}} time has begun": "{{name}} کا وقت شروع ہو گیا",
+  "Voluntary prayer is not allowed until {{time}}.": "{{time}} تک نفل نماز جائز نہیں۔",
+  "Times without prayer": "نماز کے ممنوعہ اوقات"
 }

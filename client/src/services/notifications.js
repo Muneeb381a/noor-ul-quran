@@ -6,6 +6,8 @@ import { dailyDua } from '../utils/dailyDua';
 import { PRAYERS, timesFor } from './prayer';
 import { eventAlerts, eventText } from './events';
 import { ramadanAlerts } from './ramadan';
+import { makruhAlerts, MAKRUH } from './makruh';
+import { formatTime } from '../utils/time';
 import { morningAyahs, ensureAyahTexts, loadTexts, missingCount, morningAyahOn } from './morningAyah';
 import { loadAzanInfo, AZAN_CHANNELS, rawName } from './azan';
 
@@ -62,6 +64,15 @@ function build(prayer, dua, events, azan, ramadan, ayahTexts) {
       add(id, at, 'ayah', title, body, url, { largeBody, summaryText }));
   }
 
+  // when a time with no voluntary prayer begins
+  if (prayer.makruhAlert && prayer.place) {
+    makruhAlerts(prayer, now, DAYS).forEach(({ id, at, window }) => {
+      const label = i18n.t(MAKRUH.find((m) => m.id === window.id).label);
+      add(id, at, 'makruh', i18n.t('{{name}} time has begun', { name: label }),
+        i18n.t('Voluntary prayer is not allowed until {{time}}.', { time: formatTime(window.end, prayer.place.tz) }), '/prayer');
+    });
+  }
+
   if (ramadan?.enabled && prayer.place) {
     ramadanAlerts(prayer, now, DAYS).forEach(({ id, at, kind }) => add(id, at, 'prayer',
       kind === 'sehri' ? i18n.t('Sehri ends in 30 minutes') : i18n.t('Time for iftar'),
@@ -90,6 +101,7 @@ async function sync(prayer, dua, events, ramadan) {
   await LocalNotifications.createChannel({ id: 'prayer', name: i18n.t('Prayer reminders'), importance: 5, visibility: 1, vibration: true });
   await LocalNotifications.createChannel({ id: 'dua', name: i18n.t('Daily dua reminder'), importance: 3, visibility: 1 });
   await LocalNotifications.createChannel({ id: 'ayah', name: i18n.t('Morning ayah'), importance: 3, visibility: 1 });
+  await LocalNotifications.createChannel({ id: 'makruh', name: i18n.t('Times without prayer'), importance: 3, visibility: 1 });
   await LocalNotifications.createChannel({ id: 'events', name: i18n.t('Islamic events'), importance: 3, visibility: 1 });
   const azan = await loadAzanInfo();
   if (azan.azan) {

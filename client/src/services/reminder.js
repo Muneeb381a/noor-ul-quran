@@ -5,6 +5,8 @@ import { isNative } from './platform';
 import { syncNative, requestNativePermission } from './notifications';
 import { getRamadanAlerts, subscribeRamadanAlerts, ramadanAlerts } from './ramadan';
 import { morningAyahs, ensureAyahTexts } from './morningAyah';
+import { makruhAlerts, MAKRUH } from './makruh';
+import { formatTime } from '../utils/time';
 import { playAzan, getAzanState } from './azan';
 import { getEventSettings, subscribeEvents, eventAlerts, eventText } from './events';
 
@@ -17,6 +19,7 @@ let prayerTimer = null;
 let eventTimer = null;
 let ramadanTimer = null;
 let ayahTimer = null;
+let makruhTimer = null;
 const MAX_TIMER = 2 ** 31 - 1;
 
 export const remindersSupported = () => isNative || 'Notification' in window;
@@ -106,6 +109,24 @@ function scheduleAyah() {
   }).catch(() => {});
 }
 
+function scheduleMakruh() {
+  clearTimeout(makruhTimer);
+  const settings = getPrayerSettings();
+  if (!settings.makruhAlert || !allowed() || !settings.place) return;
+  const next = makruhAlerts(settings, new Date(), 2)[0];
+  if (!next || next.at - Date.now() > MAX_TIMER) return;
+  makruhTimer = at(next.at, (onTime) => {
+    if (onTime) {
+      const label = i18n.t(MAKRUH.find((m) => m.id === next.window.id).label);
+      show(i18n.t('{{name}} time has begun', { name: label }), {
+        body: i18n.t('Voluntary prayer is not allowed until {{time}}.', { time: formatTime(next.window.end, settings.place.tz) }),
+        tag: 'makruh', data: { url: '/prayer' },
+      });
+    }
+    scheduleMakruh();
+  });
+}
+
 function scheduleRamadan() {
   clearTimeout(ramadanTimer);
   const settings = getPrayerSettings();
@@ -127,6 +148,7 @@ export function scheduleReminders() {
   scheduleEvent();
   scheduleRamadan();
   scheduleAyah();
+  scheduleMakruh();
 }
 
 export function saveReminder(settings) {

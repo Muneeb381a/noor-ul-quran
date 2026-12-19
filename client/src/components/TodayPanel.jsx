@@ -6,6 +6,7 @@ import { formatTime, timeLeft } from '../utils/time';
 import { atNoon, toHijri, hijriLabel, hijriOffset } from '../utils/hijri';
 import { useLang } from '../context/LanguageContext';
 import ArchShape from './Arch';
+import { currentMakruh } from '../services/makruh';
 
 // Today at a glance: Hijri date, next prayer and the five times
 export default function TodayPanel() {
@@ -16,6 +17,7 @@ export default function TodayPanel() {
   const { place } = settings;
   const times = place && timesFor(settings, now);
   const next = place && nextPrayer(settings, now);
+  const makruh = place && currentMakruh(settings, now);
 
   return (
     <section className="arch today">
@@ -38,6 +40,7 @@ export default function TodayPanel() {
             </>
           )}
         </Link>
+        {makruh && <p className="badge makruh-badge" role="status">{t('Prayer not allowed now')}</p>}
         {times && (
           <div className="times">
             {PRAYERS.filter((p) => !p.notPrayer).map((p) => (

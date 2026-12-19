@@ -545,3 +545,23 @@ input[type='range'] { width: 100%; accent-color: var(--primary); }
 @media (prefers-reduced-motion: reduce) {
   .sun-path * { animation: none !important; }
 }
+
+/* Times when prayer is not allowed */
+.makruh-live { display: flex; flex-direction: column; gap: .2rem; border-color: #e0705a; background: rgba(224, 112, 90, .12); }
+.makruh-list { display: flex; flex-direction: column; gap: .4rem; }
+.makruh-row { display: flex; align-items: center; gap: .7rem; padding: .6rem .75rem; border: 1px solid var(--border); border-radius: var(--radius); }
+.makruh-row.active { border-color: #e0705a; background: rgba(224, 112, 90, .12); box-shadow: 0 0 0 2px rgba(224, 112, 90, .18); }
+.makruh-row.past { opacity: .6; }
+.makruh-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; background: #e0705a; }
+.makruh-dot.sunrise { background: #f0a35e; }
+.makruh-dot.zawal { background: #e0705a; }
+.makruh-dot.sunset { background: #c0587e; }
+.makruh-time { font-weight: 700; font-size: .85rem; white-space: nowrap; }
+.makruh-badge { display: inline-block; margin-top: .6rem; background: rgba(224, 112, 90, .2); color: #b8402c; border: 1px solid #e0705a; }
+[data-theme=dark] .makruh-badge { color: #f4a392; }
+.sun-path .sp-zone { filter: drop-shadow(0 0 3px rgba(224, 112, 90, .6)); }
+@media (max-width: 520px) {
+  .makruh-row { display: grid; grid-template-columns: auto 1fr; align-items: start; column-gap: .7rem; row-gap: .15rem; }
+  .makruh-dot { margin-top: .35rem; }
+  .makruh-time { grid-column: 2; }
+}
