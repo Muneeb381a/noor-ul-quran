@@ -22,25 +22,31 @@ const MODULES = [
 // Al-Fatiha's first ayah, as the reader shows it
 const BISMILLAH = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 
-const TOOLS = [
-  ['/prayer', 'clock', 'Prayer Times'],
-  ['/qibla', 'compass', 'Qibla'],
-  ['/calendar', 'calendar', 'Calendar'],
-  ['/tasbeeh', 'beads', 'Tasbeeh'],
-  ['/azkaar', 'sun', 'Daily Azkaar'],
-  ['/hadith', 'list', 'Hadith'],
-  ['/ramadan', 'moon', 'Ramadan'],
-  ['/stories', 'book', 'Stories for Children'],
-  ['/names', 'star', '99 Names of Allah'],
-  ['/qaza', 'clock', 'Qaza Prayers'],
-  ['/quiz', 'target', 'Quran Quiz'],
-  ['/downloads', 'download', 'Offline Recitation'],
-  ['/challenges', 'flame', 'Challenges'],
-  ['/backup', 'download', 'Backup & sync'],
-  ['/quran/khatam', 'target', 'Khatam planner'],
-  ['/zakat', 'star', 'Zakat'],
-  ['/quran/search', 'search', 'Search'],
-  ['/quran/bookmarks', 'bookmark', 'Bookmarks'],
+const TOOL_GROUPS = [
+  { title: 'Worship', tools: [
+    ['/prayer', 'clock', 'Prayer Times'],
+    ['/qibla', 'compass', 'Qibla'],
+    ['/calendar', 'calendar', 'Calendar'],
+    ['/tasbeeh', 'beads', 'Tasbeeh'],
+    ['/azkaar', 'sun', 'Daily Azkaar'],
+    ['/ramadan', 'moon', 'Ramadan'],
+    ['/qaza', 'note', 'Qaza Prayers'],
+    ['/zakat', 'heart', 'Zakat'],
+  ] },
+  { title: 'Quran & Knowledge', tools: [
+    ['/quran/search', 'search', 'Search'],
+    ['/quran/bookmarks', 'bookmark', 'Bookmarks'],
+    ['/quran/khatam', 'target', 'Khatam planner'],
+    ['/downloads', 'download', 'Offline Recitation'],
+    ['/hadith', 'list', 'Hadith'],
+    ['/quiz', 'learn', 'Quran Quiz'],
+  ] },
+  { title: 'Family & Growth', tools: [
+    ['/stories', 'book', 'Stories for Children'],
+    ['/names', 'star', '99 Names of Allah'],
+    ['/challenges', 'flame', 'Challenges'],
+    ['/backup', 'share', 'Backup & sync'],
+  ] },
 ];
 
 const STEPS = [
@@ -88,9 +94,16 @@ export default function Home() {
               </div>
             </Link>
           )}
-          <nav className="tools" aria-label={t('Tools')}>
-            {TOOLS.map(([to, icon, label]) => (
-              <Link key={to} to={to}><span><Icon name={icon} size={26} /></span>{t(label)}</Link>
+          <nav className="tool-groups" aria-label={t('Tools')}>
+            {TOOL_GROUPS.map((g) => (
+              <section key={g.title} className="tool-group">
+                <h2 className="group-label">{t(g.title)}</h2>
+                <div className="tools">
+                  {g.tools.map(([to, icon, label], i) => (
+                    <Link key={to} to={to} style={{ '--i': i }}><span><Icon name={icon} size={26} /></span>{t(label)}</Link>
+                  ))}
+                </div>
+              </section>
             ))}
           </nav>
         </div>
