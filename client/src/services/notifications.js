@@ -10,9 +10,10 @@ import { makruhAlerts, MAKRUH } from './makruh';
 import { formatTime } from '../utils/time';
 import { morningAyahs, ensureAyahTexts, loadTexts, missingCount, morningAyahOn } from './morningAyah';
 import { getNight, nightAlerts } from './night';
-import { loadAzanInfo, AZAN_CHANNELS, rawName } from './azan';
+import { loadAzanInfo, AZAN_CHANNELS, rawName, azanOn } from './azan';
 
 const DAYS = 30;
+const TEST_ID = 3998;
 let queue = Promise.resolve();
 
 export const requestNativePermission = async () => (await LocalNotifications.requestPermissions()).display === 'granted';
@@ -20,6 +21,25 @@ export const requestNativePermission = async () => (await LocalNotifications.req
 // Android 12+ delays alarms by several minutes unless the user allows exact ones
 export const exactAlarmsAllowed = async () => (await LocalNotifications.checkExactNotificationSetting()).exact_alarm === 'granted';
 export const openExactAlarmSetting = () => LocalNotifications.changeExactNotificationSetting();
+
+export const notificationsAllowed = async () => (await LocalNotifications.checkPermissions()).display === 'granted';
+
+// A notification in a few seconds, to check sound, volume and Do Not Disturb on this phone. kind: 'azan' or 'plain'.
+export async function sendTestNotification(kind = 'azan') {
+  if (!(await requestNativePermission())) return false;
+  const info = await loadAzanInfo();
+  let channelId = 'prayer';
+  await LocalNotifications.createChannel({ id: 'prayer', name: i18n.t('Prayer reminders'), importance: 5, visibility: 1, vibration: true });
+  if (kind === 'azan' && info.azan) {
+    await LocalNotifications.createChannel({ id: AZAN_CHANNELS.azan, name: i18n.t('Prayer azan'), importance: 5, visibility: 1, vibration: true, sound: rawName(info.azan) });
+    channelId = AZAN_CHANNELS.azan;
+  }
+  await LocalNotifications.schedule({ notifications: [{
+    id: TEST_ID, title: i18n.t('Test: Time for {{prayer}}', { prayer: i18n.t('Dhuhr') }), body: i18n.t('If you can hear the azan, your reminders will work.'),
+    channelId, schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true }, extra: { url: '/prayer' },
+  }] });
+  return channelId === AZAN_CHANNELS.azan;
+}
 
 export const onNotificationOpened = (open) =>
   LocalNotifications.addListener('localNotificationActionPerformed', ({ notification }) => {
@@ -34,7 +54,7 @@ function build(prayer, dua, events, azan, ramadan, ayahTexts) {
   };
   // the azan plays only when its file is installed; otherwise the plain prayer channel is used
   const channelFor = (id) => {
-    if (!prayer.azan?.[id] || !azan?.azan) return 'prayer';
+    if (!azanOn(prayer, id) || !azan?.azan) return 'prayer';
     return id === 'fajr' && azan.fajr ? AZAN_CHANNELS.fajr : AZAN_CHANNELS.azan;
   };
 
@@ -99,7 +119,9 @@ async function sync(prayer, dua, events, ramadan) {
   // what is saved so far; the rest is fetched after the reminders are queued, so a slow connection never delays them
   const ayahTexts = prayer.notify && prayer.place && morningAyahOn(prayer) ? loadTexts() : null;
   const { notifications: pending } = await LocalNotifications.getPending();
-  if (pending.length) await LocalNotifications.cancel({ notifications: pending.map(({ id }) => ({ id })) });
+  // the test notification (3998) is not part of the schedule and must survive a refill
+  const old = pending.filter(({ id }) => id !== TEST_ID);
+  if (old.length) await LocalNotifications.cancel({ notifications: old.map(({ id }) => ({ id })) });
   if ((await LocalNotifications.checkPermissions()).display !== 'granted') return;
 
   await LocalNotifications.createChannel({ id: 'prayer', name: i18n.t('Prayer reminders'), importance: 5, visibility: 1, vibration: true });

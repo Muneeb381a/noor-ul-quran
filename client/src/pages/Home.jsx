@@ -7,6 +7,7 @@ import HadithOfDay from '../components/HadithOfDay';
 import TodayPanel from '../components/TodayPanel';
 import RamadanBanner from '../components/RamadanBanner';
 import SeasonCard from '../components/SeasonCard';
+import ReminderPrompt from '../components/ReminderPrompt';
 import ArchShape from '../components/Arch';
 import { Icon } from '../components/ui';
 
@@ -88,6 +89,7 @@ export default function Home() {
       <div className="wrap">
         <div className="section stack">
           <RamadanBanner />
+          <ReminderPrompt />
           <SeasonCard />
           {last && (
             <Link to={`/quran/${last.surah}?ayah=${last.ayah}`} className="card continue">

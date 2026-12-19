@@ -7,7 +7,7 @@ import { getRamadanAlerts, subscribeRamadanAlerts, ramadanAlerts } from './ramad
 import { morningAyahs, ensureAyahTexts } from './morningAyah';
 import { makruhAlerts, MAKRUH } from './makruh';
 import { formatTime } from '../utils/time';
-import { playAzan, getAzanState } from './azan';
+import { playAzan, getAzanState, azanOn } from './azan';
 import { getNight, nightAlerts, subscribeNight } from './night';
 import { getEventSettings, subscribeEvents, eventAlerts, eventText } from './events';
 
@@ -78,7 +78,7 @@ function schedulePrayer() {
     if (onTime) {
       show(i18n.t('Time for {{prayer}}', { prayer: i18n.t(next.label) }), { tag: 'prayer', renotify: true, data: { url: '/prayer' } });
       // a browser may refuse sound the user has not asked for; the notification still shows
-      if (settings.azan?.[next.id] && getAzanState().info?.azan) playAzan(next.id === 'fajr' ? 'fajr' : 'azan');
+      if (azanOn(settings, next.id) && getAzanState().info?.azan) playAzan(next.id === 'fajr' ? 'fajr' : 'azan');
     }
     schedulePrayer();
   });

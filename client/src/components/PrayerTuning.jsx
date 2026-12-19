@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { PRAYERS, savePrayerSettings } from '../services/prayer';
 import { useSyncExternalStore } from 'react';
-import { getAzanState, subscribeAzan } from '../services/azan';
+import { getAzanState, subscribeAzan, azanOn } from '../services/azan';
 import { Card, Icon } from './ui';
 
 const LIMIT = 30;
@@ -39,10 +39,10 @@ export default function PrayerTuning({ settings }) {
                         onChange={(e) => change('jamaat', p.id, e.target.value)} />
                     </label>
                     <span className="tuning-actions">
-                      <button type="button" className={`icon-btn${settings.azan?.[p.id] ? ' on' : ''}`} disabled={!hasAzan}
-                        aria-pressed={!!settings.azan?.[p.id]} aria-label={`${t(p.label)} ${t('azan sound')}`}
+                      <button type="button" className={`icon-btn${azanOn(settings, p.id) ? ' on' : ''}`} disabled={!hasAzan}
+                        aria-pressed={azanOn(settings, p.id)} aria-label={`${t(p.label)} ${t('azan sound')}`}
                         title={hasAzan ? t('Play azan') : t('Azan audio is not installed yet')}
-                        onClick={() => change('azan', p.id, !settings.azan?.[p.id])}>
+                        onClick={() => change('azan', p.id, !azanOn(settings, p.id))}>
                         <Icon name="volume" size={18} />
                       </button>
                       <button type="button" className={`icon-btn${settings.mute?.[p.id] ? '' : ' on'}`}

@@ -6,10 +6,12 @@ import { usePrayerSettings, useNow } from '../../hooks/usePrayer';
 import { PRAYERS, METHODS, timesFor, nextPrayer, savePrayerSettings, currentPosition } from '../../services/prayer';
 import { remindersSupported, requestReminderPermission } from '../../services/reminder';
 import { isNative } from '../../services/platform';
+import { exactAlarmsAllowed, openExactAlarmSetting } from '../../services/notifications';
 import PrayerHero from '../../components/PrayerHero';
 import MakruhCard, { MakruhNow } from '../../components/MakruhCard';
 import { makruhWindows } from '../../services/makruh';
 import AzanCard from '../../components/AzanCard';
+import AlarmCheck from '../../components/AlarmCheck';
 import PrayerTuning from '../../components/PrayerTuning';
 import ExactAlarmHint from '../../components/ExactAlarmHint';
 import { CITIES } from '../../data/cities';
@@ -53,6 +55,11 @@ export default function PrayerPage() {
       return toast.error(t('Notifications are blocked. Allow them in your settings.'));
     }
     savePrayerSettings({ notify: !settings.notify });
+    // Android 12+ delays reminders by minutes unless exact alarms are allowed, so ask right away
+    if (!settings.notify && isNative && !(await exactAlarmsAllowed())) {
+      toast(t('Allow “exact time” on the next screen so the azan comes on time.'), { duration: 6000 });
+      openExactAlarmSetting();
+    }
   };
 
   return (
@@ -131,6 +138,7 @@ export default function PrayerPage() {
         {place && <MakruhCard settings={settings} now={now} />}
         {place && <PrayerTuning settings={settings} />}
         {place && remindersSupported() && <AzanCard settings={settings} />}
+        {place && <AlarmCheck />}
 
         {remindersSupported() && place && (
           <Card>

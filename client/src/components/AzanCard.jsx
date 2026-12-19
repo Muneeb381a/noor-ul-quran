@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { getAzanState, subscribeAzan, playAzan, stopAzan } from '../services/azan';
+import { getAzanState, subscribeAzan, playAzan, stopAzan, azanOn } from '../services/azan';
 import { savePrayerSettings, PRAYERS } from '../services/prayer';
 import { Card, Icon } from './ui';
 
@@ -10,7 +10,7 @@ export default function AzanCard({ settings }) {
   const { t } = useTranslation();
   const { info, playing } = useSyncExternalStore(subscribeAzan, getAzanState);
   const prayers = PRAYERS.filter((p) => !p.notPrayer);
-  const allOn = prayers.every((p) => settings.azan?.[p.id]);
+  const allOn = prayers.every((p) => azanOn(settings, p.id));
 
   const preview = async (kind) => {
     if (playing === kind) return stopAzan();

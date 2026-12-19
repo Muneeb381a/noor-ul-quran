@@ -44,6 +44,8 @@ export async function playAzan(kind = 'azan') {
   }
 }
 
+export const azanOn = (settings, id) => settings.azan?.[id] !== false;
+
 // Android channels keep their sound for good, so each sound gets its own channel
 export const AZAN_CHANNELS = { azan: 'prayer-azan', fajr: 'prayer-azan-fajr' };
 export const rawName = (file) => file.replace(/^azan-fajr/, 'azan_fajr');
