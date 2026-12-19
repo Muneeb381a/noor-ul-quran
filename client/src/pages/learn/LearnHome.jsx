@@ -11,6 +11,8 @@ const MODULES = [
     desc: 'Duas from the Quran and Sunnah with transliteration, translation and audio.' },
   { path: '/learn/namaz', arabic: 'كيفية الصلاة', title: 'Namaz Guide', tag: 'Essential', badge: '5 prayers', tone: '#0284c7',
     desc: 'Wudu and prayer method, step by step.' },
+  { path: '/seerah', arabic: 'السيرة النبوية', title: 'Life of the Prophet ﷺ', tag: 'Seerah', badge: '19 events', tone: '#b45309',
+    desc: 'A timeline of the main events, from his birth to his passing.' },
   { path: '/learn/janaza', arabic: 'صلاة الجنازة', title: 'Namaz-e-Janaza', tag: 'Fardh Kifayah', badge: '4 takbeers', tone: '#64748b',
     desc: 'The funeral prayer, duas for the deceased and burial duas.' },
 ];

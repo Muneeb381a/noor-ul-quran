@@ -40,6 +40,7 @@ const TOOL_GROUPS = [
     ['/quran/khatam', 'target', 'Khatam planner'],
     ['/downloads', 'download', 'Offline Recitation'],
     ['/hadith', 'list', 'Hadith'],
+    ['/seerah', 'pin', 'Seerah Timeline'],
     ['/quiz', 'learn', 'Quran Quiz'],
     ['/hifz-test', 'target', 'Hifz Test'],
   ] },
