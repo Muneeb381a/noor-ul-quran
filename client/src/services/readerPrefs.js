@@ -4,7 +4,7 @@ const PREFS_KEY = 'nq_reader_prefs';
 
 export const SIZE_RANGE = { min: 22, max: 52, step: 2 };
 export const LINE_HEIGHTS = { compact: 2, normal: 2.5, relaxed: 3.1 };
-export const DEFAULTS = { size: 28, lineHeight: 'normal', lang: 'both', transSize: 'm' };
+export const DEFAULTS = { size: 36, lineHeight: 'normal', lang: 'both', transSize: 'm' };
 
 const listeners = new Set();
 let cache = null;

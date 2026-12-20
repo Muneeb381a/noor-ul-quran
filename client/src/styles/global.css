@@ -88,7 +88,7 @@ html[lang='ur'] * { letter-spacing: 0 !important; }
 .ur { font-family: var(--font-urdu); direction: rtl; line-height: 2.3; text-align: right; }
 .en { font-family: var(--font-body); direction: ltr; line-height: 1.7; text-align: left; }
 .ar { font-family: var(--font-arabic); direction: rtl; line-height: 2.1; }
-.quran { font-family: var(--font-quran); direction: rtl; line-height: 2.5; font-kerning: normal; font-feature-settings: "liga" 1, "calt" 1, "mark" 1, "mkmk" 1; text-rendering: optimizeLegibility; letter-spacing: 0; word-spacing: .05em; }
+.quran { font-family: var(--font-quran); direction: rtl; line-height: 2.5; font-kerning: normal; font-feature-settings: "liga" 1, "calt" 1, "mark" 1, "mkmk" 1; text-rendering: optimizeLegibility; letter-spacing: 0; word-spacing: .08em; -webkit-text-stroke: .35px currentColor; }
 .center { text-align: center; }
 .muted { color: var(--muted); }
 .small { font-size: .82rem; }
