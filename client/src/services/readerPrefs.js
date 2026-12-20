@@ -4,7 +4,7 @@ const PREFS_KEY = 'nq_reader_prefs';
 
 export const SIZE_RANGE = { min: 22, max: 52, step: 2 };
 export const LINE_HEIGHTS = { compact: 2, normal: 2.5, relaxed: 3.1 };
-export const DEFAULTS = { size: 36, lineHeight: 'normal', lang: 'both', transSize: 'm' };
+export const DEFAULTS = { size: 36, lineHeight: 'normal', lang: 'both', transSize: 'm', tajweed: false };
 
 const listeners = new Set();
 let cache = null;
@@ -17,6 +17,7 @@ function read() {
   if (!(prefs.lineHeight in LINE_HEIGHTS)) prefs.lineHeight = DEFAULTS.lineHeight;
   if (!['both', 'en', 'ur'].includes(prefs.lang)) prefs.lang = DEFAULTS.lang;
   if (!['m', 'l', 'xl'].includes(prefs.transSize)) prefs.transSize = DEFAULTS.transSize;
+  prefs.tajweed = prefs.tajweed === true;
   return prefs;
 }
 

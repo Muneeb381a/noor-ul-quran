@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useSyncExternalStore } from 'react';
 import { useParams, useSearchParams, Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useSurah, useSurahs } from '../../hooks/useQuran';
+import { useSurah, useSurahs, useTajweed } from '../../hooks/useQuran';
 import { useAudio } from '../../hooks/useAudio';
 import { stripBismillah, toArabicDigits } from '../../utils/quranHelpers';
 import { getBookmarks, subscribeBookmarks, isBookmarked, toggleBookmark } from '../../services/bookmarks';
@@ -14,6 +14,7 @@ import { shareAyah } from '../../utils/shareAyah';
 import { useLang } from '../../context/LanguageContext';
 import toast from 'react-hot-toast';
 import AudioProgress from '../../components/quran/AudioProgress';
+import TajweedLegend from '../../components/quran/TajweedLegend';
 import ReaderSettings from '../../components/quran/ReaderSettings';
 import { getReaderPrefs, subscribeReaderPrefs, LINE_HEIGHTS } from '../../services/readerPrefs';
 import { Icon, Translations, Empty } from '../../components/ui';
@@ -39,6 +40,7 @@ function SurahReader({ num }) {
   const [showTrans, setShowTrans] = useState(() => localStorage.getItem('nq_reader_trans') !== 'off');
   const prefs = useSyncExternalStore(subscribeReaderPrefs, getReaderPrefs);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const tajweed = useTajweed(num, prefs.tajweed);
 
   const ayahRefs = useRef({});
   const [resumeAyah] = useState(() => savedAyah(num));
@@ -170,6 +172,9 @@ function SurahReader({ num }) {
           <p className="quran bismillah" lang="ar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>
         )}
 
+        {prefs.tajweed && <TajweedLegend />}
+        {prefs.tajweed && tajweed.isError && <p className="small muted center">{t('The colours could not be loaded. Check your connection.')}</p>}
+
         <div className="list">
           {ayahs.map((ayah, i) => {
             const n = ayah.numberInSurah;
@@ -177,8 +182,10 @@ function SurahReader({ num }) {
             return (
               <article key={ayah.number} ref={(el) => { ayahRefs.current[n] = el; }} data-ayah={n}
                 className={`ayah${playing ? ' playing' : resumeFlash === n ? ' flash' : ''}`}>
-                <p className="quran" lang="ar" style={{ fontSize: prefs.size }}>
-                  {n === 1 ? stripBismillah(ayah.text, num) : ayah.text} <span className="ayah-end">﴿{toArabicDigits(n)}﴾</span>
+                <p className={`quran${prefs.tajweed && tajweed.data?.[n] ? ' tajweed' : ''}`} lang="ar" style={{ fontSize: prefs.size }}>
+                  {prefs.tajweed && tajweed.data?.[n]
+                    ? <span dangerouslySetInnerHTML={{ __html: tajweed.data[n] }} />
+                    : (n === 1 ? stripBismillah(ayah.text, num) : ayah.text)} <span className="ayah-end">﴿{toArabicDigits(n)}﴾</span>
                 </p>
                 {showTrans && <Translations en={prefs.lang !== 'ur' ? enAyahs[i]?.text : null} ur={prefs.lang !== 'en' ? urAyahs[i]?.text : null} />}
                 <div className="ayah-tools">

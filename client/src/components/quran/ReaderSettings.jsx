@@ -31,6 +31,13 @@ export default function ReaderSettings({ onClose }) {
         </div>
 
         <div className="field">
+          <span>{t('Tajweed colours')}</span>
+          <Chips value={prefs.tajweed ? 'on' : 'off'} onChange={(v) => saveReaderPrefs({ tajweed: v === 'on' })} items={[
+            { id: 'off', label: t('Off') }, { id: 'on', label: t('On') },
+          ]} />
+        </div>
+
+        <div className="field">
           <span>{t('Translation language')}</span>
           <Chips value={prefs.lang} onChange={(lang) => saveReaderPrefs({ lang })} items={[
             { id: 'both', label: t('Urdu and English') }, { id: 'ur', label: t('Urdu only') }, { id: 'en', label: t('English only') },

@@ -2,9 +2,9 @@
 // Entries are stored under the same URLs the reader requests, so the service worker serves them.
 const BASE = 'https://api.alquran.cloud/v1';
 export const QURAN_CACHE = 'nq-quran';
-const FLAG = 'nq_offline_quran';
+const FLAG = 'nq_offline_quran2'; // 2: the reader moved to the Tanzil text, so older saved copies need a fresh download
 const EDITIONS = [
-  { edition: 'quran-uthmani-quran-academy', suffix: '' }, // what /surah/{n} returns
+  { edition: 'quran-uthmani', suffix: '/quran-uthmani' }, // the Tanzil text the reader asks for
   { edition: 'en.sahih', suffix: '/en.sahih' },
   { edition: 'ur.jalandhry', suffix: '/ur.jalandhry' },
 ];
