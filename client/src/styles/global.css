@@ -88,7 +88,7 @@ html[lang='ur'] * { letter-spacing: 0 !important; }
 .ur { font-family: var(--font-urdu); direction: rtl; line-height: 2.3; text-align: right; }
 .en { font-family: var(--font-body); direction: ltr; line-height: 1.7; text-align: left; }
 .ar { font-family: var(--font-arabic); direction: rtl; line-height: 2.1; }
-.quran { font-family: var(--font-quran); direction: rtl; line-height: 2.5; }
+.quran { font-family: var(--font-quran); direction: rtl; line-height: 2.5; font-kerning: normal; font-feature-settings: "liga" 1, "calt" 1, "mark" 1, "mkmk" 1; text-rendering: optimizeLegibility; letter-spacing: 0; word-spacing: .05em; }
 .center { text-align: center; }
 .muted { color: var(--muted); }
 .small { font-size: .82rem; }
@@ -260,7 +260,7 @@ th { font-size: .74rem; color: var(--muted); }
 .ayah { padding: 1.4rem .25rem 1rem; border-inline-start: 3px solid transparent; scroll-margin: 140px; }
 .ayah.playing { border-inline-start-color: var(--primary); background: var(--primary-soft); }
 .ayah.flash { border-inline-start-color: var(--gold); background: var(--accent-soft); }
-.ayah > .quran { line-height: var(--reader-lh, 2.5); text-align: justify; margin-bottom: .5rem; padding-inline: .5rem; }
+.ayah > .quran { line-height: var(--reader-lh, 2.5); text-align: right; margin-bottom: .5rem; padding-inline: .5rem; }
 .ayah-end { color: var(--accent); font-size: .75em; white-space: nowrap; }
 .ayah-tools { display: flex; align-items: center; gap: .2rem; margin-top: .8rem; }
 .ayah-tools .medal { width: 38px; height: 38px; font-size: .72rem; margin-inline-end: auto; }
@@ -585,7 +585,7 @@ button.day { cursor: pointer; background: none; font-family: inherit; }
 /* Hadith */
 .hadith { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem 1.2rem; display: grid; gap: .7rem; scroll-margin: 140px; }
 .hadith.flash { border-color: var(--gold); background: var(--accent-soft); }
-.hadith-ar { font-size: 1.45rem; line-height: 2.3; text-align: justify; }
+.hadith-ar { font-size: 1.45rem; line-height: 2.3; text-align: right; }
 .hadith-ar.clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .hadith > .chip { justify-self: start; }
 .hadith-day { display: grid; gap: .5rem; text-align: start; }
