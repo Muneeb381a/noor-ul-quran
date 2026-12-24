@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useSurahs } from '../../hooks/useQuran';
 import { JUZ_STARTS } from '../../data/reference';
-import { toArabicDigits } from '../../utils/quranHelpers';
+import { toArabicDigits, PAGE_COUNT } from '../../utils/quranHelpers';
 import OfflineCard from '../../components/quran/OfflineCard';
 import { SURAH_NAMES } from '../../data/surahs';
 import { Hero, Chips, Search, Empty, Icon } from '../../components/ui';
@@ -17,7 +17,12 @@ function juzOfSurah(n) {
   return juz;
 }
 
+// First page of a juz in the Madinah mushaf: juz 1 starts on page 1, the others every 20 pages from page 22
+const juzPage = (n) => (n === 1 ? 1 : 2 + 20 * (n - 1));
+
 export default function QuranHome() {
+  const navigate = useNavigate();
+  const [pageNo, setPageNo] = useState('');
   const { data: surahs, isLoading, isError, refetch } = useSurahs();
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
@@ -25,7 +30,7 @@ export default function QuranHome() {
 
   const q = search.trim().toLowerCase();
   const filtered = surahs?.filter((s) =>
-    (filter === 'all' || filter === 'juz' || s.revelationType === filter) &&
+    (filter === 'all' || filter === 'juz' || filter === 'page' || s.revelationType === filter) &&
     (!q || s.englishName.toLowerCase().includes(q) || s.name.includes(q) || String(s.number) === q)
   ) ?? [];
 
@@ -45,6 +50,7 @@ export default function QuranHome() {
             { id: 'Meccan', label: t('Makki') },
             { id: 'Medinan', label: t('Madani') },
             { id: 'juz', label: t('Juz') },
+            { id: 'page', label: t('Pages') },
           ]} />
         </div>
       </div>
@@ -71,7 +77,26 @@ export default function QuranHome() {
           </div>
         )}
 
-        <div className="grid" dir="ltr" hidden={filter === 'juz'}>
+        {filter === 'page' && (
+          <div className="stack">
+            <form className="card row" dir="ltr" onSubmit={(e) => { e.preventDefault(); const n = Number(pageNo); if (Number.isInteger(n) && n >= 1 && n <= PAGE_COUNT) navigate(`/quran/page/${n}`); }}>
+              <input className="input" type="number" min="1" max={PAGE_COUNT} inputMode="numeric" value={pageNo}
+                onChange={(e) => setPageNo(e.target.value)} placeholder={t('Page 1 to {{c}}', { c: PAGE_COUNT })} aria-label={t('Go to page')} />
+              <button type="submit" className="btn primary">{t('Open')}</button>
+            </form>
+            <p className="small muted">{t('Read the Quran as in the printed Madinah mushaf, 604 pages. Tap an ayah to listen or bookmark it.')}</p>
+            <div className="grid small-cells" dir="ltr">
+              {JUZ_STARTS.map((_, i) => (
+                <Link key={i} to={`/quran/page/${juzPage(i + 1)}`} className="card" style={{ padding: '.85rem' }}>
+                  <strong>{t('Juz')} {i + 1}</strong>
+                  <div className="small muted">{t('Page')} {juzPage(i + 1)}</div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="grid" dir="ltr" hidden={filter === 'juz' || filter === 'page'}>
           {filtered.map((s) => (
             <Link key={s.number} to={`/quran/${s.number}`} className="card" style={{ padding: '.85rem' }}>
               <div className="row" style={{ flexWrap: 'nowrap' }}>
@@ -86,7 +111,7 @@ export default function QuranHome() {
           ))}
         </div>
 
-        {surahs && filter !== 'juz' && filtered.length === 0 && (
+        {surahs && filter !== 'juz' && filter !== 'page' && filtered.length === 0 && (
           <Empty title={t('No surah found')}>
             <button type="button" className="btn" onClick={() => { setSearch(''); setFilter('all'); }}>{t('Clear search')}</button>
           </Empty>

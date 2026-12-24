@@ -721,3 +721,20 @@ a.card:hover { transform: translateY(-2px); border-color: var(--gold); }
 .tj-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; margin-top: .3rem; background: currentColor; }
 
 .range-row { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+
+/* Reading mode: a page of the mushaf */
+.page-head { position: sticky; top: var(--bar, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--rule); padding-block: .6rem; }
+.page-head .jump { width: 84px; }
+.page-head .jump input { min-height: 40px; padding-inline: .5rem; text-align: center; }
+.mushaf-wrap { padding-block: 1rem 7rem; max-width: 760px; }
+.mushaf { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 1.2rem .9rem 1.4rem; box-shadow: 0 1px 0 var(--border), 0 18px 40px -26px rgba(11, 31, 51, .45); outline: 3px double color-mix(in srgb, var(--gold) 45%, transparent); outline-offset: -9px; }
+.mushaf-text { text-align: justify; text-align-last: center; line-height: 2.7; margin: .3rem 0 .6rem; }
+.mv { cursor: pointer; border-radius: 8px; transition: background .15s; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.mv:hover { background: var(--accent-soft); }
+.mv.picked { background: var(--accent-soft); box-shadow: 0 0 0 2px var(--gold) inset; }
+.mv.playing { background: var(--primary-soft); }
+.page-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.2rem; }
+.page-bar { position: fixed; z-index: 30; inset-inline: .75rem; bottom: calc(var(--tabs) + .6rem); display: flex; align-items: center; gap: .5rem; padding: .55rem .8rem; border-radius: 22px; background: var(--night); color: #f7f0df; border: 1px solid rgba(200, 163, 90, .35); box-shadow: 0 16px 34px -12px rgba(5, 15, 25, .65); max-width: 720px; margin-inline: auto; }
+.page-bar .icon-btn { color: var(--gold-light); }
+.page-bar .icon-btn.on { background: var(--night-2); }
+.page-bar .btn { min-height: 40px; }

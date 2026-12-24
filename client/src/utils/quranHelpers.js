@@ -1,4 +1,5 @@
 export const SURAH_COUNT = 114;
+export const PAGE_COUNT = 604; // pages of the Madinah mushaf
 
 export function formatSurahAyah(surah, ayah) {
   return `${surah}:${ayah}`;

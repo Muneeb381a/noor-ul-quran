@@ -973,5 +973,18 @@
   "Once": "ایک بار",
   "{{n}} times": "{{n}} بار",
   "Repeat ayah {{n}}": "آیت {{n}} دہرائیں",
-  "Ayah {{n}} · round {{r}} of {{R}}": "آیت {{n}} · دور {{r}} از {{R}}"
+  "Ayah {{n}} · round {{r}} of {{R}}": "آیت {{n}} · دور {{r}} از {{R}}",
+  "Pages": "صفحات",
+  "Page": "صفحہ",
+  "Page {{n}} of {{c}}": "صفحہ {{n}} از {{c}}",
+  "Go to page": "صفحے پر جائیں",
+  "Previous page": "پچھلا صفحہ",
+  "Next page": "اگلا صفحہ",
+  "Tap an ayah": "کسی آیت پر ٹیپ کریں",
+  "Play page": "صفحہ سنیں",
+  "Translation and tafsir": "ترجمہ اور تفسیر",
+  "Page 1 to {{c}}": "صفحہ 1 سے {{c}} تک",
+  "Read the Quran as in the printed Madinah mushaf, 604 pages. Tap an ayah to listen or bookmark it.": "قرآن کو مدینہ کے چھپے ہوئے مصحف کی طرح پڑھیں، 604 صفحات۔ آیت پر ٹیپ کر کے سنیں یا بک مارک کریں۔",
+  "Mushaf": "مصحف",
+  "Ayahs": "آیات"
 }

@@ -242,6 +242,7 @@ function SurahReader({ num }) {
           </label>
           <button type="button" className="chip" dir="ltr" aria-label={t('Speed')} title={t('Speed')}
             onClick={() => setRate(RATES[(RATES.indexOf(audioPrefs.rate) + 1) % RATES.length])}>{audioPrefs.rate}×</button>
+          {ayahs[0]?.page && <Link to={`/quran/page/${ayahs[0].page}`} className="chip">{t('Mushaf')}</Link>}
           <button type="button" className="icon-btn" onClick={() => { const n = ayahs.find((a) => a.number === currentAyah)?.numberInSurah || 1; setRepeat({ from: n, to: n }); }}
             aria-label={t('Repeat and practice')} title={t('Repeat and practice')}><Icon name="repeat" size={18} /></button>
           <button type="button" className={`chip${showTrans ? ' active' : ''}`} aria-pressed={showTrans} onClick={toggleTrans}>

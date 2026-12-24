@@ -28,6 +28,7 @@ const AzkaarPage = lazy(() => import('./pages/learn/AzkaarPage'));
 const JanazaPage = lazy(() => import('./pages/learn/JanazaPage'));
 const QuranHome = lazy(() => import('./pages/quran/QuranHome'));
 const SurahPage = lazy(() => import('./pages/quran/SurahPage'));
+const PageReader = lazy(() => import('./pages/quran/PageReader'));
 const HifzHome = lazy(() => import('./pages/hifz/HifzHome'));
 const NewLog = lazy(() => import('./pages/hifz/NewLog'));
 const MistakesPage = lazy(() => import('./pages/hifz/MistakesPage'));
@@ -118,6 +119,7 @@ export default function App() {
             <Route path="/quran/search" element={<SearchPage />} />
             <Route path="/quran/bookmarks" element={<BookmarksPage />} />
             <Route path="/quran/khatam" element={<KhatamPage />} />
+            <Route path="/quran/page/:n" element={<PageReader />} />
             <Route path="/quran/:surahNum" element={<SurahPage />} />
 
             <Route path="/prayer" element={<PrayerPage />} />

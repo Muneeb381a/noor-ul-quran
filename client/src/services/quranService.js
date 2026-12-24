@@ -11,6 +11,9 @@ export const getSurahArabic = (num) => axios.get(`${BASE}/surah/${num}/quran-uth
 export const getSurahTranslation = (num, edition = 'en.sahih') =>
   axios.get(`${BASE}/surah/${num}/${edition}`).then(r => r.data.data);
 
+// one page of the Madinah mushaf, with the surah of every ayah
+export const getPage = (n) => axios.get(`${BASE}/page/${n}/quran-uthmani`).then(r => r.data.data);
+
 export const getAyah = (ref) => axios.get(`${BASE}/ayah/${ref}`).then(r => r.data.data);
 
 // Quran.com's coloured text for a whole surah, as { ayah number: html }
