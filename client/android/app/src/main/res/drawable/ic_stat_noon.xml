@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Status bar icon: Android only uses its shape, so it is plain white -->
+<!-- Status bar icon: Android only uses its shape, so it is plain white. The logo crescent with its star. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp" android:height="24dp" android:viewportWidth="360" android:viewportHeight="360">
-    <group android:translateX="-76" android:translateY="-99">
-        <path android:pathData="M128,222c-30,92 8,160 128,160s158,-68 128,-160"
-            android:strokeColor="#FFFFFF" android:strokeWidth="46" android:strokeLineCap="round" />
-        <path android:fillColor="#FFFFFF" android:pathData="M220,196a36,36 0,1 0,72 0a36,36 0,1 0,-72 0" />
+    android:width="24dp" android:height="24dp" android:viewportWidth="330" android:viewportHeight="330">
+    <group android:translateX="-91" android:translateY="-105">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M155,139A150,150 0 1 0 357,139A118,118 0 1 1 155,139Z" />
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+            android:pathData="M256.0,126.0L274.2,144.2L299.8,144.2L299.8,169.8L318.0,188.0L299.8,206.2L299.8,231.8L274.2,231.8L256.0,250.0L237.8,231.8L212.2,231.8L212.2,206.2L194.0,188.0L212.2,169.8L212.2,144.2L237.8,144.2Z" />
     </group>
 </vector>

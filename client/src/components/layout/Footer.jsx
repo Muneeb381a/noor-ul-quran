@@ -23,7 +23,7 @@ export default function Footer() {
       <div className="wrap">
         <div className="foot-grid">
           <div className="foot-about">
-            <Link to="/" className="brand foot-brand"><b><span>ن</span></b>NoorulQuran</Link>
+            <Link to="/" className="brand foot-brand"><b aria-hidden="true"><img src="/favicon.svg" alt="" width="40" height="40" /></b>NoorulQuran</Link>
             <p className="quran foot-ayah" lang="ar">إِنَّ هَٰذَا ٱلْقُرْءَانَ يَهْدِى لِلَّتِى هِىَ أَقْوَمُ</p>
             <p className="small muted">{t('Read, learn and memorize the Quran, keep your prayers and grow a little every day.')}</p>
             <span className="badge">{t('Free, with no ads')}</span>

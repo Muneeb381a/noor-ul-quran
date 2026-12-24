@@ -1,21 +1,9 @@
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><radialGradient id='bg' cx='.5' cy='.4' r='.85'><stop offset='0' stop-color='#245a86'/><stop offset='.5' stop-color='#12314c'/><stop offset='1' stop-color='#050f1a'/></radialGradient>
-<pattern id="lat" width="64" height="64" patternUnits="userSpaceOnUse"><polygon points="32.0,10.0 38.4,16.4 47.6,16.4 47.6,25.6 54.0,32.0 47.6,38.4 47.6,47.6 38.4,47.6 32.0,54.0 25.6,47.6 16.4,47.6 16.4,38.4 10.0,32.0 16.4,25.6 16.4,16.4 25.6,16.4" fill="none" stroke="#e9bf62" stroke-opacity=".08" stroke-width="1.2"/></pattern></defs><rect width='512' height='512' rx='112' fill='url(#bg)'/><rect width='512' height='512' rx='112' fill='url(#lat)'/><g transform='translate(256 256) scale(0.96) translate(-256 -256)'><g><defs>
-<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe9b0"/><stop offset=".5" stop-color="#e9bf62"/><stop offset="1" stop-color="#b8862a"/></linearGradient>
-<linearGradient id="gold2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset="1" stop-color="#d9a63f"/></linearGradient>
-<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".55"/><stop offset=".6" stop-color="#f2c868" stop-opacity=".15"/><stop offset="1" stop-color="#f2c868" stop-opacity="0"/></radialGradient>
-<radialGradient id="core" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#245a86"/><stop offset=".6" stop-color="#0f2a44"/><stop offset="1" stop-color="#071420"/></radialGradient>
-<radialGradient id="orb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffbe6"/><stop offset=".5" stop-color="#ffe7a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></radialGradient>
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><radialGradient id='bg' cx='.5' cy='.3' r='1'><stop offset='0' stop-color='#1d4a73'/><stop offset='.55' stop-color='#0f2c47'/><stop offset='1' stop-color='#071a2b'/></radialGradient></defs><rect width='512' height='512' rx='112' fill='url(#bg)'/><polygon points="256.0,20.0 325.1,89.1 422.9,89.1 422.9,186.9 492.0,256.0 422.9,325.1 422.9,422.9 325.1,422.9 256.0,492.0 186.9,422.9 89.1,422.9 89.1,325.1 20.0,256.0 89.1,186.9 89.1,89.1 186.9,89.1" fill="none" stroke="#e9bf62" stroke-opacity=".09" stroke-width="3"/><polygon points="346.3,38.0 383.7,128.3 474.0,165.7 436.6,256.0 474.0,346.3 383.7,383.7 346.3,474.0 256.0,436.6 165.7,474.0 128.3,383.7 38.0,346.3 75.4,256.0 38.0,165.7 128.3,128.3 165.7,38.0 256.0,75.4" fill="none" stroke="#e9bf62" stroke-opacity=".06" stroke-width="3"/><g transform='translate(256 256) scale(1.12) translate(-256 -270)'><g><defs>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6df9c"/><stop offset="1" stop-color="#d8aa45"/></linearGradient>
+<radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".5"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+<mask id="cup"><rect width="512" height="512" fill="#fff"/><circle cx="256" cy="186" r="118" fill="#000"/></mask>
 </defs>
-<circle cx="256" cy="256" r="236" fill="url(#glow)"/>
-<polygon points="256.0,66.0 311.6,121.6 390.4,121.6 390.4,200.4 446.0,256.0 390.4,311.6 390.4,390.4 311.6,390.4 256.0,446.0 200.4,390.4 121.6,390.4 121.6,311.6 66.0,256.0 121.6,200.4 121.6,121.6 200.4,121.6" fill="url(#gold)" stroke="url(#gold)" stroke-width="12" stroke-linejoin="round"/>
-<polygon points="256.0,66.0 311.6,121.6 390.4,121.6 390.4,200.4 446.0,256.0 390.4,311.6 390.4,390.4 311.6,390.4 256.0,446.0 200.4,390.4 121.6,390.4 121.6,311.6 66.0,256.0 121.6,200.4 121.6,121.6 200.4,121.6" fill="none" stroke="#fff3c9" stroke-opacity=".55" stroke-width="3" stroke-linejoin="round" transform="translate(0 -2)"/>
-<polygon points="256.0,106.0 299.9,149.9 362.1,149.9 362.1,212.1 406.0,256.0 362.1,299.9 362.1,362.1 299.9,362.1 256.0,406.0 212.1,362.1 149.9,362.1 149.9,299.9 106.0,256.0 149.9,212.1 149.9,149.9 212.1,149.9" fill="none" stroke="#0b1f33" stroke-opacity=".22" stroke-width="4" stroke-linejoin="round"/>
-<circle cx="256" cy="256" r="104" fill="url(#core)" stroke="url(#gold2)" stroke-width="6"/>
-<circle cx="256" cy="256" r="92" fill="none" stroke="#e9bf62" stroke-opacity=".35" stroke-width="2"/>
-<circle cx="256" cy="224" r="46" fill="url(#orb)"/>
-<circle cx="256" cy="224" r="13" fill="#fffbe6"/>
-<path d="M256 276c-20-15-48-17-70-12v62c22-5 50-3 70 12z" fill="url(#gold)"/>
-<path d="M256 276c20-15 48-17 70-12v62c-22-5-50-3-70 12z" fill="url(#gold)" opacity=".88"/>
-<path d="M256 276v62" stroke="#0b1f33" stroke-width="4" stroke-linecap="round"/>
-<g stroke="#0b1f33" stroke-opacity=".3" stroke-width="3" fill="none" stroke-linecap="round"><path d="M198 280c16-2 38 0 50 8M198 296c16-2 38 0 50 8"/><path d="M314 280c-16-2-38 0-50 8M314 296c-16-2-38 0-50 8"/></g>
+<circle cx="256" cy="190" r="110" fill="url(#halo)"/>
+<circle cx="256" cy="236" r="150" fill="url(#gold)" mask="url(#cup)"/>
+<path fill-rule="evenodd" fill="#fff6d8" d="M256.0,132.0 L272.4,148.4 L295.6,148.4 L295.6,171.6 L312.0,188.0 L295.6,204.4 L295.6,227.6 L272.4,227.6 L256.0,244.0 L239.6,227.6 L216.4,227.6 L216.4,204.4 L200.0,188.0 L216.4,171.6 L216.4,148.4 L239.6,148.4Z M267 188a11 11 0 1 0 -22 0a11 11 0 1 0 22 0Z"/>
 </g></g></svg>

@@ -17,7 +17,7 @@ export default function Navbar() {
     <>
     <nav className="appbar" aria-label={t('Main')}>
       <div className="wrap">
-        <Link to="/" className="brand"><b aria-hidden="true" lang="ar">ن</b><span dir="ltr">NoorulQuran</span></Link>
+        <Link to="/" className="brand"><b aria-hidden="true"><img src="/favicon.svg" alt="" width="40" height="40" /></b><span dir="ltr">NoorulQuran</span></Link>
         <div className="navlinks">
           <NavLink to="/quran">{t('Quran')}</NavLink>
           <NavLink to="/prayer">{t('Prayer')}</NavLink>
