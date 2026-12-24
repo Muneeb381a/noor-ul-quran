@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLang } from '../../context/LanguageContext';
@@ -38,6 +39,7 @@ const PATHS = {
   share: 'M4 12v7h16v-7M12 15V3m-4 4 4-4 4 4',
   note: 'M5 4h14v13l-4 4H5zM15 21v-4h4M8 9h8M8 13h5',
   logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
+  repeat: 'M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3',
 };
 
 export function Icon({ name, size = 20, className }) {
@@ -150,7 +152,8 @@ export function Sheet({ title, onClose, children }) {
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
   }, [onClose]);
 
-  return (
+  // drawn on <body>: inside the page it would sit under the bottom tabs
+  return createPortal(
     <div className="overlay" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <header>
@@ -159,7 +162,8 @@ export function Sheet({ title, onClose, children }) {
         </header>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

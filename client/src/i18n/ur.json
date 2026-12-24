@@ -958,5 +958,20 @@
   "Made with care. Please remember us in your duas.": "محبت سے بنایا گیا۔ اپنی دعاؤں میں یاد رکھیں۔",
   "Azkaar": "اذکار",
   "Khatam plan": "ختم کا منصوبہ",
-  "Tomorrow": "کل"
+  "Tomorrow": "کل",
+  "Repeat and practice": "دہرائی اور مشق",
+  "Repeat each ayah": "ہر آیت کتنی بار دہرائیں",
+  "Repeat the whole range": "پورا حصہ کتنی بار دہرائیں",
+  "Speed": "رفتار",
+  "Pause after each ayah, to repeat it yourself": "ہر آیت کے بعد وقفہ، تاکہ آپ خود دہرا سکیں",
+  "None": "کوئی نہیں",
+  "sec": "سیکنڈ",
+  "Ayah {{a}}, {{times}}.": "آیت {{a}}، {{times}}۔",
+  "Ayat {{a}} to {{b}}, each {{times}}, the whole range {{all}}.": "آیات {{a}} سے {{b}} تک، ہر آیت {{times}}، پورا حصہ {{all}}۔",
+  "Start": "شروع کریں",
+  "Without end": "بغیر رکے",
+  "Once": "ایک بار",
+  "{{n}} times": "{{n}} بار",
+  "Repeat ayah {{n}}": "آیت {{n}} دہرائیں",
+  "Ayah {{n}} · round {{r}} of {{R}}": "آیت {{n}} · دور {{r}} از {{R}}"
 }
