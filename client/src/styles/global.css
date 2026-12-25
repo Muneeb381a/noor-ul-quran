@@ -779,3 +779,13 @@ a.card:hover { transform: translateY(-2px); border-color: var(--gold); }
 .kids-row > svg { color: var(--tone); }
 .kids-num { width: 44px; height: 44px; border-radius: 14px; background: var(--tone); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { .kids-letter.bad { animation: none; } }
+
+.mascot { display: block; touch-action: none; }
+.kids-hello { display: flex; align-items: center; gap: .6rem; }
+.kids-hello .mascot { flex-shrink: 0; margin-inline-start: -.5rem; }
+.kids-bubble { position: relative; padding: .9rem 1.1rem; border-radius: 22px; background: var(--surface, #fff); border: 1px solid rgba(200, 163, 90, .45); box-shadow: 0 10px 24px -16px rgba(0, 0, 0, .4); font-size: 1rem; line-height: 1.6; }
+.kids-bubble::before { content: ''; position: absolute; inset-block-start: 50%; inset-inline-start: -8px; width: 16px; height: 16px; margin-top: -8px; background: inherit; border: inherit; border-width: 0 0 1px 1px; transform: rotate(45deg); }
+[dir="rtl"] .kids-bubble::before { transform: rotate(-135deg); }
+.kids-mascot-row { display: flex; justify-content: center; margin-block: -.4rem; }
+.kids-bubble { flex: 1 1 0; min-width: 0; }
+@media (max-width: 400px) { .kids-hello { flex-direction: column; gap: .2rem; } .kids-hello .mascot { margin-inline-start: 0; } .kids-bubble { flex: none; width: 100%; } .kids-bubble::before { display: none; } }

@@ -10,6 +10,7 @@ import { KIDS_SURAHS } from '../../data/kids';
 import { SURAH_NAMES } from '../../data/surahs';
 import { stripBismillah, toArabicDigits } from '../../utils/quranHelpers';
 import { Hero, Card, Icon } from '../../components/ui';
+import Mascot from '../../components/kids/Mascot';
 
 const COMPLETE_STARS = 5;
 
@@ -20,6 +21,7 @@ function Learner({ num }) {
   const { arabic, transEn, transUr } = useSurah(num);
   const { play, playRange, stop, currentAyah } = useAudio();
   const [loopFor, setLoopFor] = useState(null);
+  const [feel, setFeel] = useState({ kind: 'cheer', n: 0 });
   const ayahs = arabic.data?.ayahs || [];
   const done = new Set(k.surahs[num] || []);
   const finished = ayahs.length > 0 && done.size >= ayahs.length;
@@ -31,6 +33,7 @@ function Learner({ num }) {
     stop(); setLoopFor(null);
     const complete = markAyah(num, a.numberInSurah, ayahs.length);
     addStars(1); toast(t('+1 star'), { icon: '★', duration: 1200 });
+    setFeel((f) => ({ kind: 'cheer', n: f.n + 1 }));
     if (complete) { addStars(COMPLETE_STARS); toast.success(t('Badge won! +{{n}} stars', { n: COMPLETE_STARS })); }
   };
 
@@ -39,6 +42,7 @@ function Learner({ num }) {
 
   return (
     <div className="stack">
+      <div className="kids-mascot-row"><Mascot size={120} react={feel} /></div>
       <p className="small muted" data-testid="kids-surah-progress">{t('{{n}} of {{total}} ayat said', { n: done.size, total: ayahs.length })}</p>
       {ayahs.map((a, i) => {
         const n = a.numberInSurah;

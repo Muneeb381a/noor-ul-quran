@@ -5,6 +5,7 @@ import letters from '../../data/arabic-letters.json';
 import { useArabicSpeech } from '../../hooks/useArabicSpeech';
 import { addStars } from '../../services/kids';
 import { Hero, Card, Icon } from '../../components/ui';
+import Mascot from '../../components/kids/Mascot';
 
 const ROUND = 5;
 const shuffle = (a) => [...a].sort(() => Math.random() - 0.5);
@@ -26,6 +27,7 @@ export default function KidsLetters() {
   const [score, setScore] = useState(0);
   const [wrong, setWrong] = useState([]); // letters already tried wrong on this question
   const [right, setRight] = useState(false);
+  const [feel, setFeel] = useState({ kind: 'cheer', n: 0 });
   const q = round[i];
   const finished = i >= round.length;
   const ask = useMemo(() => q?.answer.arabic_name, [q]);
@@ -36,10 +38,11 @@ export default function KidsLetters() {
     if (right || wrong.includes(l.name)) return;
     if (l.name === q.answer.name) {
       setRight(true);
+      setFeel((f) => ({ kind: 'cheer', n: f.n + 1 }));
       speak(q.answer.arabic_name);
       if (!wrong.length) { setScore((s) => s + 1); addStars(1); toast(t('+1 star'), { icon: '★', duration: 1200 }); }
       setTimeout(() => { setI((n) => n + 1); setWrong([]); setRight(false); }, 1100);
-    } else setWrong((w) => [...w, l.name]);
+    } else { setWrong((w) => [...w, l.name]); setFeel((f) => ({ kind: 'oops', n: f.n + 1 })); }
   };
   const again = () => { setRound(makeRound()); setI(0); setScore(0); setWrong([]); setRight(false); };
 
@@ -47,6 +50,7 @@ export default function KidsLetters() {
     <>
       <Hero back={{ to: '/kids', label: t('Kids corner') }} title={t('Find the letter')} arabic="أين الحرف؟" />
       <div className="wrap narrow section stack">
+        <div className="kids-mascot-row"><Mascot size={130} react={feel} /></div>
         {!finished && (
           <Card>
             <div className="stack" data-testid="kids-letter-q">

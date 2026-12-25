@@ -5,6 +5,7 @@ import { getKids, subscribeKids, starsToday, kidsStreak, DAILY_GOAL } from '../.
 import { KIDS_SURAHS } from '../../data/kids';
 import { SURAH_NAMES } from '../../data/surahs';
 import { Hero, Icon } from '../../components/ui';
+import Mascot from '../../components/kids/Mascot';
 
 const TILES = [
   { to: '/kids/letters', tone: '#0d9488', title: 'Find the letter', text: 'Listen and tap the right Arabic letter.', arabic: 'ب' },
@@ -24,6 +25,11 @@ export default function KidsHome() {
     <>
       <Hero title={t('Kids corner')} arabic="ركن الأطفال" subtitle={t('Learn a little every day. Each right answer is a star.')} />
       <div className="wrap narrow section stack">
+        <section className="kids-hello">
+          <Mascot size={210} />
+          <div className="kids-bubble"><b>{t('Assalamu alaikum!')}</b> {t("I am Noor. Let's learn together!")}</div>
+        </section>
+
         <section className="kids-stars" aria-label={t('Your stars')}>
           <div className="kids-total"><Icon name="star" size={28} /><b data-testid="kids-stars">{k.stars}</b><span>{t('stars')}</span></div>
           <div className="grow">

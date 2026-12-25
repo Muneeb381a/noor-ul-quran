@@ -6,7 +6,9 @@ import { KIDS_DUAS } from '../../data/kids';
 import { useArabicSpeech } from '../../hooks/useArabicSpeech';
 import { useLang } from '../../context/LanguageContext';
 import { getKids, subscribeKids, tickDua, duaDoneToday, addStars } from '../../services/kids';
+import { useState } from 'react';
 import { Hero, Card, Icon } from '../../components/ui';
+import Mascot from '../../components/kids/Mascot';
 
 export default function KidsDuas() {
   const { t } = useTranslation();
@@ -14,15 +16,17 @@ export default function KidsDuas() {
   const { speak } = useArabicSpeech();
   const k = useSyncExternalStore(subscribeKids, getKids);
   const list = KIDS_DUAS.map((id) => duas.find((d) => d.id === id)).filter(Boolean);
+  const [feel, setFeel] = useState({ kind: 'cheer', n: 0 });
   const doneCount = list.filter((d) => duaDoneToday(k, d.id)).length;
 
-  const said = (d) => { if (tickDua(d.id)) { addStars(1); toast(t('+1 star'), { icon: '★', duration: 1200 }); } };
+  const said = (d) => { if (tickDua(d.id)) { addStars(1); toast(t('+1 star'), { icon: '★', duration: 1200 }); setFeel((f) => ({ kind: 'cheer', n: f.n + 1 })); } };
 
   return (
     <>
       <Hero back={{ to: '/kids', label: t('Kids corner') }} title={t('My daily duas')} arabic="أدعيتي اليومية"
         subtitle={t('Say the dua at the right time, then tap "I said it".')} />
       <div className="wrap narrow section stack">
+        <div className="kids-mascot-row"><Mascot size={110} react={feel} /></div>
         <p className="small muted" data-testid="kids-dua-count">{t('{{n}} of {{total}} said today', { n: doneCount, total: list.length })}</p>
         {list.map((d) => {
           const ok = duaDoneToday(k, d.id);
