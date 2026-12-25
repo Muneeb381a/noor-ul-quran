@@ -1,0 +1,37 @@
+// Every tool in the app, grouped. Home shows five of them; the Tools page shows all.
+export const TOOL_GROUPS = [
+  { title: 'Worship', tools: [
+    ['/prayer', 'clock', 'Prayer Times'],
+    ['/qibla', 'compass', 'Qibla'],
+    ['/calendar', 'calendar', 'Calendar'],
+    ['/tasbeeh', 'beads', 'Tasbeeh'],
+    ['/azkaar', 'sun', 'Daily Azkaar'],
+    ['/my-duas', 'heart', 'My Duas'],
+    ['/salah', 'check', 'Prayer Tracker'],
+    ['/night', 'bell', 'Night Routine'],
+    ['/ramadan', 'moon', 'Ramadan'],
+    ['/qaza', 'note', 'Qaza Prayers'],
+    ['/zakat', 'pin', 'Zakat'],
+  ] },
+  { title: 'Quran & Knowledge', tools: [
+    ['/quran/search', 'search', 'Search'],
+    ['/quran/bookmarks', 'bookmark', 'Bookmarks'],
+    ['/quran/khatam', 'target', 'Khatam planner'],
+    ['/downloads', 'download', 'Offline Recitation'],
+    ['/hadith', 'list', 'Hadith'],
+    ['/learn/duas', 'heart', 'Duas & Adhkar'],
+    ['/seerah', 'pin', 'Seerah Timeline'],
+    ['/guides', 'note', 'Islamic Guides'],
+    ['/quiz', 'learn', 'Quran Quiz'],
+    ['/hifz-test', 'target', 'Hifz Test'],
+    ['/hifz-revision', 'calendar', 'Revision plan'],
+  ] },
+  { title: 'Family & Growth', tools: [
+    ['/kids', 'star', 'Kids corner'],
+    ['/stories', 'book', 'Stories for Children'],
+    ['/names', 'star', '99 Names of Allah'],
+    ['/challenges', 'flame', 'Challenges'],
+    ['/sources', 'list', 'Sources'],
+    ['/backup', 'share', 'Backup & sync'],
+  ] },
+];
