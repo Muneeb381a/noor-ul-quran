@@ -23,7 +23,7 @@ function wrap(ctx, text, max) {
 export async function ayahImage({ arabic, translation, reference, rtlTranslation }) {
   await Promise.all([
     document.fonts.load('48px "Amiri Quran"', arabic),
-    document.fonts.load('30px "Manrope"'),
+    document.fonts.load('30px "Hanken Grotesk"'),
     document.fonts.load('32px "Noto Nastaliq Urdu"', translation || ''),
   ]).catch(() => {});
 
@@ -53,17 +53,17 @@ export async function ayahImage({ arabic, translation, reference, rtlTranslation
       ctx.fillRect(W / 2 - 40, y - 40, 80, 3);
       ctx.fillStyle = '#e9dfc6';
       ctx.direction = rtlTranslation ? 'rtl' : 'ltr';
-      ctx.font = rtlTranslation ? '32px "Noto Nastaliq Urdu", serif' : '32px "Manrope", sans-serif';
+      ctx.font = rtlTranslation ? '32px "Noto Nastaliq Urdu", serif' : '32px "Hanken Grotesk", sans-serif';
       for (const line of wrap(ctx, translation, W - 240)) { ctx.fillText(line, W / 2, y + 20); y += rtlTranslation ? 72 : 48; }
     }
 
     y += 50;
     ctx.direction = 'ltr';
     ctx.fillStyle = GOLD;
-    ctx.font = '600 30px "Manrope", sans-serif';
+    ctx.font = '600 30px "Hanken Grotesk", sans-serif';
     ctx.fillText(reference, W / 2, y);
     ctx.fillStyle = '#8fa3b5';
-    ctx.font = '24px "Manrope", sans-serif';
+    ctx.font = '24px "Hanken Grotesk", sans-serif';
     ctx.fillText('Noor ul Quran', W / 2, y + 48);
     return y + 48;
   };
