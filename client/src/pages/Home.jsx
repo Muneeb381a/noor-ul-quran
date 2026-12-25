@@ -59,6 +59,12 @@ const TOOL_GROUPS = [
   ] },
 ];
 
+const TODAY = [
+  ['/azkaar', 'sun', 'Daily Azkaar', 'Morning and evening remembrance'],
+  ['/hifz-revision', 'calendar', 'Revision plan', 'What is due to revise today'],
+  ['/salah', 'check', 'Prayer Tracker', 'Mark the prayers you prayed'],
+];
+
 const STEPS = [
   { title: 'Create Account', body: 'Choose your role: Student, Teacher or Parent.' },
   { title: 'Pick Your Path', body: 'Start with reading, memorizing or the Qaida course.' },
@@ -106,6 +112,23 @@ export default function Home() {
               </div>
             </Link>
           )}
+          <section aria-label={t('Today')}>
+            <h2 className="group-label">{t('Today')}</h2>
+            <div className="today-list">
+              {TODAY.map(([to, icon, label, sub]) => (
+                <Link key={to} to={to} className="today-row">
+                  <span className="today-ic"><Icon name={icon} size={22} /></span>
+                  <span className="grow"><strong>{t(label)}</strong><small>{t(sub)}</small></span>
+                  <Icon name="arrow" className="flip" size={18} />
+                </Link>
+              ))}
+            </div>
+            <Link to="/kids" className="kids-promo">
+              <span className="kids-promo-ic"><Icon name="star" size={26} /></span>
+              <span className="grow"><strong>{t('Kids corner')}</strong><small>{t('Letters, little surahs, duas and games')}</small></span>
+              <Icon name="arrow" className="flip" size={18} />
+            </Link>
+          </section>
           <nav className="tool-groups" aria-label={t('Tools')}>
             {TOOL_GROUPS.map((g) => (
               <section key={g.title} className="tool-group">
