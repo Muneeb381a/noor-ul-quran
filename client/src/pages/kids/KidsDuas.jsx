@@ -9,6 +9,7 @@ import { getKids, subscribeKids, tickDua, duaDoneToday, addStars } from '../../s
 import { useState } from 'react';
 import { Hero, Card, Icon } from '../../components/ui';
 import Mascot from '../../components/kids/Mascot';
+import SourceNote from '../../components/SourceNote';
 
 export default function KidsDuas() {
   const { t } = useTranslation();
@@ -47,6 +48,7 @@ export default function KidsDuas() {
             </Card>
           );
         })}
+        <SourceNote ids={['duas','written']} />
       </div>
     </>
   );

@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BOOKS, getSaved, subscribeSaved } from '../../services/hadith';
 import { Hero, Icon } from '../../components/ui';
+import SourceNote from '../../components/SourceNote';
 
 export default function HadithHome() {
   const { t } = useTranslation();
@@ -25,6 +26,7 @@ export default function HadithHome() {
           ))}
         </div>
         <p className="note">{t('Translations are for reading. For a ruling, ask a trusted scholar. Data: the open hadith-api project.')}</p>
+        <SourceNote ids={['hadith-data','hadith-translators']} />
       </div>
     </>
   );

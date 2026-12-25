@@ -6,6 +6,7 @@ import { QUOTES } from '../../data/verses';
 import { useLang } from '../../context/LanguageContext';
 import { StepList } from '../../components/learn/Steps';
 import { Hero, Chips, En, Verse } from '../../components/ui';
+import SourceNote from '../../components/SourceNote';
 
 const RAKAAT = [
   ['sunnah_before', '{{n}} Sunnah (before)'],
@@ -87,6 +88,7 @@ export default function NamazPage() {
           <Verse verse={QUOTES.namaz} />
           <Link to="/learn/janaza" className="btn">{t('Learn Namaz-e-Janaza')}</Link>
         </div>
+        <SourceNote ids={['written']} />
       </div>
     </>
   );

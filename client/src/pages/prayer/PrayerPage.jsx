@@ -20,6 +20,7 @@ import { formatTime } from '../../utils/time';
 import { locale } from '../../utils/dateHelpers';
 import { atNoon, toHijri, hijriLabel, hijriOffset } from '../../utils/hijri';
 import { Hero, Card, Icon } from '../../components/ui';
+import SourceNote from '../../components/SourceNote';
 
 export default function PrayerPage() {
   const { t } = useTranslation();
@@ -159,6 +160,7 @@ export default function PrayerPage() {
         )}
 
         </div>
+        <SourceNote ids={['prayer-times','hijri']} />
       </div>
     </>
   );

@@ -4,6 +4,7 @@ import duas from '../../data/duas.json';
 import { useLang } from '../../context/LanguageContext';
 import { SETS, load, toggle, isDone, streak, todayKey } from '../../services/azkaar';
 import { Hero, Card, Icon, Stat } from '../../components/ui';
+import SourceNote from '../../components/SourceNote';
 
 const byId = Object.fromEntries(duas.map((d) => [d.id, d]));
 
@@ -43,6 +44,7 @@ export default function AzkaarPage() {
             </div>
           </Card>
         ))}
+        <SourceNote ids={['duas']} />
       </div>
     </>
   );

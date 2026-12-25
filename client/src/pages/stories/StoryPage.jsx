@@ -6,6 +6,7 @@ import { useLang } from '../../context/LanguageContext';
 import { saveResult } from '../../services/stories';
 import { speakAll, stopSpeaking, speechSupported, pickVoice, voicesReady } from '../../services/speech';
 import { Hero, Card, Chips, Icon } from '../../components/ui';
+import SourceNote from '../../components/SourceNote';
 
 export default function StoryPage() {
   const { id } = useParams();
@@ -96,6 +97,7 @@ export default function StoryPage() {
             )}
           </div>
         </Card>
+        <SourceNote ids={['written']} />
       </div>
     </>
   );

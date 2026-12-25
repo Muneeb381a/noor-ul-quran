@@ -11,6 +11,7 @@ import { getReminder, saveReminder, remindersSupported, requestReminderPermissio
 import { isNative } from '../../services/platform';
 import ExactAlarmHint from '../../components/ExactAlarmHint';
 import { Hero, Chips, Search, Card, Icon, Empty, En, Verse } from '../../components/ui';
+import SourceNote from '../../components/SourceNote';
 
 const CATEGORIES = Array.from(new Set(duas.map((d) => d.category)));
 
@@ -60,7 +61,7 @@ function DuaCard({ dua, isFav, onFav, speak, heading }) {
       )}
 
       <div className="row between">
-        <span className="small muted" dir="ltr">{dua.source}</span>
+        <span className="small muted" dir="ltr">{t('Source')}: {dua.source}</span>
         <div className="row" style={{ gap: '.2rem' }}>
           <button type="button" className="chip" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? t('Less') : t('More')}</button>
           <button type="button" className="icon-btn" onClick={() => speak(dua.arabic)} aria-label={t('Listen')}><Icon name="volume" /></button>
@@ -161,6 +162,7 @@ export default function DuasPage() {
         )}
         {filtered.length === 0 && <Empty title={t('No duas found')} />}
         <div className="grid" style={{ alignItems: 'start' }}>{filtered.map((d) => card(d))}</div>
+        <SourceNote ids={['duas']} />
         <div className="card"><Verse verse={QUOTES.duas} /></div>
       </div>
     </>

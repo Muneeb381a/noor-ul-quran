@@ -37,6 +37,7 @@ export default function Footer() {
         </div>
         <div className="foot-credits">
           <h4 className="foot-title">{t('Sources and thanks')}</h4>
+          <p className="small"><Link to="/sources">{t('See every source in detail')} →</Link></p>
           <ul dir="ltr">{CREDITS.map(([k, v]) => <li key={k}><strong>{k}</strong> · {v}</li>)}</ul>
         </div>
         <div className="foot-bottom">

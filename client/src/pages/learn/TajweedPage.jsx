@@ -4,6 +4,7 @@ import rules from '../../data/tajweed-rules.json';
 import { NOON_RULES } from '../../data/reference';
 import { useLang } from '../../context/LanguageContext';
 import { Hero, Chips, Search, Sheet, Empty, En } from '../../components/ui';
+import SourceNote from '../../components/SourceNote';
 
 const CATEGORIES = [
   { id: 'all', label: 'All Rules' },
@@ -179,6 +180,7 @@ export default function TajweedPage() {
             </table>
           </div>
         </section>
+        <SourceNote ids={['written','tajweed-colours']} />
       </div>
 
       {selected && <RuleDetail key={selected.id} rule={selected} onClose={() => setSelected(null)} />}

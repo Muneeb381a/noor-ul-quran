@@ -22,6 +22,7 @@ import { getAudioPrefs, subscribeAudioPrefs, RATES } from '../../services/audioP
 import ReaderSettings from '../../components/quran/ReaderSettings';
 import { getReaderPrefs, subscribeReaderPrefs, LINE_HEIGHTS } from '../../services/readerPrefs';
 import { Icon, Translations, Empty } from '../../components/ui';
+import SourceNote from '../../components/SourceNote';
 
 const STORAGE_KEY = (num) => `quran_progress_${num}`;
 const savedAyah = (num) => Number(localStorage.getItem(STORAGE_KEY(num))) || 0;
@@ -272,6 +273,7 @@ function SurahReader({ num }) {
               playRange(ayahs.slice(from - 1, to).map((a) => a.number), { each, rounds, gap });
             }} />
         )}
+        <SourceNote ids={['quran-text','tr-sahih','tr-jalandhry','tajweed-colours','recitation']} />
         {settingsOpen && <ReaderSettings onClose={() => setSettingsOpen(false)} />}
         {tafsirAyah && <TafsirSheet surah={num} ayah={tafsirAyah} onClose={closeTafsir} />}
       </div>

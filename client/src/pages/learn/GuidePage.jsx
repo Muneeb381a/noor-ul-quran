@@ -8,6 +8,7 @@ import { loadGuides, toggleSection, loadMadhab, saveMadhab } from '../../service
 import { audioUrl } from '../../services/quranService';
 import { useLang } from '../../context/LanguageContext';
 import { Hero, Card, Chips, Icon, Empty } from '../../components/ui';
+import SourceNote from '../../components/SourceNote';
 
 function AyahBlock({ b }) {
   const { t } = useTranslation();
@@ -113,6 +114,7 @@ export default function GuidePage() {
           );
         })}
         <p className="small muted">{t('This guide gives widely agreed rulings. For your own situation, please ask a trusted scholar.')}</p>
+        <SourceNote ids={['written']} />
       </div>
     </>
   );

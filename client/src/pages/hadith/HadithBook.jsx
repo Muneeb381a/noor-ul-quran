@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getBook, sectionOf } from '../../services/hadith';
 import { Hero, Search, Empty } from '../../components/ui';
+import SourceNote from '../../components/SourceNote';
 
 export default function HadithBook() {
   const { book: id } = useParams();
@@ -46,6 +47,7 @@ export default function HadithBook() {
           ))}
         </div>
         {sections.length === 0 && <Empty title={t('No chapter found')} />}
+        <SourceNote ids={['hadith-data','hadith-translators']} />
       </div>
     </>
   );

@@ -5,6 +5,7 @@ import { SEERAH } from '../../data/seerah';
 import { loadSeerah, toggleRead } from '../../services/seerah';
 import { useLang } from '../../context/LanguageContext';
 import { Hero, Card, Chips, Icon } from '../../components/ui';
+import SourceNote from '../../components/SourceNote';
 
 export default function SeerahPage() {
   const { t } = useTranslation();
@@ -68,6 +69,7 @@ export default function SeerahPage() {
           })}
         </ol>
         <p className="small muted">{t('Dates are approximate and scholars differ on some of them. Please learn the full Seerah from trusted books and teachers.')}</p>
+        <SourceNote ids={['written']} />
       </div>
     </>
   );

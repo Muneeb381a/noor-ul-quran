@@ -6,6 +6,7 @@ import MakhrajDiagram from '../../components/learn/qaida/MakhrajDiagram';
 import { useArabicSpeech } from '../../hooks/useArabicSpeech';
 import { useLang } from '../../context/LanguageContext';
 import { Hero, Chips, Sheet, Card, Icon, En } from '../../components/ui';
+import SourceNote from '../../components/SourceNote';
 
 const STORAGE_KEY = 'nq_qaida_progress';
 function loadProgress() {
@@ -272,6 +273,7 @@ export default function QaidaPage() {
           {activeId > 1 ? <button type="button" className="btn" onClick={() => open(activeId - 1)}>{t('Previous')}</button> : <span />}
           {activeId < lessons.length && <button type="button" className="btn primary" onClick={() => open(activeId + 1)}>{t('Next Lesson')}</button>}
         </div>
+        <SourceNote ids={['written']} />
       </div>
 
       {showQuiz && (

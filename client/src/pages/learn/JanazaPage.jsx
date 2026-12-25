@@ -5,6 +5,7 @@ import janaza from '../../data/janaza.json';
 import { QUOTES } from '../../data/verses';
 import { StepList } from '../../components/learn/Steps';
 import { Hero, Card, Accordion, Icon, En, Verse } from '../../components/ui';
+import SourceNote from '../../components/SourceNote';
 
 export default function JanazaPage() {
   const { t } = useTranslation();
@@ -46,6 +47,7 @@ export default function JanazaPage() {
             <Link to="/learn/duas" className="btn primary">{t('View Duas')}</Link>
           </div>
         </div>
+        <SourceNote ids={['written']} />
       </div>
     </>
   );

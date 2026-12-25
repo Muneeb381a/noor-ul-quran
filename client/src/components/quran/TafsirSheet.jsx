@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getTafsir } from '../../services/quranService';
@@ -54,6 +55,7 @@ export default function TafsirSheet({ surah, ayah, onClose }) {
           {TAFSIRS.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
         </select>
         {covered.length > 1 && <p className="note small">{t('This commentary covers ayat {{from}} to {{to}}.', { from: covered[0], to: covered.at(-1) })}</p>}
+        <p className="small muted">{t('Source')}: {TAFSIRS.find((x) => x.id === id)?.name} · Quran.com · <Link to="/sources#tafsir">{t('Details')}</Link></p>
         {isLoading && <div className="skeleton" style={{ height: 160 }} />}
         {isError && (
           <Empty icon="alert" title={t('Could not load. Check your connection.')}>

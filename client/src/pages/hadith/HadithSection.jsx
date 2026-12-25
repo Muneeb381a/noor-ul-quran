@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { getBook, loadSection } from '../../services/hadith';
 import HadithCard from '../../components/hadith/HadithCard';
 import { Hero, Empty } from '../../components/ui';
+import SourceNote from '../../components/SourceNote';
 
 const PAGE = 25;
 
@@ -57,6 +58,7 @@ function Reader({ book, info }) {
           {prev ? <Link to={`/hadith/${book.id}/${prev.n}`} className="btn">← {t('Previous chapter')}</Link> : <span />}
           {next && <Link to={`/hadith/${book.id}/${next.n}`} className="btn primary">{t('Next chapter')} →</Link>}
         </div>
+        <SourceNote ids={['hadith-data','hadith-translators']} />
       </div>
     </>
   );

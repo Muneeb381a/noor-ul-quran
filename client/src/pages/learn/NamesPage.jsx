@@ -4,6 +4,7 @@ import { NAMES, nameOfDay } from '../../data/names';
 import { useLang } from '../../context/LanguageContext';
 import { loadLearned, toggleLearned } from '../../services/names';
 import { Hero, Card, Search, Icon } from '../../components/ui';
+import SourceNote from '../../components/SourceNote';
 
 // Arabic without the vowel marks, so a search typed on a plain keyboard still matches
 const plain = (text) => text.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').replace(/[\u0622\u0623\u0625]/g, '\u0627');
@@ -58,6 +59,7 @@ export default function NamesPage() {
           })}
         </div>
         <p className="small muted">{t('Lists of the names differ slightly between scholars. The meanings are short summaries.')}</p>
+        <SourceNote ids={['written']} />
       </div>
     </>
   );
