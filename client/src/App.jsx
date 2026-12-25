@@ -60,6 +60,8 @@ const KidsSurahs = lazy(() => import('./pages/kids/KidsSurahs'));
 const KidsDuas = lazy(() => import('./pages/kids/KidsDuas'));
 const KidsMatch = lazy(() => import('./pages/kids/KidsMatch'));
 const KidsCount = lazy(() => import('./pages/kids/KidsCount'));
+const KidsRewards = lazy(() => import('./pages/kids/KidsRewards'));
+const KidsShell = lazy(() => import('./components/kids/KidsShell'));
 const DownloadsPage = lazy(() => import('./pages/quran/DownloadsPage'));
 const KhatamPage = lazy(() => import('./pages/quran/KhatamPage'));
 const ZakatPage = lazy(() => import('./pages/prayer/ZakatPage'));
@@ -145,13 +147,16 @@ export default function App() {
             <Route path="/my-duas" element={<MyDuasPage />} />
             <Route path="/hifz-test" element={<HifzTestPage />} />
             <Route path="/hifz-revision" element={<RevisionPage />} />
-            <Route path="/kids" element={<KidsHome />} />
-            <Route path="/kids/letters" element={<KidsLetters />} />
-            <Route path="/kids/surahs" element={<KidsSurahs />} />
-            <Route path="/kids/surahs/:n" element={<KidsSurahs />} />
-            <Route path="/kids/duas" element={<KidsDuas />} />
-            <Route path="/kids/match" element={<KidsMatch />} />
-            <Route path="/kids/count" element={<KidsCount />} />
+            <Route element={<KidsShell />}>
+              <Route path="/kids" element={<KidsHome />} />
+              <Route path="/kids/letters" element={<KidsLetters />} />
+              <Route path="/kids/surahs" element={<KidsSurahs />} />
+              <Route path="/kids/surahs/:n" element={<KidsSurahs />} />
+              <Route path="/kids/duas" element={<KidsDuas />} />
+              <Route path="/kids/match" element={<KidsMatch />} />
+              <Route path="/kids/count" element={<KidsCount />} />
+              <Route path="/kids/rewards" element={<KidsRewards />} />
+            </Route>
             <Route path="/downloads" element={<DownloadsPage />} />
             <Route path="/stories/:id" element={<StoryPage />} />
             <Route path="/zakat" element={<ZakatPage />} />

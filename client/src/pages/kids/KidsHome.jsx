@@ -8,11 +8,11 @@ import { Hero, Icon } from '../../components/ui';
 import Mascot from '../../components/kids/Mascot';
 
 const TILES = [
-  { to: '/kids/letters', tone: '#0d9488', title: 'Find the letter', text: 'Listen and tap the right Arabic letter.', arabic: 'ب' },
-  { to: '/kids/surahs', tone: '#7c3aed', title: 'Little surahs', text: 'Listen, say it, and earn a badge.', arabic: 'ق' },
-  { to: '/kids/duas', tone: '#b45309', title: 'My daily duas', text: 'One dua at a time, every day.', arabic: 'د' },
-  { to: '/kids/match', tone: '#0284c7', title: 'Match the pairs', text: 'Find a letter and its name.', arabic: 'م' },
-  { to: '/kids/count', tone: '#dc2626', title: 'Count with Noor', text: 'Count the stars and tap the number.', arabic: '٣' },
+  { to: '/kids/letters', tone: '#ffb9a8', title: 'Find the letter', text: 'Listen and tap the right Arabic letter.', arabic: 'ب' },
+  { to: '/kids/surahs', tone: '#d8d3ff', title: 'Little surahs', text: 'Listen, say it, and earn a badge.', arabic: 'ق' },
+  { to: '/kids/duas', tone: '#ffd27a', title: 'My daily duas', text: 'One dua at a time, every day.', arabic: 'د' },
+  { to: '/kids/match', tone: '#bfebdd', title: 'Match the pairs', text: 'Find a letter and its name.', arabic: 'م' },
+  { to: '/kids/count', tone: '#cfe8f3', title: 'Count with Noor', text: 'Count the stars and tap the number.', arabic: '٣' },
 ];
 
 export default function KidsHome() {
