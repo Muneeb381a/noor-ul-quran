@@ -53,6 +53,7 @@ const GuidePage = lazy(() => import('./pages/learn/GuidePage'));
 const SeerahPage = lazy(() => import('./pages/learn/SeerahPage'));
 const MyDuasPage = lazy(() => import('./pages/learn/MyDuasPage'));
 const HifzTestPage = lazy(() => import('./pages/hifz/HifzTestPage'));
+const RevisionPage = lazy(() => import('./pages/hifz/RevisionPage'));
 const DownloadsPage = lazy(() => import('./pages/quran/DownloadsPage'));
 const KhatamPage = lazy(() => import('./pages/quran/KhatamPage'));
 const ZakatPage = lazy(() => import('./pages/prayer/ZakatPage'));
@@ -137,6 +138,7 @@ export default function App() {
             <Route path="/seerah" element={<SeerahPage />} />
             <Route path="/my-duas" element={<MyDuasPage />} />
             <Route path="/hifz-test" element={<HifzTestPage />} />
+            <Route path="/hifz-revision" element={<RevisionPage />} />
             <Route path="/downloads" element={<DownloadsPage />} />
             <Route path="/stories/:id" element={<StoryPage />} />
             <Route path="/zakat" element={<ZakatPage />} />

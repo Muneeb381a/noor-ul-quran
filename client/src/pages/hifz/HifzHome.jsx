@@ -24,6 +24,7 @@ export default function HifzHome() {
       <Hero title={t('Hifz Tracker')} arabic="تتبع الحفظ">
         <div className="row">
           <Link to="/hifz/new-log" className="btn gold"><Icon name="plus" size={18} />{t('Log Session')}</Link>
+          <Link to="/hifz-revision" className="btn on-hero"><Icon name="calendar" size={18} />{t('Revision plan')}</Link>
           <Link to="/hifz-test" className="btn on-hero"><Icon name="target" size={18} />{t('Hifz Test')}</Link>
           <Link to="/hifz/mistakes" className="btn on-hero"><Icon name="alert" size={18} />{t('Mistakes')}</Link>
         </div>

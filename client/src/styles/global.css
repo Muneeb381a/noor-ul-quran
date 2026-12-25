@@ -743,3 +743,11 @@ a.card:hover { transform: translateY(-2px); border-color: var(--gold); }
 /* A note under an ayah */
 .ayah-note { display: block; width: 100%; text-align: start; margin: .3rem 0 .2rem; padding: .6rem .8rem; border-radius: 12px; border: 1px dashed var(--gold); background: var(--accent-soft); color: var(--text); font: inherit; font-size: .92rem; line-height: 1.7; white-space: pre-wrap; cursor: pointer; }
 .ayah-note::before { content: "✎ "; color: var(--gold-deep, #8a6a1f); }
+
+/* Hifz revision plan */
+.rev-grades { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
+.rev-grades .btn { flex-direction: column; gap: .1rem; padding-inline: .3rem; min-height: 52px; }
+.rev-grades .btn small { font-size: .7rem; opacity: .8; font-weight: 600; }
+.rev-grades .rev-again { border-color: #c0564a; color: #a53f33; }
+.rev-grades .rev-good { border-color: var(--gold); }
+.rev-grades .rev-easy { background: var(--gold-light); color: #0b1f33; border-color: var(--gold-light); }
