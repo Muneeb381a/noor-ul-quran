@@ -51,6 +51,7 @@ const TOOL_GROUPS = [
     ['/hifz-revision', 'calendar', 'Revision plan'],
   ] },
   { title: 'Family & Growth', tools: [
+    ['/kids', 'star', 'Kids corner'],
     ['/stories', 'book', 'Stories for Children'],
     ['/names', 'star', '99 Names of Allah'],
     ['/challenges', 'flame', 'Challenges'],
