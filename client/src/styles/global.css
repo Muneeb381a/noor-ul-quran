@@ -891,3 +891,14 @@ html[lang='ur'] .home-hero h1 { font-size: clamp(1.7rem, 5vw, 3rem); line-height
 .kids-promo-ic { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; background: #fff6e5; color: #07707b; flex: none; }
 .tools a > span { border-radius: 20px; height: 64px; max-width: 88px; }
 .tool-groups .tools a { font-weight: 700; }
+
+/* ===== Redesign phase 3: calmer accents on Learn, Quran cards ===== */
+.toned:nth-child(4n+1) { --tone: #0e5b47 !important; }
+.toned:nth-child(4n+2) { --tone: #8a6a1f !important; }
+.toned:nth-child(4n+3) { --tone: #2a6f7a !important; }
+.toned:nth-child(4n+4) { --tone: #a5543a !important; }
+:root[data-theme='dark'] .toned:nth-child(4n+1) { --tone: #6fd9b0 !important; }
+:root[data-theme='dark'] .toned:nth-child(4n+2) { --tone: #e6c37e !important; }
+:root[data-theme='dark'] .toned:nth-child(4n+3) { --tone: #7fc6d1 !important; }
+:root[data-theme='dark'] .toned:nth-child(4n+4) { --tone: #e8a68c !important; }
+.card.link-card, .surah-row, .toned { border-radius: 22px; }
