@@ -789,3 +789,21 @@ a.card:hover { transform: translateY(-2px); border-color: var(--gold); }
 .kids-mascot-row { display: flex; justify-content: center; margin-block: -.4rem; }
 .kids-bubble { flex: 1 1 0; min-width: 0; }
 @media (max-width: 400px) { .kids-hello { flex-direction: column; gap: .2rem; } .kids-hello .mascot { margin-inline-start: 0; } .kids-bubble { flex: none; width: 100%; } .kids-bubble::before { display: none; } }
+
+.kids-memory { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+.kids-card { min-height: 92px; border-radius: 20px; border: 2px solid rgba(200, 163, 90, .5); background: var(--night); color: var(--gold-light); font-size: 2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: .2rem; }
+.kids-card.up { background: var(--surface, #fff); color: inherit; border-color: var(--gold); }
+.kids-card.done { background: #cdeed9; border-color: #1f9d55; }
+.kids-face-ar { font-size: 2.6rem; line-height: 1.4; }
+.kids-face-name { display: flex; flex-direction: column; align-items: center; line-height: 1.3; }
+.kids-face-name b { font-size: 1.05rem; }
+.kids-face-name small { font-size: .95rem; opacity: .8; }
+.kids-things { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; color: var(--gold); min-height: 90px; align-content: center; }
+.kids-said { text-align: center; }
+.kids-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.kids-number { min-height: 90px; border-radius: 24px; border: 2px solid var(--line, rgba(0, 0, 0, .12)); background: var(--surface, #fff); color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+.kids-number b { font-size: 2.2rem; line-height: 1.1; }
+.kids-indic { font-family: 'Amiri', 'Noto Naskh Arabic', serif; font-size: 1.5rem; opacity: .75; line-height: 1.2; }
+.kids-number:active { transform: scale(.97); }
+.kids-number.good { background: #cdeed9; border-color: #1f9d55; }
+.kids-number.bad { background: #f6d5d0; border-color: #c0564a; opacity: .6; animation: kids-shake .3s; }

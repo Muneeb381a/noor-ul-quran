@@ -8,15 +8,21 @@ const GOLD = 0xd99a1e;
 const INK = 0x2a1c10;
 
 function crescentShape() {
-  // Big circle (radius 1) with a smaller circle cut out of it; the horns point right
+  // Big circle (radius 1) with a smaller circle cut out of it; the horns point right and end in a small round tip
   const R = 1; const c = 0.5; const r = 0.8;
   const x = (R * R - r * r + c * c) / (2 * c);
   const y = Math.sqrt(R * R - x * x);
   const outer = Math.atan2(y, x);
   const inner = Math.atan2(y, x - c);
+  const cut = 0.1; // how far back from the sharp point each arc stops
+  const oa = outer + cut; const ia = inner + cut * 1.25;
+  const tipTop = new THREE.Vector2(x, y); const tipBottom = new THREE.Vector2(x, -y);
   const s = new THREE.Shape();
-  s.absarc(0, 0, R, outer, Math.PI * 2 - outer, false);
-  s.absarc(c, 0, r, Math.PI * 2 - inner, inner, true);
+  s.absarc(0, 0, R, oa, Math.PI * 2 - oa, false);
+  // round the lower tip: from the end of the outer arc to the start of the inner arc, bulging towards the sharp point
+  s.quadraticCurveTo(tipBottom.x, tipBottom.y, c + r * Math.cos(Math.PI * 2 - ia), r * Math.sin(Math.PI * 2 - ia));
+  s.absarc(c, 0, r, Math.PI * 2 - ia, ia, true);
+  s.quadraticCurveTo(tipTop.x, tipTop.y, Math.cos(oa), Math.sin(oa));
   return s;
 }
 
@@ -33,7 +39,7 @@ function starShape(points = 8, outer = 1, inner = 0.62) {
 }
 
 function solid(shape, depth, bevel, material) {
-  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 8, curveSegments: 72 });
+  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 10, curveSegments: 96 });
   g.translate(0, 0, -depth / 2);
   return new THREE.Mesh(g, material);
 }
@@ -87,10 +93,10 @@ export function createMascot(canvas, { reduceMotion = false } = {}) {
 
   // Noor the crescent. The geometry is turned so the horns point up and the thick part is the "face".
   const noor = new THREE.Group();
-  const body = solid(crescentShape(), 0.36, 0.09, gold);
+  const body = solid(crescentShape(), 0.36, 0.07, gold);
   body.rotation.z = Math.PI / 2;
   noor.add(body);
-  const f = face(1.15, 0.36 / 2 + 0.09 + 0.004);
+  const f = face(1.15, 0.36 / 2 + 0.07 + 0.004);
   f.group.position.set(0, -0.56, 0);
   noor.add(f.group);
   noor.position.set(-0.3, -0.05, 0);

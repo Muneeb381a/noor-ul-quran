@@ -58,6 +58,8 @@ const KidsHome = lazy(() => import('./pages/kids/KidsHome'));
 const KidsLetters = lazy(() => import('./pages/kids/KidsLetters'));
 const KidsSurahs = lazy(() => import('./pages/kids/KidsSurahs'));
 const KidsDuas = lazy(() => import('./pages/kids/KidsDuas'));
+const KidsMatch = lazy(() => import('./pages/kids/KidsMatch'));
+const KidsCount = lazy(() => import('./pages/kids/KidsCount'));
 const DownloadsPage = lazy(() => import('./pages/quran/DownloadsPage'));
 const KhatamPage = lazy(() => import('./pages/quran/KhatamPage'));
 const ZakatPage = lazy(() => import('./pages/prayer/ZakatPage'));
@@ -148,6 +150,8 @@ export default function App() {
             <Route path="/kids/surahs" element={<KidsSurahs />} />
             <Route path="/kids/surahs/:n" element={<KidsSurahs />} />
             <Route path="/kids/duas" element={<KidsDuas />} />
+            <Route path="/kids/match" element={<KidsMatch />} />
+            <Route path="/kids/count" element={<KidsCount />} />
             <Route path="/downloads" element={<DownloadsPage />} />
             <Route path="/stories/:id" element={<StoryPage />} />
             <Route path="/zakat" element={<ZakatPage />} />

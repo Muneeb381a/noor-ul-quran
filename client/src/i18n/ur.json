@@ -1068,5 +1068,15 @@
   "Listen, say it, and earn a badge.": "سنیں، پڑھیں اور بیج جیتیں۔",
   "One dua at a time, every day.": "روز ایک ایک دعا۔",
   "Assalamu alaikum!": "السلام علیکم!",
-  "I am Noor. Let's learn together!": "میں نور ہوں۔ آؤ مل کر سیکھیں!"
+  "I am Noor. Let's learn together!": "میں نور ہوں۔ آؤ مل کر سیکھیں!",
+  "+{{n}} stars": "+{{n}} ستارے",
+  "Card": "کارڈ",
+  "Count the stars and tap the number.": "ستارے گنیں اور صحیح عدد دبائیں۔",
+  "Count with Noor": "نور کے ساتھ گنتی",
+  "Match the pairs": "جوڑے ملائیں",
+  "Pairs: {{n}} of {{total}} · Turns: {{m}}": "جوڑے: {{total}} میں سے {{n}} · باریاں: {{m}}",
+  "Stars to count": "گننے کے ستارے",
+  "Turn two cards. A letter and its name make a pair.": "دو کارڈ پلٹیں۔ حرف اور اس کا نام ایک جوڑا بناتے ہیں۔",
+  "You found all pairs in {{m}} turns.": "آپ نے سب جوڑے {{m}} باریوں میں ڈھونڈ لیے۔",
+  "Find a letter and its name.": "حرف اور اس کا نام ڈھونڈیں۔"
 }
