@@ -277,7 +277,7 @@ th { font-size: .74rem; color: var(--muted); }
 .ayah.flash { border-inline-start-color: var(--gold); background: var(--accent-soft); }
 .ayah > .quran { line-height: var(--reader-lh, 2.5); text-align: right; margin-bottom: .5rem; padding-inline: .5rem; }
 .ayah-end { color: var(--accent); font-size: .75em; white-space: nowrap; }
-.ayah-tools { display: flex; align-items: center; gap: .2rem; margin-top: .8rem; }
+.ayah-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem; margin-top: .8rem; }
 .ayah-tools .medal { width: 38px; height: 38px; font-size: .72rem; margin-inline-end: auto; }
 .bismillah { text-align: center; font-size: 1.9rem; color: var(--teal); padding: .5rem 0 .25rem; }
 
@@ -543,6 +543,7 @@ html[dir='rtl'] .group-label::after { background: linear-gradient(to left, var(-
   .player { gap: .35rem; inset-inline: .5rem; }
   .player .chip { padding-inline: .5rem; font-size: .74rem; }
   .player select { font-size: .78rem; padding-inline: .25rem; }
+  .player label { flex: 1 1 100%; order: 1; }
   .player .icon-btn { width: 32px; }
 }
 
@@ -738,3 +739,7 @@ a.card:hover { transform: translateY(-2px); border-color: var(--gold); }
 .page-bar .icon-btn { color: var(--gold-light); }
 .page-bar .icon-btn.on { background: var(--night-2); }
 .page-bar .btn { min-height: 40px; }
+
+/* A note under an ayah */
+.ayah-note { display: block; width: 100%; text-align: start; margin: .3rem 0 .2rem; padding: .6rem .8rem; border-radius: 12px; border: 1px dashed var(--gold); background: var(--accent-soft); color: var(--text); font: inherit; font-size: .92rem; line-height: 1.7; white-space: pre-wrap; cursor: pointer; }
+.ayah-note::before { content: "✎ "; color: var(--gold-deep, #8a6a1f); }

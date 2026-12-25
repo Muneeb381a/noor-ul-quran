@@ -15,6 +15,8 @@ import { useLang } from '../../context/LanguageContext';
 import toast from 'react-hot-toast';
 import AudioProgress from '../../components/quran/AudioProgress';
 import TajweedLegend from '../../components/quran/TajweedLegend';
+import NoteSheet from '../../components/quran/NoteSheet';
+import { getNotes, subscribeNotes, findNote } from '../../services/notes';
 import RepeatSheet from '../../components/quran/RepeatSheet';
 import { getAudioPrefs, subscribeAudioPrefs, RATES } from '../../services/audioPrefs';
 import ReaderSettings from '../../components/quran/ReaderSettings';
@@ -39,6 +41,8 @@ function SurahReader({ num }) {
   const { data: surahs } = useSurahs();
   const { play, playAll, playRange, stop, seek, setRate, playingAll, currentAyah, position } = useAudio();
   const audioPrefs = useSyncExternalStore(subscribeAudioPrefs, getAudioPrefs);
+  const notes = useSyncExternalStore(subscribeNotes, getNotes);
+  const [noteFor, setNoteFor] = useState(null); // { surah, ayah, ayahText } while a note is open
   const [repeat, setRepeat] = useState(null); // { from, to } while the practice sheet is open
 
   const [showTrans, setShowTrans] = useState(() => localStorage.getItem('nq_reader_trans') !== 'off');
@@ -191,6 +195,9 @@ function SurahReader({ num }) {
                     ? <span dangerouslySetInnerHTML={{ __html: tajweed.data[n] }} />
                     : (n === 1 ? stripBismillah(ayah.text, num) : ayah.text)} <span className="ayah-end">﴿{toArabicDigits(n)}﴾</span>
                 </p>
+                {findNote(notes, num, n) && (
+                  <button type="button" className="ayah-note" dir="auto" onClick={() => setNoteFor({ surah: num, ayah: n, ayahText: n === 1 ? stripBismillah(ayah.text, num) : ayah.text })}>{findNote(notes, num, n).text}</button>
+                )}
                 {showTrans && <Translations en={prefs.lang !== 'ur' ? enAyahs[i]?.text : null} ur={prefs.lang !== 'en' ? urAyahs[i]?.text : null} />}
                 <div className="ayah-tools">
                   <span className="medal">{n}</span>
@@ -201,6 +208,10 @@ function SurahReader({ num }) {
                   </button>
                   <button type="button" className="icon-btn" onClick={() => setRepeat({ from: n, to: n })} aria-label={t('Repeat ayah {{n}}', { n })}>
                     <Icon name="repeat" size={18} />
+                  </button>
+                  <button type="button" className={`icon-btn${findNote(notes, num, n) ? ' on' : ''}`} aria-label={t('Note on ayah {{n}}', { n })}
+                    onClick={() => setNoteFor({ surah: num, ayah: n, ayahText: n === 1 ? stripBismillah(ayah.text, num) : ayah.text })}>
+                    <Icon name="note" size={18} />
                   </button>
                   <button type="button" className={`icon-btn${isBookmarked(bookmarks, num, n) ? ' on' : ''}`}
                     aria-pressed={isBookmarked(bookmarks, num, n)} aria-label={t('Bookmark ayah {{n}}', { n })}
@@ -253,6 +264,7 @@ function SurahReader({ num }) {
           </button>
         </aside>
 
+        {noteFor && <NoteSheet {...noteFor} onClose={() => setNoteFor(null)} />}
         {repeat && (
           <RepeatSheet count={ayahs.length} initialFrom={repeat.from} initialTo={repeat.to} onClose={() => setRepeat(null)}
             onStart={({ from, to, each, rounds, gap }) => {

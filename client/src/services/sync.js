@@ -3,7 +3,7 @@ import api from './api';
 // Keeps a signed-in reader's saved items and settings the same on every device.
 // Each key carries the time of its last change; between two copies the newer one wins.
 const KEYS = new Set([
-  'nq_bookmarks', 'nq_tasbeeh', 'nq_tasbeeh_custom', 'nq_tasbeeh_days', 'nq_khatam', 'nq_azkaar',
+  'nq_bookmarks', 'nq_notes', 'nq_collections', 'nq_tasbeeh', 'nq_tasbeeh_custom', 'nq_tasbeeh_days', 'nq_khatam', 'nq_azkaar',
   'nq_challenges', 'nq_ramadan', 'nq_stories', 'nq_names', 'nq_qaza', 'nq_quiz', 'nq_hifztest', 'nq_myduas', 'nq_seerah', 'nq_guides', 'nq_bedtime', 'nq_salah', 'nq_madhab', 'nq_hadith_saved', 'nq_tafsir', 'nq_reciter', 'nq_reader_trans', 'nq_reader_font',
   'nq_reader_prefs', 'nq_hijri_offset', 'nq_last', 'nq_prayer', 'nq_lang',
 ]);
@@ -48,6 +48,8 @@ const incoming = (key, remoteRaw, localRaw) => {
 // Lists that are joined, not replaced, when a device meets the cloud for the first time
 const UNION = {
   nq_bookmarks: (b) => `${b.surah}:${b.ayah}`,
+  nq_notes: (n) => `${n.surah}:${n.ayah}`,
+  nq_collections: (c) => c.id,
   nq_hadith_saved: (s) => `${s.book}:${s.n}`,
   nq_tasbeeh_custom: (d) => d.id,
 };

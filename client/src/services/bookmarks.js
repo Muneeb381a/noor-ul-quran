@@ -29,9 +29,14 @@ export function toggleBookmark(entry) {
   listeners.forEach((listener) => listener());
 }
 
-// A short note the reader keeps with a saved ayah
-export function setBookmarkNote(surah, ayah, note) {
-  cache = getBookmarks().map((b) => (b.surah === surah && b.ayah === ayah ? { ...b, note: note.slice(0, 500) } : b));
+// Puts a bookmark in a named list, or takes it out of one (id = null)
+export function setBookmarkCollection(surah, ayah, id) {
+  cache = getBookmarks().map((b) => {
+    if (b.surah !== surah || b.ayah !== ayah) return b;
+    const { collection, ...rest } = b;
+    void collection;
+    return id ? { ...rest, collection: id } : rest;
+  });
   localStorage.setItem(KEY, JSON.stringify(cache));
   listeners.forEach((listener) => listener());
 }

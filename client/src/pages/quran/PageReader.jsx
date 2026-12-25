@@ -8,6 +8,8 @@ import { stripBismillah, toArabicDigits, PAGE_COUNT } from '../../utils/quranHel
 import { getBookmarks, subscribeBookmarks, isBookmarked, toggleBookmark } from '../../services/bookmarks';
 import { getReaderPrefs, subscribeReaderPrefs } from '../../services/readerPrefs';
 import { saveLastRead } from '../../services/lastRead';
+import NoteSheet from '../../components/quran/NoteSheet';
+import { getNotes, subscribeNotes, findNote } from '../../services/notes';
 import SurahTitle from '../../components/quran/SurahTitle';
 import { Icon, Empty } from '../../components/ui';
 
@@ -27,6 +29,8 @@ function Page({ page }) {
   const { play, playAll, stop, currentAyah, playingAll } = useAudio();
   const [selected, setSelected] = useState(null); // the ayah that was tapped
   const [jump, setJump] = useState('');
+  const notes = useSyncExternalStore(subscribeNotes, getNotes);
+  const [noting, setNoting] = useState(false);
 
   const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['page', page], queryFn: () => getPage(page), staleTime: Infinity });
 
@@ -125,6 +129,11 @@ function Page({ page }) {
         </nav>
       </div>
 
+      {noting && sel && (
+        <NoteSheet surah={sel.surah.number} ayah={sel.numberInSurah} onClose={() => setNoting(false)}
+          ayahText={sel.numberInSurah === 1 ? stripBismillah(sel.text, sel.surah.number) : sel.text} />
+      )}
+
       <aside className="page-bar" aria-live="polite">
         {sel ? (
           <>
@@ -135,6 +144,8 @@ function Page({ page }) {
               aria-label={t('Bookmark ayah {{n}}', { n: sel.numberInSurah })}
               onClick={() => toggleBookmark({ surah: sel.surah.number, ayah: sel.numberInSurah, text: sel.numberInSurah === 1 ? stripBismillah(sel.text, sel.surah.number) : sel.text })}>
               <Icon name="bookmark" size={18} /></button>
+            <button type="button" className={`icon-btn${findNote(notes, sel.surah.number, sel.numberInSurah) ? ' on' : ''}`} onClick={() => setNoting(true)}
+              aria-label={t('Note on ayah {{n}}', { n: sel.numberInSurah })}><Icon name="note" size={18} /></button>
             <Link className="btn" to={`/quran/${sel.surah.number}?ayah=${sel.numberInSurah}`}><Icon name="book" size={16} />{t('Translation and tafsir')}</Link>
           </>
         ) : (
