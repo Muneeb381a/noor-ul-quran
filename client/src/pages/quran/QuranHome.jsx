@@ -3,10 +3,19 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useSurahs } from '../../hooks/useQuran';
 import { JUZ_STARTS } from '../../data/reference';
-import { toArabicDigits, PAGE_COUNT } from '../../utils/quranHelpers';
+import { PAGE_COUNT } from '../../utils/quranHelpers';
 import OfflineCard from '../../components/quran/OfflineCard';
 import { SURAH_NAMES } from '../../data/surahs';
+import { getLastRead } from '../../services/lastRead';
 import { Hero, Chips, Search, Empty, Icon } from '../../components/ui';
+
+const Segment = ({ items, value, onChange }) => (
+  <div className="seg wide" role="tablist">
+    {items.map(([id, label]) => (
+      <button key={id} type="button" role="tab" aria-selected={value === id} className={value === id ? 'on' : ''} onClick={() => onChange(id)}>{label}</button>
+    ))}
+  </div>
+);
 
 // Juz in which the first ayah of a surah falls
 function juzOfSurah(n) {
@@ -27,6 +36,7 @@ export default function QuranHome() {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
+  const last = getLastRead();
 
   const q = search.trim().toLowerCase();
   const filtered = surahs?.filter((s) =>
@@ -36,23 +46,32 @@ export default function QuranHome() {
 
   return (
     <>
-      <Hero arabic="القرآن الكريم" title={t('The Noble Quran')} subtitle={t('114 Surahs · 6,236 Ayahs · 30 Juz')}>
-        <div className="row">
-          <Link to="/quran/search" className="btn gold"><Icon name="search" size={18} />{t('Search the Quran')}</Link>
-          <Link to="/quran/bookmarks" className="btn on-hero"><Icon name="bookmark" size={18} />{t('Bookmarks')}</Link>
-        </div>
-      </Hero>
-      <div className="toolbar">
-        <div className="wrap row">
-          <Search value={search} onChange={setSearch} placeholder={t('Search by name or number...')} />
-          <Chips value={filter} onChange={setFilter} items={[
-            { id: 'all', label: t('All Surahs') },
-            { id: 'Meccan', label: t('Makki') },
-            { id: 'Medinan', label: t('Madani') },
-            { id: 'juz', label: t('Juz') },
-            { id: 'page', label: t('Pages') },
-          ]} />
-        </div>
+      <Hero title={t('The Noble Quran')} subtitle={t('114 Surahs · 6,236 Ayahs · 30 Juz')} actions={(
+        <>
+          <Link to="/quran/search" className="icon-btn round" aria-label={t('Search the Quran')}><Icon name="search" size={20} /></Link>
+          <Link to="/quran/bookmarks" className="icon-btn round" aria-label={t('Bookmarks')}><Icon name="bookmark" size={20} /></Link>
+        </>
+      )} />
+      <div className="wrap section stack quran-top">
+        <Segment value={filter === 'juz' || filter === 'page' ? filter : 'all'} onChange={(v) => setFilter(v)}
+          items={[['all', t('Surah')], ['juz', t('Juz')], ['page', t('Pages')]]} />
+        {last && filter !== 'juz' && filter !== 'page' && (
+          <Link to={`/quran/${last.surah}?ayah=${last.ayah}`} className="continue slim">
+            <span className="medal">{last.surah}</span>
+            <span className="grow"><small>{t('Continue reading')}</small><strong>{last.name} · {last.ayah}</strong></span>
+            <span className="play sm" aria-hidden="true"><Icon name="arrow" className="flip" size={16} /></span>
+          </Link>
+        )}
+        {filter !== 'juz' && filter !== 'page' && (
+          <>
+            <Search value={search} onChange={setSearch} placeholder={t('Search by name or number...')} />
+            <Chips value={filter} onChange={setFilter} items={[
+              { id: 'all', label: t('All Surahs') },
+              { id: 'Meccan', label: t('Makki') },
+              { id: 'Medinan', label: t('Madani') },
+            ]} />
+          </>
+        )}
       </div>
 
       <div className="wrap section stack">
@@ -98,9 +117,9 @@ export default function QuranHome() {
 
         <div className="grid" dir="ltr" hidden={filter === 'juz' || filter === 'page'}>
           {filtered.map((s) => (
-            <Link key={s.number} to={`/quran/${s.number}`} className="card" style={{ padding: '.85rem' }}>
+            <Link key={s.number} to={`/quran/${s.number}`} className="card li-row">
               <div className="row" style={{ flexWrap: 'nowrap' }}>
-                <span className="medal ar">{toArabicDigits(s.number)}</span>
+                <span className="num">{s.number}</span>
                 <div className="grow">
                   <strong>{s.englishName}</strong>
                   <div className="small muted">{s.numberOfAyahs} Ayahs · Juz {juzOfSurah(s.number)} · {s.revelationType === 'Meccan' ? 'Makki' : 'Madani'}</div>

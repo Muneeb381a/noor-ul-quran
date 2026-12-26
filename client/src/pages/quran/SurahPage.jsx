@@ -23,6 +23,7 @@ import ReaderSettings from '../../components/quran/ReaderSettings';
 import { getReaderPrefs, subscribeReaderPrefs, LINE_HEIGHTS } from '../../services/readerPrefs';
 import { Icon, Translations, Empty } from '../../components/ui';
 import SourceNote from '../../components/SourceNote';
+import SourceSheet from '../../components/SourceSheet';
 
 const STORAGE_KEY = (num) => `quran_progress_${num}`;
 const savedAyah = (num) => Number(localStorage.getItem(STORAGE_KEY(num))) || 0;
@@ -59,6 +60,8 @@ function SurahReader({ num }) {
   const loaded = Boolean(arabic.data);
   const bookmarks = useSyncExternalStore(subscribeBookmarks, getBookmarks);
   const [tafsirAyah, setTafsirAyah] = useState(null);
+  const [sel, setSel] = useState(null); // the ayah whose action bar is open
+  const [sourceOpen, setSourceOpen] = useState(false);
   const [reciter, setReciter] = useState(() => getReciter().id);
 
   // Search results and bookmarks link straight to an ayah (?ayah=N)
@@ -136,6 +139,8 @@ function SurahReader({ num }) {
   const closeTafsir = useCallback(() => setTafsirAyah(null), []);
   const surah = arabic.data;
   const ayahs = surah?.ayahs || [];
+  const selAyah = sel ? ayahs.find((a) => a.numberInSurah === sel) : null;
+  const selText = selAyah ? (sel === 1 ? stripBismillah(selAyah.text, num) : selAyah.text) : '';
   const enAyahs = transEn.data?.ayahs || [];
   const urAyahs = transUr.data?.ayahs || [];
 
@@ -190,7 +195,8 @@ function SurahReader({ num }) {
             const playing = currentAyah === ayah.number;
             return (
               <article key={ayah.number} ref={(el) => { ayahRefs.current[n] = el; }} data-ayah={n}
-                className={`ayah${playing ? ' playing' : resumeFlash === n ? ' flash' : ''}`}>
+                className={`ayah${playing ? ' playing' : resumeFlash === n ? ' flash' : ''}${sel === n ? ' selected' : ''}`}
+                onClick={(e) => { if (!e.target.closest('button, a') && !window.getSelection()?.toString()) setSel(sel === n ? null : n); }}>
                 <p className={`quran${prefs.tajweed && tajweed.data?.[n] ? ' tajweed' : ''}`} lang="ar" style={{ fontSize: prefs.size }}>
                   {prefs.tajweed && tajweed.data?.[n]
                     ? <span dangerouslySetInnerHTML={{ __html: tajweed.data[n] }} />
@@ -200,29 +206,10 @@ function SurahReader({ num }) {
                   <button type="button" className="ayah-note" dir="auto" onClick={() => setNoteFor({ surah: num, ayah: n, ayahText: n === 1 ? stripBismillah(ayah.text, num) : ayah.text })}>{findNote(notes, num, n).text}</button>
                 )}
                 {showTrans && <Translations en={prefs.lang !== 'ur' ? enAyahs[i]?.text : null} ur={prefs.lang !== 'en' ? urAyahs[i]?.text : null} />}
-                <div className="ayah-tools">
-                  <span className="medal">{n}</span>
-                  <button type="button" className={`icon-btn${playing ? ' on' : ''}`}
-                    onClick={() => (playing ? stop() : play(ayah.number))}
-                    aria-label={playing ? t('Stop') : t('Play ayah {{n}}', { n })}>
-                    <Icon name={playing ? 'stop' : 'volume'} size={18} />
-                  </button>
-                  <button type="button" className="icon-btn" onClick={() => setRepeat({ from: n, to: n })} aria-label={t('Repeat ayah {{n}}', { n })}>
-                    <Icon name="repeat" size={18} />
-                  </button>
-                  <button type="button" className={`icon-btn${findNote(notes, num, n) ? ' on' : ''}`} aria-label={t('Note on ayah {{n}}', { n })}
-                    onClick={() => setNoteFor({ surah: num, ayah: n, ayahText: n === 1 ? stripBismillah(ayah.text, num) : ayah.text })}>
-                    <Icon name="note" size={18} />
-                  </button>
-                  <button type="button" className={`icon-btn${isBookmarked(bookmarks, num, n) ? ' on' : ''}`}
-                    aria-pressed={isBookmarked(bookmarks, num, n)} aria-label={t('Bookmark ayah {{n}}', { n })}
-                    onClick={() => toggleBookmark({ surah: num, ayah: n, text: n === 1 ? stripBismillah(ayah.text, num) : ayah.text })}>
-                    <Icon name="bookmark" size={18} />
-                  </button>
-                  <button type="button" className="icon-btn" onClick={() => share(ayah, i)} aria-label={t('Share ayah {{n}}', { n })}>
-                    <Icon name="share" size={18} />
-                  </button>
-                  <button type="button" className="chip" onClick={() => setTafsirAyah(n)}>{t('Tafseer')}</button>
+                <div className="ayah-meta">
+                  <span className="ayah-no" dir="ltr">{num}:{n}</span>
+                  {playing && <span className="ayah-now">{t('Playing')}</span>}
+                  {showTrans && <button type="button" className="src-chip" onClick={() => setSourceOpen(true)}><Icon name="note" size={12} />{prefs.lang === 'ur' ? 'جالندھری' : 'Saheeh International'}</button>}
                 </div>
               </article>
             );
@@ -238,13 +225,27 @@ function SurahReader({ num }) {
         </div>
         </div>
 
-        <aside className="player">
+        {selAyah && !currentAyah && (
+          <div className="action-bar" role="toolbar" aria-label={t('Ayah {{n}}', { n: sel })}>
+            <button type="button" onClick={() => { setSel(null); play(selAyah.number); }} aria-label={t('Play ayah {{n}}', { n: sel })}><Icon name="play" size={18} />{t('Listen')}</button>
+            <button type="button" onClick={() => setRepeat({ from: sel, to: sel })} aria-label={t('Repeat ayah {{n}}', { n: sel })}><Icon name="repeat" size={18} />{t('Repeat')}</button>
+            <button type="button" className={isBookmarked(bookmarks, num, sel) ? 'on' : ''} aria-pressed={isBookmarked(bookmarks, num, sel)} aria-label={t('Bookmark ayah {{n}}', { n: sel })}
+              onClick={() => toggleBookmark({ surah: num, ayah: sel, text: selText })}><Icon name="bookmark" size={18} />{t('Save')}</button>
+            <button type="button" className={findNote(notes, num, sel) ? 'on' : ''} aria-label={t('Note on ayah {{n}}', { n: sel })}
+              onClick={() => setNoteFor({ surah: num, ayah: sel, ayahText: selText })}><Icon name="note" size={18} />{t('Note')}</button>
+            <button type="button" onClick={() => setTafsirAyah(sel)}><Icon name="book" size={18} />{t('Tafseer')}</button>
+            <button type="button" onClick={() => share(selAyah, sel - 1)} aria-label={t('Share ayah {{n}}', { n: sel })}><Icon name="share" size={18} />{t('Share')}</button>
+            <button type="button" className="ab-close" onClick={() => setSel(null)} aria-label={t('Close')}><Icon name="close" size={16} /></button>
+          </div>
+        )}
+
+        <aside className={`player${selAyah && !currentAyah ? ' under-bar' : ''}`}>
           {currentAyah && (
             <AudioProgress position={position} playingAll={playingAll} onSeek={seek}
               ayahNumber={ayahs.find((a) => a.number === currentAyah)?.numberInSurah} />
           )}
-          <button type="button" className="play" onClick={() => (playingAll ? stop() : playAll(ayahs.map((a) => a.number)))}>
-            <Icon name={playingAll ? 'stop' : 'play'} size={18} /><span>{playingAll ? t('Stop') : t('Play All')}</span>
+          <button type="button" className="play" onClick={() => (playingAll || currentAyah ? stop() : playAll(ayahs.map((a) => a.number)))}>
+            <Icon name={playingAll || currentAyah ? 'stop' : 'play'} size={18} /><span>{playingAll || currentAyah ? t('Stop') : t('Play All')}</span>
           </button>
           <label>
             <span className="sr-only">{t('Reciter')}</span>
@@ -275,6 +276,14 @@ function SurahReader({ num }) {
         )}
         <SourceNote ids={['quran-text','tr-sahih','tr-jalandhry','tajweed-colours','recitation']} />
         {settingsOpen && <ReaderSettings onClose={() => setSettingsOpen(false)} />}
+        {sourceOpen && (
+          <SourceSheet onClose={() => setSourceOpen(false)} rows={[
+            ['Arabic text', 'quran-text'],
+            ...(prefs.lang !== 'ur' ? [['English translation', 'tr-sahih']] : []),
+            ...(prefs.lang !== 'en' ? [['Urdu translation', 'tr-jalandhry']] : []),
+            ['Recitation', 'recitation', getReciter().name],
+          ]} />
+        )}
         {tafsirAyah && <TafsirSheet surah={num} ayah={tafsirAyah} onClose={closeTafsir} />}
       </div>
     </>

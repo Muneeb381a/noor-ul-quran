@@ -53,7 +53,7 @@ export function Icon({ name, size = 20, className }) {
 
 const TAB_ROOTS = ['/', '/quran', '/prayer', '/learn', '/more'];
 
-export function Hero({ eyebrow, title, arabic, subtitle, back, center, children }) {
+export function Hero({ eyebrow, title, arabic, subtitle, back, center, actions, children }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -71,6 +71,7 @@ export function Hero({ eyebrow, title, arabic, subtitle, back, center, children 
           {subtitle && <p>{subtitle}</p>}
           {children}
           </div>
+          {actions && <div className="hero-actions">{actions}</div>}
         </div>
         {arabic && <div className="ar hero-arabic" lang="ar">{arabic}</div>}
       </div>
