@@ -39,13 +39,11 @@ export default function SalahPage() {
       <Hero back={{ to: '/prayer', label: t('Prayer Times') }} title={t('Prayer Tracker')} arabic="متابعة الصلاة"
         subtitle={t('Mark each prayer, keep your streak and watch the month fill up.')} />
       <div className="wrap narrow section stack">
-        <Card>
-          <div className="grid small-cells" style={{ textAlign: 'center' }}>
-            <div><strong style={{ fontSize: '1.8rem' }} data-testid="salah-streak">{streak}</strong><p className="small muted">{t('days in a row')}</p></div>
-            <div><strong style={{ fontSize: '1.8rem' }} data-testid="salah-total">{total}</strong><p className="small muted">{t('prayers in 30 days')}</p></div>
-            <div><strong style={{ fontSize: '1.8rem' }} data-testid="salah-jamaat">{total ? Math.round((jamaat / total) * 100) : 0}%</strong><p className="small muted">{t('in jamaat')}</p></div>
-          </div>
-        </Card>
+        <div className="stat3">
+          <div><strong data-testid="salah-streak">{streak}</strong><span>{t('days in a row')}</span></div>
+          <div><strong data-testid="salah-total">{total}</strong><span>{t('prayers in 30 days')}</span></div>
+          <div><strong data-testid="salah-jamaat">{total ? Math.round((jamaat / total) * 100) : 0}%</strong><span>{t('in jamaat')}</span></div>
+        </div>
 
         <Chips value={offset} onChange={setOffset} items={Array.from({ length: 7 }, (_, i) => ({ id: i, label: dayLabel(i) }))} />
 
