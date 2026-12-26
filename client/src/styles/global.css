@@ -1161,3 +1161,12 @@ a.card.li-row .row { gap: .75rem; }
 .tasbeeh-free .counter { width: min(280px, 78vw); padding: 12px; box-shadow: 0 10px 30px color-mix(in srgb, var(--primary) 18%, transparent); }
 .tasbeeh-free .counter > span { background: var(--bg); }
 .learn-continue small { color: #f1e6c8; opacity: .85; display: block; text-transform: none; letter-spacing: 0; }
+
+/* design v2 · hifz */
+.stat3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+.stat3 > div { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: .9rem .6rem; text-align: center; display: grid; gap: .15rem; }
+.stat3 strong { font-family: var(--font-heading); font-size: 1.7rem; color: var(--primary); line-height: 1.1; }
+.stat3 span { font-size: .72rem; color: var(--muted); font-weight: 600; }
+.chips > a.chip { display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; }
+.bars > div.today { min-height: 0; max-width: none; width: auto; margin: 0; align-self: stretch; }
+.bars > div.today > div { padding: 0; }

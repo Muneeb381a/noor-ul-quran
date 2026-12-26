@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
@@ -19,8 +19,10 @@ export default function NewLog() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const startType = LOG_TYPES[params.get('type')] ? params.get('type') : 'sabaq';
   const [form, setForm] = useState({
-    log_date: today(), log_type: 'sabaq',
+    log_date: today(), log_type: startType,
     surah_start: '', ayah_start: '', surah_end: '', ayah_end: '',
     quality_rating: 3, duration_min: '', notes: '',
   });
