@@ -5,6 +5,10 @@ import { useTranslation } from 'react-i18next';
 // The door, spine and tick of the solid icons are cut out with the pill colour.
 const CUT = 'var(--tab-cut)';
 const ICONS = {
+  more: {
+    line: (<><rect x="4" y="4" width="6.5" height="6.5" rx="2" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="2" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="2" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2" /></>),
+    solid: (<><rect x="4" y="4" width="6.5" height="6.5" rx="2" fill="currentColor" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="2" fill="currentColor" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="2" fill="currentColor" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2" fill="currentColor" /></>),
+  },
   home: {
     line: <path d="M4 10.6 12 4l8 6.6V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.3H9v5.3H5.5A1.5 1.5 0 0 1 4 19z" />,
     solid: (<><path d="M4 10.6 12 4l8 6.6V19a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 19z" fill="currentColor" /><path d="M9.3 20.5v-5.3h5.4v5.3" fill={CUT} stroke="none" /></>),
@@ -45,7 +49,7 @@ export default function BottomNav() {
     { to: '/quran', icon: 'quran', label: t('Quran') },
     { to: '/prayer', icon: 'prayer', label: t('Prayer') },
     { to: '/learn', icon: 'learn', label: t('Learn') },
-    { to: '/hifz', icon: 'hifz', label: t('Hifz') },
+    { to: '/more', icon: 'more', label: t('More') },
   ];
   return (
     <nav className="tabs" aria-label={t('Tabs')}>

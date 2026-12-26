@@ -4,7 +4,6 @@ import { useAuth } from '../../context/AuthContext';
 import { useLang } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { dashboardPath } from '../../data/paths';
-import EventTicker from './EventTicker';
 import { Icon } from '../ui';
 
 export default function Navbar() {
@@ -44,7 +43,6 @@ export default function Navbar() {
         )}
       </div>
     </nav>
-    <EventTicker />
     </>
   );
 }

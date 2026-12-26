@@ -19,7 +19,9 @@ export function LanguageProvider({ children }) {
     setLang(next);
   };
 
-  return <LanguageContext.Provider value={{ lang, toggleLang }}>{children}</LanguageContext.Provider>;
+  const setLanguage = (next) => { if (next !== lang) toggleLang(); };
+
+  return <LanguageContext.Provider value={{ lang, toggleLang, setLanguage }}>{children}</LanguageContext.Provider>;
 }
 
 export const useLang = () => useContext(LanguageContext);

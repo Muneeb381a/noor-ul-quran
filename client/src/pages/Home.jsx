@@ -5,6 +5,7 @@ import { useLang } from '../context/LanguageContext';
 import { getLastRead } from '../services/lastRead';
 import AyahOfDay from '../components/AyahOfDay';
 import HadithOfDay from '../components/HadithOfDay';
+import EventTicker from '../components/layout/EventTicker';
 import RamadanBanner from '../components/RamadanBanner';
 import SeasonCard from '../components/SeasonCard';
 import ReminderPrompt from '../components/ReminderPrompt';
@@ -45,6 +46,7 @@ export default function Home() {
       </header>
 
       <div className="stack">
+        <EventTicker />
         <RamadanBanner />
         <ReminderPrompt />
         <SeasonCard />

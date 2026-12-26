@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLang } from '../../context/LanguageContext';
 
@@ -51,16 +51,26 @@ export function Icon({ name, size = 20, className }) {
   );
 }
 
+const TAB_ROOTS = ['/', '/quran', '/prayer', '/learn', '/more'];
+
 export function Hero({ eyebrow, title, arabic, subtitle, back, center, children }) {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { t } = useTranslation();
+  const isRoot = TAB_ROOTS.includes(pathname);
   return (
     <header className={`hero${center ? ' center' : ''}`}>
       <div className="wrap hero-grid">
-        <div>
-          {back && <Link to={back.to} className="back"><Icon name="back" size={16} className="flip" />{back.label}</Link>}
+        <div className="hero-body">
+          {back
+            ? <Link to={back.to} className="hero-back" aria-label={back.label}><Icon name="back" size={20} className="flip" /></Link>
+            : !isRoot && <button type="button" className="hero-back" aria-label={t('Back')} onClick={() => navigate(-1)}><Icon name="back" size={20} className="flip" /></button>}
+          <div className="hero-text">
           {eyebrow && <div className="eyebrow">{eyebrow}</div>}
           <h1>{title}</h1>
           {subtitle && <p>{subtitle}</p>}
           {children}
+          </div>
         </div>
         {arabic && <div className="ar hero-arabic" lang="ar">{arabic}</div>}
       </div>

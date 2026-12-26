@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { getBookmarks, subscribeBookmarks, toggleBookmark, setBookmarkCollection } from '../../services/bookmarks';
@@ -14,7 +14,8 @@ export default function BookmarksPage() {
   const bookmarks = useSyncExternalStore(subscribeBookmarks, getBookmarks);
   const collections = useSyncExternalStore(subscribeCollections, getCollections);
   const notes = useSyncExternalStore(subscribeNotes, getNotes);
-  const [tab, setTab] = useState('bookmarks');
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState(params.get('tab') === 'notes' ? 'notes' : 'bookmarks');
   const [filter, setFilter] = useState('all'); // 'all' | 'none' | a collection id
   const [editing, setEditing] = useState(null); // { surah, ayah, ayahText } while a note is open
   const [adding, setAdding] = useState(false);

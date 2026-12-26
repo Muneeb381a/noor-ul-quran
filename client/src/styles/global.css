@@ -1051,3 +1051,49 @@ html[lang='ur'] .home-top h1 { line-height: 1.9; }
 .all-tools { display: flex; align-items: center; justify-content: space-between; gap: 1rem; background: var(--primary-soft); color: var(--primary); border-radius: 22px; padding: .95rem 1.1rem; font-weight: 800; font-size: .92rem; }
 .home .hadith-day .ar { font-size: 1.15rem; line-height: 2; }
 .home .hadith-day .en { font-size: .88rem; }
+
+/* ===== Redesign v2, phase 1: navigation, slim headers, More ===== */
+/* phones: no brand bar. Pages carry their own slim header; language, theme and account live in More. */
+@media (max-width: 859px) {
+  :root { --bar: 0px; --tabs: calc(68px + env(safe-area-inset-bottom)); }
+  .appbar { display: none; }
+  main { padding-top: env(safe-area-inset-top); }
+}
+.tabs a { min-height: 64px; }
+/* page header: back button, title, optional subtitle */
+.hero { padding-block: .8rem .9rem; }
+.hero-body { display: flex; align-items: flex-start; gap: .75rem; }
+.hero-text { min-width: 0; flex: 1; }
+.hero-back { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); margin-top: .1rem; }
+.hero h1 { font-size: clamp(1.45rem, 5vw, 2.4rem); line-height: 1.25; margin-top: .25rem; }
+html[lang='ur'] .hero h1 { line-height: 1.8; }
+.hero p { font-size: .9rem; margin-top: .15rem; }
+.hero .eyebrow { font-size: .66rem; }
+.hero.center { text-align: start; }
+.hero.center p { margin-inline: 0; }
+@media (max-width: 859px) { .hero-arabic, .hero.center .hero-arabic { display: none; } }
+.hero .row { margin-top: .8rem; }
+/* More tab */
+.more { padding-block: .6rem 1rem; max-width: 640px; }
+.more-top { padding: .7rem .2rem .6rem; }
+.more-top h1 { font-size: 1.7rem; }
+.prof { display: flex; align-items: center; gap: .8rem; background: var(--surface); border: 1px solid var(--border); border-radius: 26px; padding: .9rem; }
+.prof strong { display: block; }
+.prof small { display: block; color: var(--muted); font-size: .76rem; line-height: 1.4; }
+.av { width: 52px; height: 52px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; flex: none; }
+.prof .btn { min-height: 38px; padding-inline: 1rem; font-size: .82rem; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; text-align: center; }
+.grid4 a { display: flex; flex-direction: column; align-items: center; gap: .35rem; font-size: .7rem; font-weight: 700; line-height: 1.25; }
+.grid4 .tile { width: 54px; height: 54px; border-radius: 19px; }
+.tile { width: 42px; height: 42px; border-radius: 14px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; flex: none; }
+.setrows { background: var(--surface); border: 1px solid var(--border); border-radius: 26px; padding: .25rem; }
+.setrow { display: flex; align-items: center; gap: .8rem; width: 100%; padding: .7rem .7rem; text-align: start; }
+.setrow + .setrow { border-top: 1px solid var(--border); }
+.setrow strong { display: block; font-size: .92rem; }
+.setrow small { display: block; color: var(--muted); font-size: .74rem; }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 99px; padding: 3px; flex: none; }
+.seg button { padding: .35rem .7rem; border-radius: 99px; font-size: .78rem; font-weight: 700; color: var(--muted); min-height: 32px; }
+.seg button.on { background: var(--surface); color: var(--primary); box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+.more-foot { text-align: center; color: var(--muted); font-size: .8rem; }
+.home .ticker { border-radius: 20px; border: 1px solid var(--border); }
+.quick { align-items: start; }

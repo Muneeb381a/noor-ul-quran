@@ -27,7 +27,13 @@ export function ThemeProvider({ children }) {
     setChoice(next);
   };
 
-  return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>;
+  // 'light' | 'dark' | null (follow the device)
+  const setTheme = (next) => {
+    if (next) localStorage.setItem('nq_theme', next); else localStorage.removeItem('nq_theme');
+    setChoice(next);
+  };
+
+  return <ThemeContext.Provider value={{ theme, choice, toggleTheme, setTheme }}>{children}</ThemeContext.Provider>;
 }
 
 export const useTheme = () => useContext(ThemeContext);
