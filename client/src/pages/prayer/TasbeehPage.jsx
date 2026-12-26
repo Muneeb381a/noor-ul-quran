@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DHIKR } from '../../data/dhikr';
 import { loadCustom, saveCustom, loadCounts, saveCounts, addToday, loadDays, today, makeDhikr } from '../../services/tasbeeh';
-import { Hero, Card, Chips, Icon, Sheet } from '../../components/ui';
+import { Hero, Chips, Icon, Sheet } from '../../components/ui';
 
 function AddForm({ onSave, onClose }) {
   const { t } = useTranslation();
@@ -73,13 +73,11 @@ export default function TasbeehPage() {
 
   return (
     <>
-      <Hero back={{ to: '/prayer', label: t('Prayer Times') }} title={t('Tasbeeh')} arabic="التسبيح" />
+      <Hero back={{ to: '/prayer', label: t('Prayer Times') }} title={t('Tasbeeh')} arabic="التسبيح"
+        actions={<button type="button" className="icon-btn round" onClick={() => setAdding(true)} aria-label={t('Add')}><Icon name="plus" size={20} /></button>} />
       <div className="wrap narrow section stack">
-        <div className="row">
-          <div className="grow"><Chips value={dhikr.id} onChange={setId} items={all.map((d) => ({ id: d.id, label: d.name }))} /></div>
-          <button type="button" className="btn" onClick={() => setAdding(true)}><Icon name="plus" size={18} />{t('Add')}</button>
-        </div>
-        <Card>
+        <Chips value={dhikr.id} onChange={setId} items={all.map((d) => ({ id: d.id, label: d.name }))} />
+        <div className="tasbeeh-free">
           <div className="stack center">
             {dhikr.arabic && <p className="ar" lang="ar" dir="auto" style={{ fontSize: '1.6rem' }}>{dhikr.arabic}</p>}
             <button type="button" className="counter" onClick={tap} aria-label={t('Count')} dir="ltr"
@@ -93,7 +91,7 @@ export default function TasbeehPage() {
               {dhikr.custom && <button type="button" className="btn danger" onClick={remove}>{t('Delete')}</button>}
             </div>
           </div>
-        </Card>
+        </div>
       </div>
       {adding && <AddForm onSave={add} onClose={() => setAdding(false)} />}
     </>

@@ -42,6 +42,7 @@ function DuaCard({ dua, isFav, onFav, speak, heading }) {
         <div className="grow">
           <h3 dir="ltr" style={{ textAlign: 'start' }}>{dua.title}</h3>
           <span className="badge">{t(dua.category)}</span>
+          <span className="src-chip" dir="ltr" style={{ marginInlineStart: '.4rem' }}><Icon name="note" size={12} />{dua.source}</span>
         </div>
         <button type="button" className={`icon-btn${isFav ? ' fav' : ''}`} onClick={() => onFav(dua.id)}
           aria-pressed={isFav} aria-label={isFav ? t('Remove from favorites') : t('Add to favorites')}>
@@ -61,7 +62,7 @@ function DuaCard({ dua, isFav, onFav, speak, heading }) {
       )}
 
       <div className="row between">
-        <span className="small muted" dir="ltr">{t('Source')}: {dua.source}</span>
+        <span className="small muted">{t('Translation written for the app, not yet checked by a scholar.')}</span>
         <div className="row" style={{ gap: '.2rem' }}>
           <button type="button" className="chip" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? t('Less') : t('More')}</button>
           <button type="button" className="icon-btn" onClick={() => speak(dua.arabic)} aria-label={t('Listen')}><Icon name="volume" /></button>

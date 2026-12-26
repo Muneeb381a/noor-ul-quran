@@ -3,20 +3,20 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { usePrayerSettings, useNow } from '../../hooks/usePrayer';
-import { PRAYERS, METHODS, timesFor, nextPrayer, savePrayerSettings, currentPosition } from '../../services/prayer';
+import { PRAYERS, METHODS, timesFor, nextPrayer, savePrayerSettings, currentPosition, qiblaBearing } from '../../services/prayer';
 import { remindersSupported, requestReminderPermission } from '../../services/reminder';
 import { isNative } from '../../services/platform';
 import { exactAlarmsAllowed, openExactAlarmSetting } from '../../services/notifications';
-import PrayerHero from '../../components/PrayerHero';
 import MakruhCard, { MakruhNow } from '../../components/MakruhCard';
-import { makruhWindows } from '../../services/makruh';
+import { loadSalah, setPrayer, prayedCount } from '../../services/salah';
+import { dayKey } from '../../services/bedtime';
 import AzanCard from '../../components/AzanCard';
 import AlarmCheck from '../../components/AlarmCheck';
 import PrayerTuning from '../../components/PrayerTuning';
 import ExactAlarmHint from '../../components/ExactAlarmHint';
 import { CITIES } from '../../data/cities';
 import { useLang } from '../../context/LanguageContext';
-import { formatTime } from '../../utils/time';
+import { formatTime, timeLeft } from '../../utils/time';
 import { locale } from '../../utils/dateHelpers';
 import { atNoon, toHijri, hijriLabel, hijriOffset } from '../../utils/hijri';
 import { Hero, Card, Icon } from '../../components/ui';
@@ -28,12 +28,18 @@ export default function PrayerPage() {
   const settings = usePrayerSettings();
   const now = useNow();
   const [locating, setLocating] = useState(false);
+  const [offset, setOffset] = useState(0); // days away from today
+  const [salah, setSalah] = useState(loadSalah);
 
   const { place } = settings;
   const cityName = place && (place.id === 'gps' ? t('My location') : CITIES.find((c) => c.id === place.id)?.[lang === 'ur' ? 'urdu' : 'name']);
-  const times = place && timesFor(settings, now);
+  const shown = new Date(now.getTime() + offset * 86400000);
+  const times = place && timesFor(settings, shown);
   const next = place && nextPrayer(settings, now);
-  const hijri = hijriLabel(toHijri(atNoon(now), hijriOffset()), lang);
+  const hijri = hijriLabel(toHijri(atNoon(shown), hijriOffset()), lang);
+  const day = salah.days[dayKey(now)];
+  const togglePrayed = (id) => setSalah(setPrayer(id, day?.[id] === 'p' || day?.[id] === 'j' ? null : 'p'));
+  const bearing = place && Math.round(qiblaBearing(place));
 
   const locate = async () => {
     setLocating(true);
@@ -65,28 +71,41 @@ export default function PrayerPage() {
 
   return (
     <>
-      {times
-        ? <PrayerHero settings={settings} times={times} next={next} now={now} windows={makruhWindows(settings, now)}
-            dateLine={`${now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: place?.tz })} · ${hijri}`} />
-        : <Hero title={t('Prayer Times')} arabic="أوقات الصلاة"
-            subtitle={`${now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: place?.tz })} · ${hijri}`} />}
-
+      <Hero title={t('Prayer Times')} subtitle={place ? `${t('Location')}: ${cityName || ''}` : undefined} />
       <div className="wrap section prayer-layout">
         <div className="stack">
         {times && <MakruhNow settings={settings} now={now} />}
         {times && (
-          <div className="card flush list">
-            {PRAYERS.map((p) => (
-              <div key={p.id} className={`item prayer-row${next?.id === p.id && next.time.getTime() === times[p.id].getTime() ? ' next' : times[p.id] < now ? ' past' : ''}`}>
-                <Icon name={['fajr', 'maghrib', 'isha'].includes(p.id) ? 'moon' : 'sun'} size={20} />
-                <span className="grow">{t(p.label)}
-                  {settings.jamaat?.[p.id] && <small className="muted"> · {t('Jamaat')} <span dir="ltr">{settings.jamaat[p.id]}</span></small>}
-                </span>
-                <strong dir="ltr">{formatTime(times[p.id], place.tz)}</strong>
-              </div>
-            ))}
+          <div className="datebar">
+            <button type="button" className="icon-btn" onClick={() => setOffset(offset - 1)} aria-label={t('Previous day')}><Icon name="back" size={18} className="flip" /></button>
+            <div>
+              <strong>{shown.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'short', timeZone: place.tz })}</strong>
+              <small>{hijri}</small>
+            </div>
+            <button type="button" className="icon-btn" onClick={() => setOffset(offset + 1)} aria-label={t('Next day')}><Icon name="arrow" size={18} className="flip" /></button>
           </div>
         )}
+        {times && (
+          <div className="card flush list prayer-list">
+            {PRAYERS.map((p) => {
+              const isNext = offset === 0 && next?.id === p.id && next.time.getTime() === times[p.id].getTime();
+              const prayed = day?.[p.id] === 'p' || day?.[p.id] === 'j';
+              return (
+                <div key={p.id} className={`item prayer-row${isNext ? ' next' : offset === 0 && times[p.id] < now ? ' past' : ''}`}>
+                  <span className="grow"><strong className="pname">{t(p.label)}</strong>
+                    {isNext && <small data-testid="next-left">{t('in {{h}}h {{m}}m', timeLeft(next.time, now))}</small>}
+                    {settings.jamaat?.[p.id] && <small>{t('Jamaat')} <span dir="ltr">{settings.jamaat[p.id]}</span></small>}
+                  </span>
+                  <strong dir="ltr" className="ptime">{formatTime(times[p.id], place.tz)}</strong>
+                  {!p.notPrayer && offset === 0
+                    ? <button type="button" className={`chk${prayed ? ' on' : ''}`} aria-pressed={prayed} aria-label={t('Mark {{name}} as prayed', { name: t(p.label) })} onClick={() => togglePrayed(p.id)}>{prayed && <Icon name="check" size={14} />}</button>
+                    : <span className="chk-gap" />}
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {times && offset === 0 && <p className="small muted center">{t('{{n}} of 5 prayers', { n: prayedCount(day) })}</p>}
         {place && (
           <a className="card link-card" target="_blank" rel="noopener noreferrer"
             href={`https://www.google.com/maps/search/mosque/@${place.lat},${place.lng},15z`}>
@@ -95,13 +114,9 @@ export default function PrayerPage() {
             <Icon name="arrow" size={18} className="flip" />
           </a>
         )}
-        <div className="grid small-cells">
-          {[['/qibla', 'compass', 'Qibla'], ['/calendar', 'calendar', 'Calendar'], ['/tasbeeh', 'beads', 'Tasbeeh']].map(([to, icon, label]) => (
-            <Link key={to} to={to} className="card" style={{ textAlign: 'center' }}>
-              <Icon name={icon} size={26} />
-              <div>{t(label)}</div>
-            </Link>
-          ))}
+        <div className="two">
+          <Link to="/qibla" className="mini"><span className="tile"><Icon name="compass" size={20} /></span><strong>{t('Qibla')}</strong><small dir="ltr">{place ? `${bearing}°` : t('Choose your location first')}</small></Link>
+          <Link to="/calendar" className="mini"><span className="tile"><Icon name="calendar" size={20} /></span><strong>{t('Calendar')}</strong><small>{t('Hijri')}</small></Link>
         </div>
         </div>
         <div className="stack">

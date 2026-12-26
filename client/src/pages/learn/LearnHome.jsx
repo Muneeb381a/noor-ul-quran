@@ -1,58 +1,70 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Hero, Icon } from '../../components/ui';
+import SourceNote from '../../components/SourceNote';
 
-const MODULES = [
-  { path: '/learn/qaida', arabic: 'القاعدة النورانية', title: 'Noorani Qaida', tag: 'Beginner', badge: '10 lessons', tone: '#0d9488',
-    desc: 'Arabic letters, letter forms, harakat and joined words, with audio.' },
-  { path: '/learn/tajweed', arabic: 'أحكام التجويد', title: 'Tajweed Rules', tag: 'Intermediate', badge: '14 rules', tone: '#dc2626',
-    desc: 'Rules of correct recitation, colour-coded with examples from the Quran.' },
-  { path: '/learn/duas', arabic: 'الأدعية والأذكار', title: 'Duas & Adhkar', tag: 'Daily', badge: '61 duas', tone: '#7c3aed',
-    desc: 'Duas from the Quran and Sunnah with transliteration, translation and audio.' },
-  { path: '/learn/namaz', arabic: 'كيفية الصلاة', title: 'Namaz Guide', tag: 'Essential', badge: '5 prayers', tone: '#0284c7',
-    desc: 'Wudu and prayer method, step by step.' },
-  { path: '/guides', arabic: 'أحكام وآداب', title: 'Islamic Guides', tag: 'Guides', badge: '10 guides', tone: '#0d9488',
-    desc: 'Ayat al-Kursi, Jumu‘ah, fasting, Eid, Zakat, Sadaqah, Ramadan, Hajj, Qurbani and Nikah.' },
-  { path: '/seerah', arabic: 'السيرة النبوية', title: 'Life of the Prophet ﷺ', tag: 'Seerah', badge: '19 events', tone: '#b45309',
-    desc: 'A timeline of the main events, from his birth to his passing.' },
-  { path: '/learn/janaza', arabic: 'صلاة الجنازة', title: 'Namaz-e-Janaza', tag: 'Fardh Kifayah', badge: '4 takbeers', tone: '#64748b',
-    desc: 'The funeral prayer, duas for the deceased and burial duas.' },
+// Six main learning areas, shown as a 2-column pastel grid.
+const GRID = [
+  { path: '/learn/qaida', arabic: 'القاعدة', title: 'Noorani Qaida', sub: '10 lessons', tone: 'c1' },
+  { path: '/learn/tajweed', arabic: 'التجويد', title: 'Tajweed Rules', sub: '14 rules', tone: 'c2' },
+  { path: '/hifz', arabic: 'الحفظ', title: 'Hifz', sub: 'Memorise and revise', tone: 'c3' },
+  { path: '/learn/namaz', arabic: 'الصلاة', title: 'Namaz Guide', sub: '5 prayers', tone: 'c4' },
+  { path: '/learn/duas', arabic: 'الدعاء', title: 'Duas & Adhkar', sub: '61 duas', tone: 'c6' },
+  { path: '/kids', arabic: 'أطفال', title: 'Kids corner', sub: 'Games and stars', tone: 'c5' },
 ];
 
-const TIPS = [
-  'Start with Qaida if you are new to Arabic letters',
-  'Apply Tajweed rules while reading the Quran daily',
-  'Memorize one new dua every week',
-  'Learn the complete Namaz method with its duas',
+const MORE = [
+  { path: '/guides', title: 'Islamic Guides', sub: 'Jumu‘ah, fasting, Eid, Zakat, Hajj and more' },
+  { path: '/seerah', title: 'Life of the Prophet ﷺ', sub: '19 events, from birth to passing' },
+  { path: '/learn/janaza', title: 'Namaz-e-Janaza', sub: 'The funeral prayer and duas' },
 ];
+
+const QAIDA_LESSONS = 10;
+function qaidaDone() {
+  try { return Object.keys(JSON.parse(localStorage.getItem('nq_qaida_progress')) || {}).length; } catch { return 0; }
+}
 
 export default function LearnHome() {
   const { t } = useTranslation();
+  const done = Math.min(qaidaDone(), QAIDA_LESSONS);
+  const started = done > 0;
   return (
     <>
-      <Hero eyebrow={t('Learning centre')} title={t('Learn')} subtitle={t('From the first letter to the daily prayers.')} />
+      <Hero title={t('Learn')} subtitle={t('From the first letter to the daily prayers.')} />
       <div className="wrap">
-        <div className="section grid">
-          {MODULES.map((m) => (
-            <Link key={m.path} to={m.path} className="card toned" style={{ '--tone': m.tone }}>
-              <div className="row between">
-                <span className="badge">{t(m.tag)}</span>
-                <span className="small muted">{t(m.badge)}</span>
-              </div>
-              <p className="ar tone-text" lang="ar" dir="ltr" style={{ fontSize: '1.5rem' }}>{m.arabic}</p>
-              <h2 style={{ fontSize: '1.1rem' }}>{t(m.title)}</h2>
-              <p className="muted small">{t(m.desc)}</p>
+        <Link to="/learn/qaida" className="continue learn-continue section">
+          <div className="grow">
+            <small>{started ? t('Continue') : t('Start here')}</small>
+            <strong>{t('Noorani Qaida')}</strong>
+            <span className="progress-line" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={QAIDA_LESSONS}>
+              <i style={{ width: `${(done / QAIDA_LESSONS) * 100}%` }} />
+            </span>
+            <small>{t('{{n}} of {{total}} lessons', { n: done, total: QAIDA_LESSONS })}</small>
+          </div>
+          <span className="btn-resume">{started ? t('Resume') : t('Begin')}</span>
+        </Link>
+
+        <div className="section learn-grid">
+          {GRID.map((m) => (
+            <Link key={m.path} to={m.path} className={`lc ${m.tone}`}>
+              <span className="lc-ar" lang="ar" aria-hidden="true">{m.arabic}</span>
+              <span><strong>{t(m.title)}</strong><small>{t(m.sub)}</small></span>
             </Link>
           ))}
         </div>
+
         <div className="section">
-          <div className="card stack">
-            <h2 className="section-title">{t('Tips')}</h2>
-            {TIPS.map((tip) => (
-              <p key={tip} className="row small"><Icon name="check" size={16} /><span className="grow">{t(tip)}</span></p>
+          <h2 className="section-title">{t('Islamic guides')}</h2>
+          <div className="today-list">
+            {MORE.map((m) => (
+              <Link key={m.path} to={m.path} className="today-row row">
+                <span className="grow"><strong>{t(m.title)}</strong><small className="muted" style={{ display: 'block' }}>{t(m.sub)}</small></span>
+                <Icon name="arrow" size={18} className="flip" />
+              </Link>
             ))}
           </div>
         </div>
+        <SourceNote ids={['written']} />
       </div>
     </>
   );
